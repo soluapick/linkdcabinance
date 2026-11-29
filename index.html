@@ -395,7 +395,16 @@ x-coin{display:inline}
 .cohlc span:nth-child(2){color:#0B7A3B}
 .cohlc span:nth-child(3){color:#C0261C}
 .cohlc span:nth-child(4){color:#B45309}
-.cwrap{position:relative;height:260px}
+.cwrap{position:relative;height:260px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#cTip{position:absolute;top:2px;width:max-content;min-width:142px;padding:7px 9px;border:1.5px solid #C5D2EE;border-radius:12px;background:rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(14,27,53,.18);font-size:11.5px;line-height:16.5px;font-variant-numeric:tabular-nums;color:#0E1B35;pointer-events:none}
+#cTip[hidden]{display:none}
+@media (max-width:359px){#cTip{min-width:126px;padding:6px 7px;font-size:11px;line-height:15.5px}}
+#cTip strong{display:block;margin-bottom:2px;font-size:12px;color:#1E4FBF}
+#cTip div{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+#cTip div span{color:#56627A}
+#cTip div b{font-weight:800}
+#cTip b.tang{color:#0B7A3B}
+#cTip b.giam{color:#C0261C}
 #chart{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #cMsg{position:absolute;inset:0;display:grid;place-items:center;margin:0;text-align:center;font-size:15px;color:#56627A;pointer-events:none}
 #cMsg:empty{display:none}
@@ -471,6 +480,44 @@ x-coin{display:inline}
 :root[data-theme="dark"] #cReset{background:rgba(30,39,57,.95);border-color:#3A4A6B;color:#8DB2FF}
 :root[data-theme="dark"] #bollBtn{background:var(--card);border-color:#3A465E;color:var(--muted)}
 :root[data-theme="dark"] #bollBtn[aria-pressed="true"]{background:#0B0E14;border-color:#FCD535;color:#FCD535}
+:root[data-theme="dark"] #cTip{background:rgba(30,39,57,.95);border-color:#3A4A6B;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+:root[data-theme="dark"] #cTip strong{color:#8DB2FF}
+:root[data-theme="dark"] #cTip div span{color:var(--muted)}
+:root[data-theme="dark"] #cTip b.tang{color:var(--up)}
+:root[data-theme="dark"] #cTip b.giam{color:var(--down)}
+/* ---- Dấu + trên thanh dò, bảng đặt thông báo / lệnh mua ---- */
+#cAdd{position:absolute;width:36px;height:36px;display:grid;place-items:center;padding:0;border:2px solid #fff;border-radius:50%;background:#2B3550;color:#fff;font-family:inherit;font-size:25px;font-weight:600;line-height:1;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer;touch-action:manipulation;z-index:2}
+#cAdd[hidden]{display:none}
+#cAdd:active{transform:scale(.9)}
+#plan{margin:max(5vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:18px}
+#plan::before{display:none}
+#plan .dlg-actions{grid-template-columns:1fr 1.5fr}
+#plan .dlg-actions .btn{padding-left:8px;padding-right:8px}
+#plan[open]{animation:rise .3s var(--ease)}
+#plan.closing{animation:sheetDown .22s ease-in forwards}
+#plan h3{font-size:21px}
+.pseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:14px;padding:4px;border-radius:15px;background:var(--blue-soft)}
+.pseg button{height:46px;border:0;border-radius:12px;background:transparent;color:var(--blue);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.pseg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+#plan .field{margin-bottom:12px}
+#plan [hidden]{display:none}
+.pinfo{margin:0 0 6px;padding:11px 13px;border-radius:14px;background:var(--blue-soft);font-size:16px;font-weight:700;line-height:1.5}
+.pnote{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:#56627A}
+#planError:empty{display:none}
+#alertBox h3{margin:18px 0 8px}
+#alertBox[hidden]{display:none}
+.alarm{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:11px 12px 11px 15px;border:1.5px solid #F0C36B;border-radius:16px;background:#FFF8E8;color:#0E1B35}
+.alarm div{flex:1;min-width:0}
+.alarm b{display:block;font-size:16.5px}
+.alarm small{display:block;font-size:13px;color:#56627A}
+.alarm button{flex:none;height:40px;padding:0 14px;border:0;border-radius:11px;background:#FDECEA;color:#B3261E;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+#ring .dlg-info{margin-bottom:8px}
+#ring .btn{margin:14px 0 0;width:100%}
+:root[data-theme="dark"] #cAdd{background:#E8EDF7;color:#0B1220;border-color:#151C2A}
+:root[data-theme="dark"] .pseg button[aria-pressed="true"]{color:var(--on)}
+:root[data-theme="dark"] .pnote,:root[data-theme="dark"] .alarm small{color:var(--muted)}
+:root[data-theme="dark"] .alarm{background:#2A2314;border-color:#7A5A18;color:var(--ink)}
+:root[data-theme="dark"] .alarm button{background:#3A1D22;color:#FF9A92}
 </style>
 </head>
 <body>
@@ -502,8 +549,9 @@ x-coin{display:inline}
           </div>
           <p class="cinfo" id="cInfo"><span class="cavg"></span><span class="cohlc"><span></span><span></span><span></span><span></span></span></p>
           <p class="cboll" id="cBoll"><span></span><span></span><span></span></p>
-          <div class="cwrap"><canvas id="chart" role="img" aria-label="Biểu đồ nến giá trên Binance"></canvas><p id="cMsg">Đang tải biểu đồ…</p><button type="button" id="cReset" hidden>↺ Đặt lại</button></div>
+          <div class="cwrap"><canvas id="chart" role="img" aria-label="Biểu đồ nến giá trên Binance"></canvas><p id="cMsg">Đang tải biểu đồ…</p><div id="cTip" hidden></div><button type="button" id="cAdd" aria-label="Đặt thông báo hoặc lệnh mua tại giá này" hidden>+</button><button type="button" id="cReset" hidden>↺ Đặt lại</button></div>
         </div>
+        <section id="alertBox" hidden><h3>Thông báo giá</h3><div id="alertList"></div></section>
         <h2>Lệnh gần đây</h2>
         <div class="empty" id="ovEmpty">
           <div class="icon"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></div>
@@ -705,6 +753,32 @@ x-coin{display:inline}
     </form>
   </dialog>
 
+  <dialog id="plan" aria-labelledby="planTitle">
+    <h3 id="planTitle"></h3>
+    <div class="pseg"><button type="button" id="segAlert">Đặt thông báo</button><button type="button" id="segBuy">Lệnh mua</button></div>
+    <div class="field"><label for="planPrice">Giá (USDT)</label><input id="planPrice" inputmode="decimal" autocomplete="off"></div>
+    <div id="paneAlert">
+      <p class="pinfo" id="alertText" aria-live="polite"></p>
+      <p class="pnote">App chỉ báo khi đang mở trên màn hình. Tắt app hoặc khoá máy thì không có thông báo.</p>
+    </div>
+    <div id="paneBuy">
+      <div class="field"><label for="planUsdt">Vốn (USDT)</label><input id="planUsdt" inputmode="decimal" autocomplete="off"></div>
+      <p class="pinfo" id="buyText" aria-live="polite"></p>
+      <p class="pnote">Lệnh được ghi vào sổ của app là đã mua. App không đặt lệnh trên Binance.</p>
+    </div>
+    <p class="error" id="planError" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" id="planNo">Quay lại</button>
+      <button class="btn" type="button" id="planYes">Lưu</button>
+    </div>
+  </dialog>
+
+  <dialog id="ring" aria-labelledby="ringTitle">
+    <h3 id="ringTitle">Giá đã chạm mốc</h3>
+    <div id="ringList"></div>
+    <button class="btn" type="button" id="ringOk">Đã xem</button>
+  </dialog>
+
   <nav role="tablist" aria-label="Điều hướng chính">
     <div class="indicator" id="indicator"></div>
     <button class="tab" role="tab" id="t0" aria-controls="p0">
@@ -779,6 +853,17 @@ const Store = {
   }
 };
 let data = Store.load();
+
+// thông báo giá: [{ id, coin, price, up }]
+const ALERTS = 'linkdca.v1.alerts';
+function loadAlerts() {
+  try {
+    const list = JSON.parse(localStorage.getItem(ALERTS));
+    return Array.isArray(list) ? list.filter(a => a && a.coin && a.price > 0) : [];
+  } catch (e) { return []; }
+}
+let alerts = loadAlerts();
+const saveAlerts = () => { try { localStorage.setItem(ALERTS, JSON.stringify(alerts)); return true; } catch (e) { return false; } };
 
 const slugs = ['tong-quan', 'mua-coin', 'ban-coin', 'loi-lo'];
 const track = document.getElementById('track');
@@ -1039,6 +1124,7 @@ function card(lot, withActions) {
 let chartReady = false;
 function render() {
   const state = replay(data);
+  listAlerts();
   const t = totals(openLots(state.lots));
   const all = [...state.lots].reverse().sort((a, b) => b.time.localeCompare(a.time));
   const sorted = openLots(all);
@@ -1643,6 +1729,7 @@ async function fetchPrice() {
     misses = 0; livePrice = price; priceFailed = false; liveTime = new Date().toLocaleTimeString('vi-VN');
     $('refPrice').textContent = fmtPrice(price) + ' USDT';
     $('refNote').textContent = 'Cập nhật lúc ' + liveTime;
+    checkAlerts(asked, price);
   } catch (e) {
     if (asked !== coin) return;
     // rớt một hai nhịp thì giữ giá cũ, tránh nhấp nháy; lâu hơn mới báo mất kết nối
@@ -1652,13 +1739,169 @@ async function fetchPrice() {
     $('refNote').textContent = 'Chưa lấy được giá. Bạn vẫn nhập giá bán bên dưới được.';
   } finally {
     clearTimeout(stop);
-    if (asked === coin) { fetching = false; renderLive(); showTicker(); sellPreview(); }
+    if (asked === coin) { fetching = false; renderLive(); showTicker(); sellPreview(); listAlerts(); }
   }
 }
-setInterval(() => { if (!document.hidden) fetchPrice(); }, 2000);
-setInterval(() => { if (!document.hidden) fetchQuotes(); }, 3000);
+// có đặt thông báo thì vẫn hỏi giá khi trang bị che (trên máy tính); điện thoại sẽ tự tạm dừng
+setInterval(() => { if (!document.hidden || alerts.length) fetchPrice(); }, 2000);
+setInterval(() => { if (!document.hidden || alerts.length) fetchQuotes(); }, 3000);
 // mở lại app thì lấy giá ngay
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { fetchPrice(); fetchQuotes(); } });
+
+// ---------- Thông báo giá ----------
+let sound = null; // chỉ phát được tiếng sau khi người dùng đã chạm vào trang
+function wakeSound() {
+  try { sound ||= new (window.AudioContext || window.webkitAudioContext)(); if (sound.state === 'suspended') sound.resume(); } catch (e) {}
+}
+document.addEventListener('pointerdown', () => { if (alerts.length) wakeSound(); }, { passive: true });
+function chime() {
+  navigator.vibrate?.([250, 120, 250, 120, 250]);
+  if (!sound) return;
+  try {
+    [0, .22, .44, .9, 1.12, 1.34].forEach((at, i) => {
+      const tone = sound.createOscillator(), volume = sound.createGain(), start = sound.currentTime + at;
+      tone.frequency.value = [880, 1175, 1480][i % 3];
+      volume.gain.setValueAtTime(.001, start);
+      volume.gain.exponentialRampToValueAtTime(.35, start + .02);
+      volume.gain.exponentialRampToValueAtTime(.001, start + .2);
+      tone.connect(volume).connect(sound.destination);
+      tone.start(start); tone.stop(start + .21);
+    });
+  } catch (e) {}
+}
+const priceOf = (n, c) => c === 'LINK' || n >= 1 ? fmt(n, 4) : n.toLocaleString('vi-VN', { maximumSignificantDigits: 6 });
+
+function checkAlerts(c, price) {
+  if (!(price > 0) || !alerts.some(a => a.coin === c)) return;
+  alerts = loadAlerts(); // tab khác có thể đã báo hoặc xoá rồi
+  const hit = alerts.filter(a => a.coin === c && (a.up ? price >= a.price : price <= a.price));
+  if (!hit.length) return;
+  alerts = alerts.filter(a => !hit.includes(a));
+  saveAlerts();
+  hit.forEach(a => {
+    const text = `${c}/USDT đã ${a.up ? 'lên' : 'xuống'} tới ${priceOf(a.price, c)}`;
+    const row = el('div', 'dlg-info');
+    row.append(el('b', '', text), el('div', '', `Giá lúc báo: ${priceOf(price, c)} · ${new Date().toLocaleTimeString('vi-VN')}`));
+    $('ringList').prepend(row);
+    try { if (window.Notification?.permission === 'granted') new Notification('Sổ Lệnh Coin', { body: `${text} (giá ${priceOf(price, c)})` }); } catch (e) {}
+  });
+  const box = $('ring');
+  if (!box.open) box.showModal();
+  chime();
+  listAlerts();
+  if (chartReady) drawChart();
+}
+$('ringOk').onclick = () => $('ring').close();
+$('ring').addEventListener('close', () => $('ringList').replaceChildren());
+
+const distance = a => {
+  if (!livePrice) return 'Đang chờ giá…';
+  const away = (a.price - livePrice) / livePrice * 100;
+  return `Cách giá hiện tại ${away > 0 ? '+' : ''}${fmt(away)}%`;
+};
+let alertShown = '';
+function listAlerts() {
+  const mine = alerts.filter(a => a.coin === coin).sort((a, b) => b.price - a.price);
+  $('alertBox').hidden = !mine.length;
+  const stamp = coin + mine.map(a => a.id).join();
+  if (stamp === alertShown) { mine.forEach((a, i) => $('alertList').children[i].querySelector('small').textContent = distance(a)); return; }
+  alertShown = stamp;
+  $('alertList').replaceChildren(...mine.map(a => {
+    const row = el('div', 'alarm'), words = el('div'), del = el('button', '', 'Xoá');
+    words.append(el('b', '', `${a.up ? '▲ Lên tới' : '▼ Xuống tới'} ${fmtPrice(a.price)}`), el('small', '', distance(a)));
+    del.type = 'button';
+    del.setAttribute('aria-label', 'Xoá thông báo giá ' + fmtPrice(a.price));
+    del.onclick = () => {
+      alerts = loadAlerts().filter(x => x.id !== a.id);
+      saveAlerts(); listAlerts(); drawChart();
+      toast('Đã xoá thông báo');
+    };
+    row.append(words, del);
+    return row;
+  }));
+}
+
+// ---------- Bảng mở từ dấu + trên biểu đồ ----------
+let planFor = '', planBuy = false, planClosing = null;
+const nowPrice = () => livePrice || (chart.key === chartKey() ? chart.rows.at(-1)?.c : 0) || 0;
+function planPreview() {
+  const price = parsePrice($('planPrice').value), now = nowPrice();
+  if (!(price > 0)) $('alertText').textContent = 'Nhập giá muốn được báo.';
+  else if (!now) $('alertText').textContent = 'Chưa có giá hiện tại.';
+  else {
+    const away = (price - now) / now * 100;
+    $('alertText').textContent = `Báo khi giá ${price > now ? 'LÊN' : 'XUỐNG'} tới ${fmtPrice(price)} (${away > 0 ? '+' : ''}${fmt(away)}% so với hiện tại).`;
+  }
+  const cost = parseNum($('planUsdt').value, true);
+  if (price > 0 && cost > 0) {
+    const next = totals([...openLots(replay(data).lots), { price, cost, qty: cost / price }]);
+    $('buyText').textContent = `Nhận ${fmtQty(cost / price)} ${coin}. Giá trung bình mới: ${fmtPrice(next.avg)}.`;
+  } else $('buyText').textContent = 'Nhập giá và số vốn lớn hơn 0.';
+}
+function planMode(buy) {
+  planBuy = buy;
+  $('segAlert').setAttribute('aria-pressed', !buy);
+  $('segBuy').setAttribute('aria-pressed', buy);
+  $('paneAlert').hidden = buy;
+  $('paneBuy').hidden = !buy;
+  $('planYes').textContent = buy ? 'Lưu lệnh mua' : 'Lưu thông báo';
+  $('planError').textContent = '';
+}
+function openPlan(price) {
+  planFor = coin;
+  $('planTitle').textContent = `${coin}/USDT`;
+  $('planPrice').value = asInput(price);
+  $('planUsdt').value = '1000';
+  planMode(false);
+  planPreview();
+  const box = $('plan'), look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(planClosing); planClosing = null;
+  box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+function closePlan() {
+  const box = $('plan');
+  document.activeElement.blur();
+  if (!box.open || planClosing) return;
+  box.classList.add('closing');
+  planClosing = setTimeout(() => { planClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+}
+function savePlan() {
+  if (planClosing || planFor !== coin) return closePlan();
+  const price = parsePrice($('planPrice').value);
+  if (!(price > 0)) { $('planError').textContent = 'Nhập giá lớn hơn 0.'; return; }
+  if (planBuy) {
+    const cost = parseNum($('planUsdt').value, true);
+    if (!(cost > 0)) { $('planError').textContent = 'Nhập số vốn lớn hơn 0.'; return; }
+    const lot = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), price, cost, qty: cost / price, time: localTime(), note: '' };
+    if (!commit(d => d.lots.push(lot))) return;
+    closePlan(); tick();
+    toast(Store.blocked ? 'Chỉ lưu tạm: khung này không cho lưu vào máy' : '✓ Đã lưu lệnh mua');
+    return;
+  }
+  const now = nowPrice();
+  if (!now) { $('planError').textContent = 'Chưa có giá hiện tại. Kiểm tra mạng rồi thử lại.'; return; }
+  if (price === now) { $('planError').textContent = 'Giá này đang bằng giá hiện tại.'; return; }
+  alerts = loadAlerts();
+  if (alerts.some(a => a.coin === coin && a.price === price)) { $('planError').textContent = 'Mốc giá này đã đặt thông báo rồi.'; return; }
+  alerts.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), coin, price, up: price > now });
+  const stored = saveAlerts();
+  wakeSound();
+  try { if (window.Notification?.permission === 'default') Notification.requestPermission()?.catch?.(() => {}); } catch (e) {}
+  listAlerts(); drawChart(); closePlan(); tick();
+  toast(stored ? '✓ Đã đặt thông báo' : 'Chỉ lưu tạm: không ghi được vào máy');
+}
+$('segAlert').onclick = () => { planMode(false); planPreview(); };
+$('segBuy').onclick = () => { planMode(true); planPreview(); };
+['planPrice', 'planUsdt'].forEach(i => {
+  $(i).addEventListener('input', () => { $('planError').textContent = ''; planPreview(); });
+  $(i).addEventListener('keydown', e => { if (e.key === 'Enter') savePlan(); });
+});
+$('planNo').onclick = closePlan;
+$('planYes').onclick = savePlan;
+$('plan').addEventListener('cancel', e => { e.preventDefault(); closePlan(); });
+window.addEventListener('storage', e => { if (e.key === ALERTS) { alerts = loadAlerts(); listAlerts(); if (chartReady) drawChart(); } });
 
 // ---------- Sao lưu & khôi phục ----------
 function backupText() {
@@ -1806,7 +2049,7 @@ async function askQuotes(query) {
     return { status: r.status, body: r.ok ? await r.json() : null };
   } finally { clearTimeout(stop); }
 }
-const keep = (c, bid) => { const price = Number(bid); if (price > 0) quotes[c] = price; else delete quotes[c]; };
+const keep = (c, bid) => { const price = Number(bid); if (price > 0) { quotes[c] = price; checkAlerts(c, price); } else delete quotes[c]; };
 
 async function fetchQuotes() {
   const others = reg.list.map(p => p.coin).filter(c => c !== coin && !noQuote.has(c));
@@ -1950,6 +2193,8 @@ function askRemovePair(c) {
       if (reg.active === c) reg.active = 'LINK';
       saveReg();
       Store.remove(c);
+      alerts = loadAlerts().filter(a => a.coin !== c);
+      saveAlerts();
       if (coin === c) openPair('LINK');
       listPairs();
       drawChips();
@@ -2103,6 +2348,47 @@ const inks = {
   dark: { grid: '#232D41', text: '#8794AD', up: '#2EBD85', down: '#F6465D', boll: ['#F0B90B', '#E94FB0', '#9B7BF5'], fill: 'rgba(155,123,245,.09)', avg: '#3B6FE0', avgText: '#8DB2FF', lastUp: '#1B8562', lastDown: '#CF3A4E', cross: '#B7C2D8', chip: '#E8EDF7', chipText: '#0B1220' }
 };
 
+// khối lượng gọn: 12.345 → 12,35K
+const compact = n => {
+  const [size, unit] = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']].find(([s]) => n >= s) || [1, ''];
+  return (n / size).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + unit;
+};
+
+// khung thông tin của cây nến mà thanh dò đang chỉ vào; nằm ở phía đối diện ngón tay
+function showTip(k, px, plot, py, height) {
+  const tip = $('cTip');
+  tip.hidden = !k;
+  if (!k) return;
+  const change = (k.c - k.o) / k.o * 100, way = k.c >= k.o ? 'tang' : 'giam';
+  const percent = n => n.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+  const title = document.createElement('strong'); title.textContent = candleTime(k.t, true);
+  tip.replaceChildren(title, ...[
+    ['Mở', fmtPrice(k.o)], ['Cao', fmtPrice(k.h)], ['Thấp', fmtPrice(k.l)], ['Đóng', fmtPrice(k.c), way],
+    ['Thay đổi', (change > 0 ? '+' : '') + percent(change), way], ['Biên độ', percent((k.h - k.l) / k.o * 100)],
+    ['KL', `${compact(k.v)} ${coin}`]
+  ].map(([name, value, tone]) => {
+    const row = document.createElement('div'), left = document.createElement('span'), right = document.createElement('b');
+    left.textContent = name; right.textContent = value; if (tone) right.className = tone;
+    row.append(left, right); return row;
+  }));
+  const left = px > plot / 2 ? 2 : Math.max(2, plot - tip.offsetWidth - 40); // chừa chỗ cho dấu +
+  tip.style.left = `${left}px`;
+  // màn hình hẹp: nếu khung lấn qua đường dọc thì tránh điểm đang dò (xuống dưới khi điểm ở nửa trên)
+  const crowded = px >= left && px <= left + tip.offsetWidth;
+  tip.style.top = `${crowded && py < height / 2 ? Math.max(2, height - tip.offsetHeight - 20) : 2}px`;
+}
+
+const spans = { '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5, '1w': 6048e5 }; // độ dài một nến
+let plusSince = 0;
+function placePlus(middle, plot) {
+  const b = $('cAdd');
+  if (middle === null) { b.hidden = true; return; }
+  if (b.hidden) plusSince = performance.now();
+  b.hidden = false;
+  b.style.left = `${plot - 38}px`;
+  b.style.top = `${middle - 18}px`;
+}
+
 function drawChart(problem) {
   const ink = inks[isDark() ? 'dark' : 'light'];
   const every = chart.key === chartKey() ? chart.rows : [];
@@ -2143,6 +2429,8 @@ function drawChart(problem) {
     $('cLast').textContent = '—'; $('cChange').textContent = ''; info();
     $('cBoll').querySelectorAll('span').forEach(e => e.textContent = '');
     chart.geo = null;
+    showTip(null);
+    placePlus(null);
     return;
   }
   $('cMsg').textContent = '';
@@ -2151,8 +2439,13 @@ function drawChart(problem) {
   $('cLast').textContent = fmtPrice(last.c);
   $('cChange').textContent = `${change > 0 ? '+' : ''}${fmt(change)}% · ${rows.length} nến`;
   $('cChange').style.color = change >= 0 ? 'var(--up)' : 'var(--down)';
-  let pick = chart.sel === null ? -1 : rows.findIndex(r => r.t === chart.sel);
-  if (pick < 0) chart.sel = null;
+  // vị trí thanh dò: trên một cây nến, hoặc ở khoảng trống bên phải (thời gian sắp tới)
+  let slotAt = null;
+  if (chart.sel !== null) {
+    slotAt = chart.sel > last.t ? every.length - 1 + Math.round((chart.sel - last.t) / spans[chart.tf]) : every.findIndex(r => r.t === chart.sel);
+    if (slotAt < from || slotAt > Math.max(to, Math.floor(edge + .5))) { slotAt = null; chart.sel = null; }
+  }
+  const pick = slotAt === null || slotAt > to ? -1 : slotAt - from; // -1: không đứng trên nến nào
   const k = rows[pick < 0 ? rows.length - 1 : pick];
   info([k.o, k.h, k.l, k.c].map(n => fmtPrice(n)));
   if (chart.problem) { $('cChange').textContent = 'Mất kết nối'; $('cChange').style.color = 'var(--down)'; }
@@ -2179,7 +2472,7 @@ function drawChart(problem) {
   const tag = n => label(n).length > 9 || coin !== 'LINK' ? fmtPrice(Number(n.toPrecision(6))) : fmt(n, 3);
   g.font = '600 11px "Be Vietnam Pro", system-ui, sans-serif';
   const scanText = n => fmtPrice(Number(n.toPrecision(5))); // giá trên thanh dò
-  const axis = Math.ceil(Math.max(g.measureText(label(high)).width, g.measureText(tag(last.c)).width, avg ? g.measureText(tag(avg)).width : 0, g.measureText(scanText(high)).width, g.measureText(scanText(low > 0 ? low : high)).width)) + 12;
+  const axis = Math.ceil(Math.max(g.measureText(label(high)).width, g.measureText(tag(last.c)).width, avg ? g.measureText(tag(avg)).width : 0, g.measureText(scanText(high)).width, g.measureText(scanText(low > 0 ? low : high)).width, g.measureText('+100,00%').width)) + 12;
   const plot = width - axis, bottom = height - 18, volume = 34, top = 6;
   const y = p => top + (high - p) / (high - low) * (bottom - volume - top);
   const slot = plot / chart.count, x = i => plot - (edge - from - i + .5) * slot; // i tính từ nến đầu khung
@@ -2248,8 +2541,14 @@ function drawChart(problem) {
     g.fillText('Giá vốn' + (outside === 1 ? ' ↑' : outside === -1 ? ' ↓' : ''), 4, at + (at < 20 ? 10 : -9));
   }
   line(last.c, last.c >= last.o ? ink.lastUp : ink.lastDown, [2, 3], lastY);
-  if (pick >= 0) { // thanh dò giá: đường ngang theo ngón tay, đường dọc theo cây nến
-    const px = Math.round(x(pick)) + .5, at = y(chart.price), seen = at >= -.5 && at <= floor + .5;
+  // mốc đã đặt thông báo
+  alerts.filter(a => a.coin === coin && a.price >= low && a.price <= high).forEach(a => {
+    const at = Math.round(y(a.price));
+    if (at <= floor + 2) line(a.price, '#B45309', [2, 5], at);
+  });
+  let plus = null; // chỗ đặt dấu +
+  if (slotAt !== null) { // thanh dò giá: đường ngang theo ngón tay, đường dọc theo cây nến
+    const px = Math.round(x(slotAt - from)) + .5, at = y(chart.price), seen = at >= -.5 && at <= floor + .5;
     g.strokeStyle = ink.cross; g.setLineDash([4, 3]); g.beginPath();
     g.moveTo(px, 0); g.lineTo(px, bottom);
     if (seen) { g.moveTo(0, Math.round(at) + .5); g.lineTo(plot, Math.round(at) + .5); }
@@ -2257,15 +2556,23 @@ function drawChart(problem) {
     g.textBaseline = 'middle';
     if (seen) {
       g.fillStyle = ink.chip; g.beginPath(); g.arc(px, Math.round(at) + .5, 3.5, 0, Math.PI * 2); g.fill();
-      const middle = clamp(Math.round(at), 10, floor);
-      g.fillRect(plot + 1, middle - 10, axis - 1, 20);
-      g.fillStyle = ink.chipText; g.textAlign = 'left'; g.fillText(scanText(chart.price), plot + 6, middle + .5);
+      const middle = clamp(Math.round(at), 17, floor);
+      const away = (chart.price - last.c) / last.c * 100;
+      const percent = (away > 0 ? '+' : '') + away.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+      g.fillRect(plot + 1, middle - 16, axis - 1, 32);
+      g.fillStyle = ink.chipText; g.textAlign = 'left';
+      g.fillText(scanText(chart.price), plot + 6, middle - 6.5);
+      g.fillText(percent, plot + 6, middle + 7.5);
+      plus = middle;
+      chart.shown.percent = percent;
     }
-    const when = candleTime(k.t, true), wide = g.measureText(when).width + 12, left = clamp(px - wide / 2, 0, width - wide);
+    const when = candleTime(chart.sel, true), wide = g.measureText(when).width + 12, left = clamp(px - wide / 2, 0, width - wide);
     g.fillStyle = ink.chip; g.fillRect(left, height - 18, wide, 18);
     g.fillStyle = ink.chipText; g.textAlign = 'center'; g.fillText(when, left + wide / 2, height - 8.5);
     chart.shown.scan = { price: chart.price, text: scanText(chart.price), time: when };
   }
+  showTip(pick >= 0 ? k : null, pick >= 0 ? x(pick) : 0, plot, pick >= 0 ? y(chart.price) : 0, height);
+  placePlus(fingers.size ? null : plus, plot); // chỉ hiện khi thanh dò đã dừng
   chart.geo = { plot, slot, edge, from, to, top, floor, tall: floor - top, low, high, auto };
   if (from < PERIOD + 20) fetchOlder();
 }
@@ -2284,8 +2591,9 @@ function pickCandle(px, py) {
   if (!ready()) return;
   const { plot, slot, edge, from, to, top, floor, tall, low, high } = chart.geo;
   chart.price = high - (clamp(py, 0, floor) - top) / tall * (high - low);
-  const i = clamp(Math.round(edge + .5 - (plot - px) / slot), from, to);
-  chart.sel = chart.rows[i]?.t ?? null;
+  const i = clamp(Math.round(edge + .5 - (plot - px) / slot), from, Math.max(to, Math.floor(edge + .5)));
+  const n = chart.rows.length, last = chart.rows[n - 1];
+  chart.sel = i < n ? chart.rows[i]?.t ?? null : last.t + (i - n + 1) * spans[chart.tf];
   drawChart();
 }
 const dropCandle = () => { if (chart.sel !== null) { chart.sel = null; drawChart(); } };
@@ -2304,7 +2612,7 @@ canvas.addEventListener('pointerdown', e => {
   if (hand.touch && !hand.axis) {
     const mine = hand;
     mine.scan = scanning; // thanh dò đang hiện: kéo là dời thanh, chạm là ẩn
-    if (!scanning) mine.timer = setTimeout(() => { if (hand === mine && !mine.mode) { mine.mode = 'cross'; pickCandle(mine.x, mine.y); navigator.vibrate?.(10); } }, 350);
+    if (!scanning) mine.timer = setTimeout(() => { if (hand === mine && !mine.mode) { mine.mode = 'cross'; pickCandle(mine.x, mine.y); navigator.vibrate?.(10); } }, 250);
   }
 });
 canvas.addEventListener('pointermove', e => {
@@ -2326,7 +2634,7 @@ canvas.addEventListener('pointermove', e => {
   if (hand.mode === 'cross') return pickCandle(at.x, at.y);
   if (!hand.mode) {
     if (hand.scan) return;
-    if (Math.hypot(dx, dy) < 7) return;
+    if (Math.hypot(dx, dy) < (hand.touch ? 10 : 5)) return; // ngón tay rung nhẹ chưa tính là kéo
     clearTimeout(hand.timer);
     chart.sel = null;
     // đang tự động mà kéo ngang thì chỉ đổi thời gian, khỏi lệch giá vì tay hơi xiên
@@ -2353,14 +2661,19 @@ const lift = e => {
   if (hand && !hand.mode && e.type === 'pointerup' && hand.touch && !hand.axis) { if (hand.scan) dropCandle(); else pickCandle(hand.x, hand.y); } // chạm nhẹ
   letGo();
   if (e.pointerType === 'mouse') canvas.style.cursor = 'crosshair';
+  if (!fingers.size && chart.sel !== null) drawChart(); // thanh dò vừa dừng: hiện dấu +
 };
 canvas.addEventListener('pointerup', lift);
 canvas.addEventListener('pointercancel', lift);
 canvas.addEventListener('lostpointercapture', lift);
-canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !fingers.size) dropCandle(); });
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !fingers.size && e.relatedTarget !== $('cAdd')) dropCandle(); });
 // Safari trên iPhone: không cho trang cuộn hay phóng to khi đang kéo biểu đồ
 ['touchmove', 'gesturestart', 'gesturechange'].forEach(type => canvas.addEventListener(type, e => e.preventDefault(), { passive: false }));
-document.addEventListener('pointerdown', e => { if (e.target !== canvas) dropCandle(); });
+document.addEventListener('pointerdown', e => { if (e.target !== canvas && e.target !== $('cAdd')) dropCandle(); });
+$('cAdd').addEventListener('click', () => {
+  if (performance.now() - plusSince < 300) return; // tránh cú chạm vừa làm hiện dấu + bấm luôn vào nó
+  openPlan(Number(chart.price.toPrecision(5)));
+});
 $('cReset').addEventListener('click', () => { resetView(); drawChart(); });
 $('bollBtn').addEventListener('click', () => {
   chart.boll = !chart.boll;
