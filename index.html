@@ -2099,8 +2099,8 @@ function niceStep(range) {
 
 // màu vẽ trên canvas theo giao diện sáng/tối
 const inks = {
-  light: { grid: '#EDF0F6', text: '#6B7690', up: '#0E9F6E', down: '#E02D3C', boll: ['#E09B00', '#C2358F', '#6F4BD8'], fill: 'rgba(111,75,216,.07)', avg: '#1E4FBF', avgText: '#1E4FBF', lastUp: '#0B7A3B', lastDown: '#C0261C', cross: '#56627A' },
-  dark: { grid: '#232D41', text: '#8794AD', up: '#2EBD85', down: '#F6465D', boll: ['#F0B90B', '#E94FB0', '#9B7BF5'], fill: 'rgba(155,123,245,.09)', avg: '#3B6FE0', avgText: '#8DB2FF', lastUp: '#1B8562', lastDown: '#CF3A4E', cross: '#B7C2D8' }
+  light: { grid: '#EDF0F6', text: '#6B7690', up: '#0E9F6E', down: '#E02D3C', boll: ['#E09B00', '#C2358F', '#6F4BD8'], fill: 'rgba(111,75,216,.07)', avg: '#1E4FBF', avgText: '#1E4FBF', lastUp: '#0B7A3B', lastDown: '#C0261C', cross: '#4A566E', chip: '#2B3550', chipText: '#FFFFFF' },
+  dark: { grid: '#232D41', text: '#8794AD', up: '#2EBD85', down: '#F6465D', boll: ['#F0B90B', '#E94FB0', '#9B7BF5'], fill: 'rgba(155,123,245,.09)', avg: '#3B6FE0', avgText: '#8DB2FF', lastUp: '#1B8562', lastDown: '#CF3A4E', cross: '#B7C2D8', chip: '#E8EDF7', chipText: '#0B1220' }
 };
 
 function drawChart(problem) {
@@ -2178,7 +2178,8 @@ function drawChart(problem) {
   const label = n => n.toLocaleString('vi-VN', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const tag = n => label(n).length > 9 || coin !== 'LINK' ? fmtPrice(Number(n.toPrecision(6))) : fmt(n, 3);
   g.font = '600 11px "Be Vietnam Pro", system-ui, sans-serif';
-  const axis = Math.ceil(Math.max(g.measureText(label(high)).width, g.measureText(tag(last.c)).width, avg ? g.measureText(tag(avg)).width : 0)) + 12;
+  const scanText = n => fmtPrice(Number(n.toPrecision(5))); // giá trên thanh dò
+  const axis = Math.ceil(Math.max(g.measureText(label(high)).width, g.measureText(tag(last.c)).width, avg ? g.measureText(tag(avg)).width : 0, g.measureText(scanText(high)).width, g.measureText(scanText(low > 0 ? low : high)).width)) + 12;
   const plot = width - axis, bottom = height - 18, volume = 34, top = 6;
   const y = p => top + (high - p) / (high - low) * (bottom - volume - top);
   const slot = plot / chart.count, x = i => plot - (edge - from - i + .5) * slot; // i tính từ nến đầu khung
@@ -2247,19 +2248,30 @@ function drawChart(problem) {
     g.fillText('Giá vốn' + (outside === 1 ? ' ↑' : outside === -1 ? ' ↓' : ''), 4, at + (at < 20 ? 10 : -9));
   }
   line(last.c, last.c >= last.o ? ink.lastUp : ink.lastDown, [2, 3], lastY);
-  if (pick >= 0) {
-    g.strokeStyle = ink.cross; g.setLineDash([3, 3]); g.beginPath();
-    g.moveTo(x(pick), 0); g.lineTo(x(pick), bottom);
-    const at = y(k.c);
-    if (at >= 0 && at <= floor + 2) { g.moveTo(0, at); g.lineTo(plot, at); }
+  if (pick >= 0) { // thanh dò giá: đường ngang theo ngón tay, đường dọc theo cây nến
+    const px = Math.round(x(pick)) + .5, at = y(chart.price), seen = at >= -.5 && at <= floor + .5;
+    g.strokeStyle = ink.cross; g.setLineDash([4, 3]); g.beginPath();
+    g.moveTo(px, 0); g.lineTo(px, bottom);
+    if (seen) { g.moveTo(0, Math.round(at) + .5); g.lineTo(plot, Math.round(at) + .5); }
     g.stroke(); g.setLineDash([]);
+    g.textBaseline = 'middle';
+    if (seen) {
+      g.fillStyle = ink.chip; g.beginPath(); g.arc(px, Math.round(at) + .5, 3.5, 0, Math.PI * 2); g.fill();
+      const middle = clamp(Math.round(at), 10, floor);
+      g.fillRect(plot + 1, middle - 10, axis - 1, 20);
+      g.fillStyle = ink.chipText; g.textAlign = 'left'; g.fillText(scanText(chart.price), plot + 6, middle + .5);
+    }
+    const when = candleTime(k.t, true), wide = g.measureText(when).width + 12, left = clamp(px - wide / 2, 0, width - wide);
+    g.fillStyle = ink.chip; g.fillRect(left, height - 18, wide, 18);
+    g.fillStyle = ink.chipText; g.textAlign = 'center'; g.fillText(when, left + wide / 2, height - 8.5);
+    chart.shown.scan = { price: chart.price, text: scanText(chart.price), time: when };
   }
-  chart.geo = { plot, slot, edge, from, to, tall: floor - top, low, high, auto };
+  chart.geo = { plot, slot, edge, from, to, top, floor, tall: floor - top, low, high, auto };
   if (from < PERIOD + 20) fetchOlder();
 }
 
 // ---- Ngón tay trên biểu đồ ----
-// kéo ngang: xem nến cũ · kéo dọc: dời giá · kéo cột giá: co giãn · chụm hai ngón: số nến · giữ yên rồi rê: xem từng nến
+// kéo ngang: xem nến cũ · kéo dọc: dời giá · kéo cột giá: co giãn · chụm hai ngón: số nến · chạm hoặc giữ yên rồi rê: thanh dò giá
 let queued = 0;
 const redraw = () => { queued ||= requestAnimationFrame(() => { queued = 0; drawChart(); }); };
 const spot = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -2267,9 +2279,11 @@ const ready = () => chart.key === chartKey() && chart.rows.length && chart.geo;
 const fingers = new Map();
 let hand = null;
 
-function pickCandle(px) {
+// đặt thanh dò giá tại điểm (px, py)
+function pickCandle(px, py) {
   if (!ready()) return;
-  const { plot, slot, edge, from, to } = chart.geo;
+  const { plot, slot, edge, from, to, top, floor, tall, low, high } = chart.geo;
+  chart.price = high - (clamp(py, 0, floor) - top) / tall * (high - low);
   const i = clamp(Math.round(edge + .5 - (plot - px) / slot), from, to);
   chart.sel = chart.rows[i]?.t ?? null;
   drawChart();
@@ -2280,7 +2294,7 @@ const spread = () => { const [a, b] = [...fingers.values()]; return Math.max(24,
 
 canvas.addEventListener('pointerdown', e => {
   if (!ready() || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  const at = spot(e);
+  const at = spot(e), scanning = chart.sel !== null;
   fingers.set(e.pointerId, at);
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
   letGo();
@@ -2289,13 +2303,14 @@ canvas.addEventListener('pointerdown', e => {
   hand = { mode: null, x: at.x, y: at.y, offset: chart.offset, slot: chart.geo.slot, low: chart.geo.low, high: chart.geo.high, axis: at.x > chart.geo.plot, touch: e.pointerType !== 'mouse' };
   if (hand.touch && !hand.axis) {
     const mine = hand;
-    mine.timer = setTimeout(() => { if (hand === mine && !mine.mode) { mine.mode = 'cross'; pickCandle(mine.x); navigator.vibrate?.(10); } }, 350);
+    mine.scan = scanning; // thanh dò đang hiện: kéo là dời thanh, chạm là ẩn
+    if (!scanning) mine.timer = setTimeout(() => { if (hand === mine && !mine.mode) { mine.mode = 'cross'; pickCandle(mine.x, mine.y); navigator.vibrate?.(10); } }, 350);
   }
 });
 canvas.addEventListener('pointermove', e => {
   const at = spot(e);
   if (!fingers.has(e.pointerId)) { // chuột rê qua (không bấm) thì xem nến
-    if (e.pointerType === 'mouse' && ready()) { if (at.x <= chart.geo.plot) pickCandle(at.x); else dropCandle(); canvas.style.cursor = at.x > chart.geo.plot ? 'ns-resize' : 'crosshair'; }
+    if (e.pointerType === 'mouse' && ready()) { if (at.x <= chart.geo.plot) pickCandle(at.x, at.y); else dropCandle(); canvas.style.cursor = at.x > chart.geo.plot ? 'ns-resize' : 'crosshair'; }
     return;
   }
   fingers.set(e.pointerId, at);
@@ -2307,8 +2322,10 @@ canvas.addEventListener('pointermove', e => {
     return redraw();
   }
   const dx = at.x - hand.x, dy = at.y - hand.y;
-  if (hand.mode === 'cross') return pickCandle(at.x);
+  if (!hand.mode && hand.scan && Math.hypot(dx, dy) >= 5) hand.mode = 'cross';
+  if (hand.mode === 'cross') return pickCandle(at.x, at.y);
   if (!hand.mode) {
+    if (hand.scan) return;
     if (Math.hypot(dx, dy) < 7) return;
     clearTimeout(hand.timer);
     chart.sel = null;
@@ -2333,7 +2350,7 @@ canvas.addEventListener('pointermove', e => {
 });
 const lift = e => {
   if (!fingers.delete(e.pointerId)) return;
-  if (hand && !hand.mode && e.type === 'pointerup' && hand.touch && !hand.axis) pickCandle(hand.x); // chạm nhẹ
+  if (hand && !hand.mode && e.type === 'pointerup' && hand.touch && !hand.axis) { if (hand.scan) dropCandle(); else pickCandle(hand.x, hand.y); } // chạm nhẹ
   letGo();
   if (e.pointerType === 'mouse') canvas.style.cursor = 'crosshair';
 };
