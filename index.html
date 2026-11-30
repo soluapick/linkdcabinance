@@ -518,6 +518,61 @@ x-coin{display:inline}
 :root[data-theme="dark"] .pnote,:root[data-theme="dark"] .alarm small{color:var(--muted)}
 :root[data-theme="dark"] .alarm{background:#2A2314;border-color:#7A5A18;color:var(--ink)}
 :root[data-theme="dark"] .alarm button{background:#3A1D22;color:#FF9A92}
+/* ---- Quản lý vốn ---- */
+.wallet{margin-bottom:14px;padding:16px;border:1.5px solid color-mix(in srgb,var(--blue) 35%,transparent);border-radius:22px;background:var(--card)}
+.wallet [hidden]{display:none}
+.whead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.whead h3{margin:0;font-size:19px;font-weight:800;white-space:nowrap}
+.whead small{font-size:13px;font-weight:600;color:var(--muted)}
+.whead button{margin-left:auto;height:38px;padding:0 13px;border:0;border-radius:11px;background:var(--blue-soft);color:var(--blue);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+.wintro{margin:0 0 12px;font-size:15px;line-height:1.5;color:var(--muted)}
+#wEmpty .btn{margin:0}
+.wlabel{font-size:15px;font-weight:600;color:var(--muted)}
+.wtotal{font-size:clamp(27px,8.4vw,36px);font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wpnl{display:inline-block;margin:4px 0 10px;padding:5px 11px;border-radius:99px;background:var(--blue-soft);font-size:15px;font-weight:800;color:var(--muted)}
+.wpnl.gain{background:#DDF5E8;color:#0A6B35}
+.wpnl.loss{background:#FDE4E2;color:#A91F16}
+.wrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+.wrow span{color:var(--muted);font-weight:500}
+.wrow b{flex:none;max-width:75%;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wrow b small{display:block;font-size:13px;font-weight:700}
+.wrow.coin{padding-left:14px;font-size:15px;border-top-style:dashed}
+@media (max-width:359px){.whead small{display:none}}
+.wnote{margin:8px 0 0;font-size:13.5px;font-weight:600;line-height:1.45;color:var(--muted)}
+.wnote:empty{display:none}
+.wnote.bad,.cashline.bad{color:var(--down)}
+.cashline{margin:-4px 0 14px;font-size:14.5px;font-weight:700;color:var(--muted)}
+.cashline:empty{display:none}
+#cap{margin:max(5vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:18px}
+#cap::before{display:none}
+#cap[open]{animation:rise .3s var(--ease)}
+#cap.closing{animation:sheetDown .22s ease-in forwards}
+#cap h3{font-size:21px}
+#cap [hidden]{display:none}
+#capError:empty{display:none}
+.deps{margin-bottom:14px}
+.deps[hidden]{display:none}
+.book{overflow-x:auto;border:1.5px solid color-mix(in srgb,var(--blue) 35%,transparent);border-radius:18px;background:var(--card)}
+.book[hidden]{display:none}
+.book table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(12.5px,3.7vw,15px)}
+.book th{padding:10px 4px;background:var(--blue-soft);color:var(--blue);font-size:.92em;font-weight:800;text-align:right;white-space:nowrap}
+.book td{padding:10px 4px 4px;text-align:right;font-weight:700;vertical-align:top;white-space:nowrap}
+.book th:first-child,.book td:first-child{padding-left:10px;text-align:left}
+.book th:last-child,.book td:last-child{padding-right:10px}
+.book td small{display:block;font-size:.88em;font-weight:600;color:var(--muted)}
+.book tr.acts td{padding-top:2px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.book tbody tr:last-child td{border-bottom:0}
+.book tr.acts button{min-width:64px;height:36px;margin-left:8px;border:0;border-radius:10px;background:var(--blue-soft);color:var(--blue);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.book tr.acts button.del{background:#FDECEA;color:#B3261E}
+:root[data-theme="dark"] .book tr.acts button.del{background:#3A1D22;color:#FF9A92}
+.deps .sum{display:block;margin:10px 0 0;padding:14px 16px}
+.deps .sum p{margin:0 0 4px;font-size:15px;font-weight:800}
+.deps .sum div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0}
+.deps .sum div[hidden]{display:none}
+.deps .sum span{flex:none;margin:0}
+.deps .sum b{text-align:right;font-size:clamp(18px,5.6vw,23px)}
+@media (max-width:359px){.book table{font-size:11.5px;letter-spacing:-.01em}.book th,.book td{padding-left:2px;padding-right:2px}.book th:first-child,.book td:first-child{padding-left:7px}.book th:last-child,.book td:last-child{padding-right:7px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -532,8 +587,39 @@ x-coin{display:inline}
           <p class="sub" id="today"></p></div>
           <div class="ticker off" role="group" aria-label="Giá trên Binance"><span><i aria-hidden="true"></i><em class="pairname"></em></span><b>—</b><small>Đang lấy giá…</small></div>
         </header>
+        <section class="wallet" aria-labelledby="wTitle">
+          <div class="whead"><h3 id="wTitle">Quản lý vốn</h3><small>Mọi cặp</small><button type="button" id="capNew" hidden>+ Nhập vốn</button></div>
+          <div id="wEmpty"><p class="wintro">Nhập vốn ban đầu để theo dõi tiền còn lại và lời/lỗ của cả tài khoản.</p><button type="button" class="btn" id="capAdd">Thêm vốn ban đầu</button></div>
+          <div id="wBody" hidden>
+            <div class="wlabel">Tổng vốn hiện tại</div>
+            <div class="wtotal" id="wTotal">—</div>
+            <div class="wpnl" id="wPnl"></div>
+            <div class="wrow"><span>Vốn gốc</span><b id="wStart"></b></div>
+            <div class="wrow"><span>Tiền còn lại</span><b id="wCash"></b></div>
+            <div class="wrow"><span>Giá trị coin</span><b id="wWorth"></b></div>
+            <div id="wCoins"></div>
+            <p class="wnote" id="wNote"></p>
+          </div>
+        </section>
+        <section class="deps" id="depBox" aria-labelledby="depTitle" hidden>
+          <div class="whead"><h3 id="depTitle">Sổ vốn gốc</h3><button type="button" id="depToggle" aria-expanded="true" aria-controls="depList"></button></div>
+          <div class="book" id="depList">
+            <table>
+              <caption class="sr">Các lần mua USDT bằng VNĐ, cũ nhất ở trên</caption>
+              <thead><tr><th scope="col">Ngày giờ</th><th scope="col">USDT</th><th scope="col">Tỷ giá</th><th scope="col">VNĐ</th></tr></thead>
+              <tbody id="depRows"></tbody>
+            </table>
+          </div>
+          <div class="sum" role="group" aria-label="Tổng cộng vốn gốc">
+            <p id="depCount"></p>
+            <div><span>Tổng USDT</span><b id="depUsdt"></b></div>
+            <div><span>Tổng VNĐ</span><b id="depVnd"></b></div>
+            <div id="depAvgRow"><span>Tỷ giá trung bình</span><b id="depAvg"></b></div>
+          </div>
+          <p class="wnote" id="depNote"></p>
+        </section>
         <div class="hero">
-          <div class="label">Tổng vốn đang nắm giữ</div>
+          <div class="label">Vốn đang giữ <x-coin>LINK</x-coin></div>
           <div class="value" id="ovCost">0 USDT</div>
           <span class="chip" id="ovCount">0 lệnh đang giữ</span>
         </div>
@@ -587,6 +673,7 @@ x-coin{display:inline}
         <form id="form" novalidate autocomplete="off">
           <div class="field"><label for="price">Giá mua (USDT)</label><div class="stepper"><button type="button" id="priceDown" aria-label="Giảm giá 0,3">−</button><input id="price" inputmode="decimal" placeholder="Ví dụ 9,7"><button type="button" id="priceUp" aria-label="Tăng giá 0,3">+</button></div><div class="meta" id="priceHint">&nbsp;</div></div>
           <div class="field"><label for="usdt">Số tiền mua (USDT)</label><input id="usdt" inputmode="decimal" placeholder="Ví dụ 1000"></div>
+          <p class="cashline" id="cashLine" aria-live="polite"></p>
           <div class="field"><label for="time">Thời gian mua</label><input id="time" type="datetime-local"></div>
           <div class="field"><label for="note">Ghi chú (không bắt buộc)</label><input id="note" maxlength="120"></div>
           <div class="preview" aria-live="polite">
@@ -773,6 +860,20 @@ x-coin{display:inline}
     </div>
   </dialog>
 
+  <dialog id="cap" aria-labelledby="capTitle">
+    <h3 id="capTitle">Nhập vốn gốc</h3>
+    <div class="field"><label for="capTime">Ngày giờ</label><input id="capTime" type="datetime-local"></div>
+    <div class="field"><label for="capRate">Tỷ giá (VNĐ cho 1 USDT)</label><input id="capRate" inputmode="decimal" autocomplete="off"></div>
+    <div class="field"><label for="capMoney">Số tiền VNĐ</label><input id="capMoney" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 100.000.000"></div>
+    <div class="field"><label for="capInput">Số USDT nhận được</label><input id="capInput" inputmode="decimal" autocomplete="off" placeholder="Tự tính"></div>
+    <p class="pnote" id="capHelp"></p>
+    <p class="error" id="capError" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" id="capNo">Quay lại</button>
+      <button class="btn" type="button" id="capYes">Lưu</button>
+    </div>
+  </dialog>
+
   <dialog id="ring" aria-labelledby="ringTitle">
     <h3 id="ringTitle">Giá đã chạm mốc</h3>
     <div id="ringList"></div>
@@ -863,6 +964,23 @@ function loadAlerts() {
   } catch (e) { return []; }
 }
 let alerts = loadAlerts();
+// vốn ban đầu dùng chung cho mọi cặp; 0 là chưa đặt
+const CAPITAL = 'linkdca.v1.capital';
+// lưu thành danh sách các lần nhập {id, time, usdt, rate}; bản trước chỉ lưu một con số
+const cents = n => Math.round(n * 100) / 100;
+const oldDeposit = n => ({ id: 'dau', time: '', usdt: n, rate: 0 });
+const depositOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) && typeof x.time === 'string' && (x.time === '' || (/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(x.time) && !isNaN(new Date(x.time))))
+  && Number.isFinite(x.usdt) && x.usdt > 0 && Number.isFinite(x.rate) && x.rate >= 0 && (x.vnd === undefined || (Number.isFinite(x.vnd) && x.vnd > 0));
+const sumUsdt = list => cents(list.reduce((sum, x) => sum + x.usdt, 0));
+function loadDeposits() {
+  try {
+    const v = JSON.parse(localStorage.getItem(CAPITAL));
+    if (Array.isArray(v)) return v.filter(depositOk);
+    return Number.isFinite(v) && v > 0 ? [oldDeposit(v)] : [];
+  } catch (e) { return []; }
+}
+let deposits = loadDeposits();
+let capital = sumUsdt(deposits); // tổng vốn gốc USDT
 const saveAlerts = () => { try { localStorage.setItem(ALERTS, JSON.stringify(alerts)); return true; } catch (e) { return false; } };
 
 const slugs = ['tong-quan', 'mua-coin', 'ban-coin', 'loi-lo'];
@@ -1002,7 +1120,7 @@ function tween(id, value, paint) {
   if (node.closest('.panel.active')) animate(node);
   else { cancelAnimationFrame(node._raf); if (node._seen === undefined) node._seen = value; paint(value); }
 }
-const numbers = new Set(['ovCost', 'ovQty', 'ovAvg', 'buyQty', 'buyAvg', 'sellAvg', 'sellHold', 'uValue', 'plValue', 'plWin', 'plLoss', 'plCost', 'plRev']);
+const numbers = new Set(['wTotal', 'ovCost', 'ovQty', 'ovAvg', 'buyQty', 'buyAvg', 'sellAvg', 'sellHold', 'uValue', 'plValue', 'plWin', 'plLoss', 'plCost', 'plRev']);
 function runNumbers(panel) {
   numbers.forEach(id => {
     const node = document.getElementById(id);
@@ -1125,6 +1243,7 @@ let chartReady = false;
 function render() {
   const state = replay(data);
   listAlerts();
+  renderCapital();
   const t = totals(openLots(state.lots));
   const all = [...state.lots].reverse().sort((a, b) => b.time.localeCompare(a.time));
   const sorted = openLots(all);
@@ -1156,6 +1275,7 @@ function preview() {
   const editingSold = lots.some(l => l.id === editId && isSold(l));
   $('pvQty').textContent = ok ? fmtQty(usdt / price) + ' ' + coin : '—';
   $('pvAvg').textContent = ok && !editingSold ? fmtPrice(totals([...others, { qty: usdt / price, cost: usdt }]).avg) : '—';
+  cashHint();
 }
 
 // giá gợi ý = giá lệnh mua gần nhất (không tính lệnh từ lời) trừ một bước
@@ -1748,6 +1868,195 @@ setInterval(() => { if (!document.hidden || alerts.length) fetchQuotes(); }, 300
 // mở lại app thì lấy giá ngay
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { fetchPrice(); fetchQuotes(); } });
 
+// ---------- Quản lý vốn ----------
+// tiền còn lại = vốn ban đầu − tiền đã mua + tiền thu khi bán (tính trên mọi cặp)
+function wallet() {
+  let cash = capital;
+  const held = [];
+  for (const p of reg.list) {
+    const d = p.coin === coin ? data : Store.load(p.coin);
+    const state = replay(d, p.coin);
+    // lệnh mua từ lời: số tiền thật đã chi là phần lời đã trích
+    cash -= d.lots.reduce((sum, l) => sum + (l.fromProfit || l.cost), 0);
+    cash += state.sales.reduce((sum, x) => sum + x.revenue, 0);
+    const t = totals(openLots(state.lots));
+    if (t.qty > 1e-9 && t.qty >= qtyEps(t.qty, p.coin)) {
+      const price = p.coin === coin ? livePrice : quotes[p.coin];
+      held.push({ coin: p.coin, qty: t.qty, cost: t.cost, worth: price ? t.qty * price : null });
+    }
+  }
+  if (Math.abs(cash) < .005) cash = 0;
+  const waiting = held.filter(h => h.worth === null).map(h => h.coin);
+  const worth = waiting.length ? null : held.reduce((sum, h) => sum + h.worth, 0);
+  const total = worth === null ? null : cash + worth;
+  return { cash, held, waiting, worth, total, pnl: total === null ? null : total - capital };
+}
+const money = n => fmt(n) + ' USDT';
+const gap = n => (n >= .005 ? '+' : '') + fmt(Math.abs(n) < .005 ? 0 : n);
+function renderCapital() {
+  $('wEmpty').hidden = capital > 0;
+  $('wBody').hidden = $('capNew').hidden = !(capital > 0);
+  cashHint();
+  if (!(capital > 0)) return;
+  const w = wallet();
+  show('wTotal', w.total, n => n === null ? '—' : money(n));
+  const flat = w.pnl === null || Math.abs(w.pnl) < .005;
+  $('wPnl').className = 'wpnl' + (flat ? '' : w.pnl > 0 ? ' gain' : ' loss');
+  $('wPnl').textContent = w.pnl === null ? 'Đang chờ giá…'
+    : flat ? 'Hoà vốn' : `${w.pnl > 0 ? 'Lời' : 'Lỗ'} ${gap(w.pnl)} USDT (${gap(w.pnl / capital * 100)}%)`;
+  $('wStart').textContent = money(capital);
+  $('wCash').textContent = money(w.cash);
+  $('wCash').style.color = w.cash < 0 ? 'var(--down)' : '';
+  $('wWorth').textContent = w.worth === null ? '—' : money(w.worth);
+  $('wCoins').replaceChildren(...w.held.map(h => {
+    const row = el('div', 'wrow coin'), right = el('b', '', h.worth === null ? '—' : money(h.worth));
+    if (h.worth !== null) {
+      const diff = h.worth - h.cost, note = el('small', '', `${gap(diff)} USDT so với giá vốn`);
+      note.style.color = Math.abs(diff) < .005 ? 'var(--muted)' : diff > 0 ? 'var(--up)' : 'var(--down)';
+      right.append(note);
+    }
+    row.append(el('span', '', h.coin), right);
+    return row;
+  }));
+  $('wNote').className = 'wnote' + (w.cash < 0 ? ' bad' : '');
+  $('wNote').textContent = w.cash < 0 ? 'Bạn đã mua vượt số vốn. Nếu có nạp thêm tiền, hãy bấm Nhập vốn.'
+    : w.waiting.length ? `Chưa có giá của ${w.waiting.join(', ')} nên chưa tính được tổng.` : '';
+}
+// số dư ngay dưới ô số tiền ở tab Mua
+function cashHint() {
+  const line = $('cashLine');
+  if (!(capital > 0)) { line.textContent = ''; return; }
+  const editing = editId && data.lots.find(l => l.id === editId);
+  if (editing?.fromProfit) { line.textContent = ''; return; }
+  const free = wallet().cash + (editing ? editing.cost : 0);
+  const cost = parseNum($('usdt').value, true), over = cost > 0 && cost - free > .005;
+  line.className = 'cashline' + (over || free < 0 ? ' bad' : '');
+  line.textContent = over ? (free > .005 ? `Vượt tiền còn lại ${money(cost - free)} (còn ${money(free)})` : `Lệnh này làm vượt vốn ${money(cost - free)}`)
+    : free < -.005 ? `Đã mua vượt vốn ${money(-free)}` : `Tiền còn lại: ${money(Math.max(0, free))}`;
+}
+const vnd = n => fmt(n, 0) + ' VNĐ';
+// lần nhập theo tiền VNĐ giữ đúng số đã trả, còn lại thì lấy USDT × tỷ giá
+const depositVnd = x => x.vnd || Math.round(x.usdt * x.rate);
+const oldestFirst = list => [...list].sort((a, b) => a.time.localeCompare(b.time));
+let depOpen = true;
+// chỉ vẽ lại khi danh sách đổi, không vẽ theo giá để nút không bị thay giữa lúc bấm
+function renderDeposits() {
+  $('depBox').hidden = !deposits.length;
+  const priced = deposits.filter(x => x.rate > 0), missing = deposits.length - priced.length;
+  const total = priced.reduce((sum, x) => sum + depositVnd(x), 0);
+  $('depCount').textContent = `Tổng cộng ${deposits.length} lần nhập`;
+  $('depUsdt').textContent = money(capital);
+  $('depVnd').textContent = priced.length ? vnd(total) : '—';
+  $('depAvgRow').hidden = !priced.length;
+  $('depAvg').textContent = priced.length ? fmt(total / sumUsdt(priced), 0) : '';
+  $('depNote').textContent = missing ? `${missing} lần nhập chưa có tỷ giá nên chưa tính vào tổng VNĐ. Bấm Sửa để thêm.` : '';
+  $('depToggle').textContent = depOpen ? 'Ẩn sổ' : 'Mở sổ';
+  $('depToggle').setAttribute('aria-expanded', depOpen);
+  $('depList').hidden = !depOpen;
+  $('depRows').replaceChildren(...oldestFirst(deposits).flatMap(x => {
+    const row = el('tr'), acts = el('tr', 'acts'), when = el('td');
+    row.dataset.id = acts.dataset.id = x.id;
+    if (x.time) {
+      const d = new Date(x.time);
+      when.append(d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' }),
+        el('small', '', d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })));
+    } else when.textContent = 'Chưa ghi';
+    row.append(when, el('td', '', fmt(x.usdt)), el('td', '', x.rate ? fmt(x.rate) : '—'), el('td', '', x.rate ? fmt(depositVnd(x), 0) : '—'));
+    const box = el('td'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
+    box.colSpan = 4;
+    edit.type = del.type = 'button';
+    edit.onclick = () => openCapital(x.id);
+    del.onclick = () => askDeposit(x.id);
+    box.append(edit, del);
+    acts.append(box);
+    return [row, acts];
+  }));
+}
+$('depToggle').onclick = () => { depOpen = !depOpen; renderDeposits(); };
+function setDeposits(list) {
+  deposits = list;
+  capital = sumUsdt(list);
+  let stored = true;
+  try { if (list.length) localStorage.setItem(CAPITAL, JSON.stringify(list)); else localStorage.removeItem(CAPITAL); }
+  catch (e) { stored = false; }
+  renderDeposits();
+  renderCapital();
+  return stored;
+}
+function askDeposit(id) {
+  const x = deposits.find(d => d.id === id);
+  if (!x) return;
+  ask('Xoá lần nhập vốn này?', [['Vốn', money(x.usdt)], ['Tổng VNĐ', x.rate ? vnd(depositVnd(x)) : '—'], ['Thời gian', x.time ? showTime(x.time) : 'Chưa ghi']],
+    'Xoá rồi không khôi phục được. Tổng vốn và lời/lỗ sẽ tính lại.', 'Xoá', 'danger',
+    () => {
+      const stored = setDeposits(deposits.filter(d => d.id !== id));
+      toast(stored ? 'Đã xoá lần nhập vốn' : 'Chỉ xoá tạm: không ghi được vào máy');
+    });
+}
+let capClosing = null, capId = null, capFrom = 'vnd'; // ô người dùng tự nhập, ô kia tự tính
+const capValue = id => cents(parseNum($(id).value, true));
+function capPreview() {
+  const rate = capValue('capRate'), typed = capValue(capFrom === 'vnd' ? 'capMoney' : 'capInput');
+  const other = $(capFrom === 'vnd' ? 'capInput' : 'capMoney');
+  other.value = rate > 0 && typed > 0 ? (capFrom === 'vnd' ? fmt(cents(typed / rate)) : fmt(Math.round(typed * rate), 0)) : '';
+}
+function openCapital(id) {
+  const x = deposits.find(d => d.id === id), text = n => n ? fmt(n) : '';
+  capId = x ? x.id : null;
+  capFrom = x && !x.vnd ? 'usdt' : 'vnd';
+  // tỷ giá mỗi lần một khác nên không điền sẵn, chỉ nhắc giá lần trước
+  const last = oldestFirst(deposits).reverse().find(d => d.rate > 0);
+  $('capTitle').textContent = x ? 'Sửa lần nhập vốn' : 'Nhập vốn gốc';
+  $('capTime').value = x?.time ? x.time.slice(0, 16) : localTime();
+  $('capRate').value = text(x?.rate);
+  $('capRate').placeholder = last ? 'Lần trước ' + fmt(last.rate) : 'Ví dụ 26.500';
+  $('capInput').value = text(x?.usdt);
+  $('capMoney').value = x && x.rate ? fmt(depositVnd(x), 0) : '';
+  $('capHelp').textContent = 'Nhập tiền VNĐ hoặc số USDT, ô còn lại tự tính.' + (deposits.length ? '' : ' Các lệnh coin đã ghi cũng được trừ vào vốn này.');
+  $('capError').textContent = '';
+  const box = $('cap'), look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(capClosing); capClosing = null;
+  box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+function closeCapital() {
+  const box = $('cap');
+  document.activeElement.blur();
+  if (!box.open || capClosing) return;
+  box.classList.add('closing');
+  capClosing = setTimeout(() => { capClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+}
+function saveCapital() {
+  if (capClosing) return;
+  const rate = capValue('capRate'), usdt = capValue('capInput'), paid = Math.round(capValue('capMoney')), time = $('capTime').value;
+  const error = !time ? 'Chọn ngày giờ.' : !(rate >= 1000) ? 'Nhập tỷ giá VNĐ cho 1 USDT, ví dụ 26.500.'
+    : !(usdt > 0) ? 'Nhập số tiền VNĐ hoặc số USDT lớn hơn 0.' : '';
+  if (error) { $('capError').textContent = error; return; }
+  const entry = { id: capId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), time, usdt, rate, ...(capFrom === 'vnd' ? { vnd: paid } : {}) };
+  const had = deposits.some(d => d.id === entry.id);
+  const stored = setDeposits(had ? deposits.map(d => d.id === entry.id ? entry : d) : [...deposits, entry]);
+  closeCapital(); tick();
+  toast(!stored ? 'Chỉ lưu tạm: không ghi được vào máy' : had ? '✓ Đã sửa lần nhập vốn' : '✓ Đã nhập vốn');
+}
+$('capAdd').onclick = $('capNew').onclick = () => openCapital();
+$('capNo').onclick = closeCapital;
+$('capYes').onclick = saveCapital;
+['capTime', 'capRate', 'capMoney', 'capInput'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    $('capError').textContent = '';
+    if (id === 'capMoney') capFrom = 'vnd';
+    if (id === 'capInput') capFrom = 'usdt';
+    if (id !== 'capTime') capPreview();
+  });
+  // rời ô thì thêm dấu chấm hàng nghìn cho dễ đọc
+  if (id === 'capRate' || id === 'capMoney') $(id).addEventListener('blur', () => { const n = capValue(id); if (n > 0) $(id).value = fmt(n); });
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter') saveCapital(); });
+});
+$('cap').addEventListener('cancel', e => { e.preventDefault(); closeCapital(); });
+window.addEventListener('storage', e => { if (e.key === CAPITAL) { deposits = loadDeposits(); capital = sumUsdt(deposits); renderDeposits(); renderCapital(); } });
+renderDeposits();
+
 // ---------- Thông báo giá ----------
 let sound = null; // chỉ phát được tiếng sau khi người dùng đã chạm vào trang
 function wakeSound() {
@@ -1835,7 +2144,9 @@ function planPreview() {
   const cost = parseNum($('planUsdt').value, true);
   if (price > 0 && cost > 0) {
     const next = totals([...openLots(replay(data).lots), { price, cost, qty: cost / price }]);
-    $('buyText').textContent = `Nhận ${fmtQty(cost / price)} ${coin}. Giá trung bình mới: ${fmtPrice(next.avg)}.`;
+    const left = capital > 0 ? wallet().cash - cost : null;
+    $('buyText').textContent = `Nhận ${fmtQty(cost / price)} ${coin}. Giá trung bình mới: ${fmtPrice(next.avg)}.`
+      + (left === null ? '' : left < -.005 ? ` Vượt tiền còn lại ${money(-left)}.` : ` Tiền còn lại sau lệnh: ${money(Math.max(0, left))}.`);
   } else $('buyText').textContent = 'Nhập giá và số vốn lớn hơn 0.';
 }
 function planMode(buy) {
@@ -1910,7 +2221,7 @@ function backupText() {
     const d = Store.load(p.coin);
     return { coin: p.coin, step: p.step, lots: d.lots, sales: d.sales, lastUsdt: d.lastUsdt };
   });
-  return JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), pairs });
+  return JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), ...(deposits.length ? { deposits } : {}), pairs });
 }
 function markBackup() {
   reg = loadReg();
@@ -1952,7 +2263,9 @@ function readBackup(text) {
     if (replay({ lots, sales }, c).error) throw new Error('sales');
     return { coin: c, step: stepOk(step) ? step : null, lots, sales, lastUsdt: num(lastUsdt) && lastUsdt > 0 ? lastUsdt : 1000 };
   });
-  return { time: time(b.time) ? b.time : null, pairs };
+  const funds = b.deposits !== undefined ? b.deposits : num(b.capital) && b.capital > 0 ? [oldDeposit(b.capital)] : [];
+  if (!Array.isArray(funds) || !funds.every(depositOk) || !unique(funds)) throw new Error('capital');
+  return { time: time(b.time) ? b.time : null, deposits: funds, pairs };
 }
 
 function askRestore(text) {
@@ -1962,8 +2275,9 @@ function askRestore(text) {
   catch (e) { $('bkError').textContent = 'Không đọc được file này. Hãy chọn đúng file sao lưu .json.'; return; }
   const count = d => `${d.lots.length} mua, ${d.sales.length} bán`;
   const rows = [['Ngày sao lưu', b.time ? showTime(b.time) : 'Không rõ']];
+  if (b.deposits.length) rows.push(['Vốn trong file', `${fmt(sumUsdt(b.deposits))} USDT (${b.deposits.length} lần)`]);
   b.pairs.forEach(p => rows.push([p.coin + ' trong file', count(p)], [p.coin + ' hiện tại', count(Store.load(p.coin))]));
-  ask('Khôi phục dữ liệu?', rows, 'Dữ liệu của các cặp có trong file sẽ bị thay thế. Cặp khác giữ nguyên.', 'Khôi phục', 'danger', () => {
+  ask('Khôi phục dữ liệu?', rows, 'Dữ liệu của các cặp có trong file sẽ bị thay thế. Cặp khác giữ nguyên.' + (b.deposits.length && deposits.length ? ' Lịch sử nhập vốn cũng được thay bằng bản trong file.' : ''), 'Khôi phục', 'danger', () => {
     reg = loadReg();
     for (const p of b.pairs) {
       if (!Store.save({ ...Store.load(p.coin), lots: p.lots, sales: p.sales, lastUsdt: p.lastUsdt }, p.coin)) return;
@@ -1972,6 +2286,7 @@ function askRestore(text) {
       else if (p.step) have.step = p.step;
     }
     saveReg();
+    if (b.deposits.length) setDeposits(b.deposits);
     openPair(coin);
     toast(Store.blocked ? 'Đã khôi phục tạm: khung này không cho lưu vào máy' : '✓ Đã khôi phục dữ liệu');
   });
@@ -2040,6 +2355,7 @@ function paintChips() {
     // nút rộng ra khi giá về: canh lại cặp đang mở cho đến khi đủ giá, sau đó để người dùng tự cuộn
     if (changed && !row.dataset.fit) { centerChip(row); if (all) row.dataset.fit = 1; }
   });
+  renderCapital(); // giá đổi thì tổng vốn đổi theo
 }
 
 async function askQuotes(query) {
@@ -2187,7 +2503,7 @@ $('curStep').addEventListener('keydown', e => { if (e.key === 'Enter') $('curSte
 function askRemovePair(c) {
   const d = Store.load(c);
   ask(`Xoá cặp ${c}/USDT?`, [['Lệnh mua', String(d.lots.length)], ['Lần bán', String(d.sales.length)]],
-    'Toàn bộ dữ liệu của cặp này sẽ bị xoá, không khôi phục được.', 'Xoá cặp', 'danger', () => {
+    'Toàn bộ dữ liệu của cặp này sẽ bị xoá, không khôi phục được.' + (capital ? ' Quản lý vốn sẽ tính lại như chưa từng mua bán cặp này.' : ''), 'Xoá cặp', 'danger', () => {
       reg = loadReg();
       reg.list = reg.list.filter(p => p.coin !== c);
       if (reg.active === c) reg.active = 'LINK';
