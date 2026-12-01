@@ -893,7 +893,7 @@ x-coin{display:inline}
       <button class="btn" type="button" id="howBackup">Tải file sao lưu</button>
       <p id="howDone" role="status"></p>
     </div>
-    <ol>
+    <ol id="howSteps">
       <li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở bên phải thanh địa chỉ.</li>
       <li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li>
       <li>Nếu thấy mục <b>Mở dưới dạng ứng dụng web</b> thì để bật. Bấm <b>Thêm</b>.</li>
@@ -2550,10 +2550,16 @@ $('repShare').onclick = async () => {
 // ---------- Cài ứng dụng ----------
 const SNOOZE = 'linkdca.v1.installLater', SNOOZE_MS = 3 * 864e5;
 const installed = () => navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
-// Chrome trên iPhone không cho trang tự mở hộp cài đặt, chỉ hướng dẫn được
-const iosChrome = /CriOS/.test(navigator.userAgent);
+// iPhone không cho trang tự mở hộp cài đặt; Android và máy tính cũng không phải lúc nào Chrome cũng cho,
+// nên cứ là Chrome thì gợi ý, mở được hộp cài thì mở, không thì hướng dẫn
+const ua = navigator.userAgent;
+const iosChrome = /CriOS/.test(ua), android = /Android/.test(ua);
+const chrome = iosChrome || (/Chrome\//.test(ua) && !/Edg|OPR|SamsungBrowser|; wv\)|FBAN|FBAV|Zalo/.test(ua));
+const DONE = 'linkdca.v1.installed';
+const doneBefore = () => { try { return !!localStorage.getItem(DONE); } catch (e) { return false; } };
 let installEvent = null, installTimer = null;
-const canInstall = () => window.self === window.top && !installed() && (iosChrome || !!installEvent);
+const canInstall = () => window.self === window.top && !installed() && (!!installEvent || (chrome && (iosChrome || !doneBefore())));
+function labelInstall() { $('installGo').textContent = installEvent ? 'Cài đặt' : 'Xem cách cài'; }
 function snoozed() {
   try { return Date.now() - Number(localStorage.getItem(SNOOZE)) < SNOOZE_MS; } catch (e) { return false; }
 }
@@ -2563,15 +2569,30 @@ function snooze() {
   try { localStorage.setItem(SNOOZE, Date.now()); } catch (e) {}
 }
 function offerInstall() {
+  labelInstall();
   $('installBox').hidden = !canInstall();
   clearTimeout(installTimer);
   if (!canInstall()) { $('install').hidden = true; return; }
-  if (!snoozed()) installTimer = setTimeout(() => { if (canInstall()) $('install').hidden = false; }, 1200);
+  if (!snoozed() && $('install').hidden) installTimer = setTimeout(() => { if (canInstall()) $('install').hidden = false; }, 1200);
 }
 let howClosing = null;
 function openHow() {
   const hasData = deposits.length > 0 || reg.list.some(p => { const d = Store.load(p.coin); return d.lots.length || d.sales.length; });
-  $('howData').hidden = $('howRestore').hidden = !hasData;
+  // trên iPhone ứng dụng cài ra có bộ nhớ riêng; nơi khác dùng chung với Chrome
+  $('howData').hidden = $('howRestore').hidden = !(iosChrome && hasData);
+  $('howTitle').textContent = iosChrome ? 'Cài trên iPhone bằng Chrome' : android ? 'Cài trên Android bằng Chrome' : 'Cài trên máy tính bằng Chrome';
+  const steps = iosChrome ? null : android ? [
+    ['Bấm nút ', 'ba chấm ⋮', ' ở góc trên bên phải Chrome.'],
+    ['Chọn ', 'Thêm vào màn hình chính', ' hoặc ', 'Cài đặt ứng dụng', '.'],
+    ['Bấm ', 'Cài đặt', ', rồi mở ứng dụng từ biểu tượng mới.']] : [
+    ['Bấm nút ', 'ba chấm ⋮', ' ở góc trên bên phải Chrome.'],
+    ['Chọn ', 'Truyền, lưu và chia sẻ', ', rồi ', 'Cài đặt trang dưới dạng ứng dụng', '.'],
+    ['Bấm ', 'Cài đặt', '.']];
+  if (steps) $('howSteps').replaceChildren(...steps.map(parts => {
+    const li = el('li');
+    li.append(...parts.map((t, i) => i % 2 ? el('b', '', t) : t));
+    return li;
+  }));
   $('howDone').textContent = '';
   const box = $('howto'), look = getComputedStyle(panels[current]);
   ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
@@ -2586,15 +2607,13 @@ function closeHow() {
   howClosing = setTimeout(() => { howClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
 }
 async function startInstall() {
-  if (iosChrome) { snooze(); openHow(); return; }
   const event = installEvent;
-  if (!event) return;
+  if (!event) { snooze(); openHow(); return; }
   installEvent = null; // mỗi sự kiện chỉ mở hộp cài được một lần
   snooze();
   try { await event.prompt(); await event.userChoice; } catch (e) {}
   offerInstall();
 }
-$('installGo').textContent = iosChrome ? 'Xem cách cài' : 'Cài đặt';
 $('installGo').onclick = $('installBtn').onclick = startInstall;
 $('installLater').onclick = snooze;
 $('howClose').onclick = closeHow;
@@ -2604,7 +2623,7 @@ $('howBackup').onclick = () => {
   $('howDone').textContent = '✓ Đã tạo file. Kiểm tra mục Tải xuống rồi làm tiếp bước 1.';
 };
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; offerInstall(); });
-window.addEventListener('appinstalled', () => { installEvent = null; $('install').hidden = $('installBox').hidden = true; clearTimeout(installTimer); toast('✓ Đã cài ứng dụng'); });
+window.addEventListener('appinstalled', () => { installEvent = null; try { localStorage.setItem(DONE, '1'); } catch (e) {} $('install').hidden = $('installBox').hidden = true; clearTimeout(installTimer); toast('✓ Đã cài ứng dụng'); });
 offerInstall();
 
 // ---------- Sao lưu & khôi phục ----------
