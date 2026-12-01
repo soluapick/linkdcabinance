@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sổ Lệnh Coin">
 <title>Sổ Lệnh Coin</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>
 // chọn sáng/tối trước khi vẽ trang để không bị chớp
 (function(){var t;try{t=localStorage.getItem('linkdca.v1.theme')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();
@@ -573,6 +576,34 @@ x-coin{display:inline}
 .deps .sum b{text-align:right;font-size:clamp(18px,5.6vw,23px)}
 @media (max-width:359px){.book table{font-size:11.5px;letter-spacing:-.01em}.book th,.book td{padding-left:2px;padding-right:2px}.book th:first-child,.book td:first-child{padding-left:7px}.book th:last-child,.book td:last-child{padding-right:7px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* ---- Gợi ý cài ứng dụng ---- */
+.install{position:absolute;left:12px;right:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);z-index:4;padding:14px;border:1.5px solid color-mix(in srgb,var(--blue) 40%,transparent);border-radius:20px;background:var(--card);box-shadow:0 14px 40px rgba(6,20,55,.28);animation:rise .35s var(--ease)}
+.install[hidden],#installBox[hidden],#howto [hidden]{display:none}
+.install-top{display:flex;gap:12px;align-items:center}
+.install-top svg{flex:none;width:52px;height:52px}
+.install-top svg rect{stroke:none}
+:root[data-theme="dark"] .install{--blue:#82AAFF;--blue-soft:#1B2947}
+.install-top strong{display:block;font-size:17px;line-height:1.35}
+.install-top span{display:block;font-size:14px;line-height:1.4;color:var(--muted)}
+.install-acts{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:12px}
+.install-acts .btn{margin:0;min-height:48px;height:48px;font-size:16px}
+#howto ol{margin:0;padding-left:22px;font-size:16px;line-height:1.5}
+#howto li{margin-bottom:10px}
+#howData{margin-bottom:14px;padding:12px 14px;border-radius:14px;background:var(--blue-soft);font-size:15px;line-height:1.45}
+#howData .btn{display:block;width:100%;margin:10px 0 0}
+#howDone{margin:8px 0 0;font-weight:700}
+#howDone:empty{display:none}
+#howto .dlg-actions{grid-template-columns:1fr}
+/* ---- Ảnh tổng kết ---- */
+.pngrow{display:flex;justify-content:flex-end;margin:-4px 0 12px}
+.pngbtn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.pngbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme="dark"] .pngbtn{color:var(--on)}
+.shot{max-height:48vh;overflow:auto;overscroll-behavior:contain;border:1px solid #DFE6F3;border-radius:14px;background:#F3F6FC}
+.shot img{display:block;width:100%;height:auto}
+#report [hidden]{display:none}
+#repShare{width:100%;margin:12px 0 0}
+#report .dlg-actions{margin-top:10px}
 </style>
 </head>
 <body>
@@ -587,6 +618,7 @@ x-coin{display:inline}
           <p class="sub" id="today"></p></div>
           <div class="ticker off" role="group" aria-label="Giá trên Binance"><span><i aria-hidden="true"></i><em class="pairname"></em></span><b>—</b><small>Đang lấy giá…</small></div>
         </header>
+        <div class="pngrow"><button type="button" class="pngbtn" id="pngBtn" aria-label="Tải ảnh PNG tổng kết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/></svg>PNG</button></div>
         <section class="wallet" aria-labelledby="wTitle">
           <div class="whead"><h3 id="wTitle">Quản lý vốn</h3><small>Mọi cặp</small><button type="button" id="capNew" hidden>+ Nhập vốn</button></div>
           <div id="wEmpty"><p class="wintro">Nhập vốn ban đầu để theo dõi tiền còn lại và lời/lỗ của cả tài khoản.</p><button type="button" class="btn" id="capAdd">Thêm vốn ban đầu</button></div>
@@ -645,6 +677,13 @@ x-coin{display:inline}
           <p>Vào tab Mua coin để thêm lệnh đầu tiên.</p>
         </div>
         <div class="list" id="ovList"></div>
+        <div id="installBox" hidden>
+          <h2>Cài ứng dụng</h2>
+          <div class="box">
+            <p class="meta">Đưa Sổ Lệnh Coin ra màn hình chính để mở nhanh như một ứng dụng.</p>
+            <button class="btn" type="button" id="installBtn">Cài ứng dụng</button>
+          </div>
+        </div>
         <div>
           <h2>Sao lưu &amp; khôi phục</h2>
           <div class="box">
@@ -817,7 +856,45 @@ x-coin{display:inline}
     </div>
   </main>
 
+  <aside class="install" id="install" aria-label="Gợi ý cài ứng dụng" hidden>
+    <div class="install-top">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#1E4FBF"/><g stroke-linecap="round" stroke-width="2"><path d="M13 22v15" stroke="#fff"/><path d="M24 15v19" stroke="#FFC13B"/><path d="M35 9v22" stroke="#3DDC97"/></g><rect x="9.5" y="25" width="7" height="9" rx="1.5" fill="#fff"/><rect x="20.5" y="19" width="7" height="11" rx="1.5" fill="#FFC13B"/><rect x="31.5" y="13" width="7" height="13" rx="1.5" fill="#3DDC97"/></svg>
+      <div><strong>Cài Sổ Lệnh Coin</strong><span>Mở nhanh từ màn hình chính, giống một ứng dụng.</span></div>
+    </div>
+    <div class="install-acts">
+      <button class="btn ghost" type="button" id="installLater">Để sau</button>
+      <button class="btn" type="button" id="installGo">Cài đặt</button>
+    </div>
+  </aside>
+
   <div class="toast" id="toast" role="status"></div>
+
+  <dialog id="report" aria-labelledby="repTitle">
+    <h3 id="repTitle">Ảnh tổng kết</h3>
+    <div class="shot"><img id="repImg" alt=""></div>
+    <p class="pnote">Trên iPhone, bạn cũng có thể nhấn giữ vào ảnh để lưu.</p>
+    <button class="btn" type="button" id="repShare" hidden>Chia sẻ / Lưu ảnh</button>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" id="repClose">Đóng</button>
+      <button class="btn" type="button" id="repSave">Tải xuống</button>
+    </div>
+  </dialog>
+
+  <dialog id="howto" aria-labelledby="howTitle">
+    <h3 id="howTitle">Cài trên iPhone bằng Chrome</h3>
+    <div id="howData">
+      <b>Sao lưu trước đã.</b> Ứng dụng ngoài màn hình chính có bộ nhớ riêng, lúc mới mở sẽ chưa có lệnh và vốn của bạn.
+      <button class="btn" type="button" id="howBackup">Tải file sao lưu</button>
+      <p id="howDone" role="status"></p>
+    </div>
+    <ol>
+      <li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở bên phải thanh địa chỉ.</li>
+      <li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li>
+      <li>Nếu thấy mục <b>Mở dưới dạng ứng dụng web</b> thì để bật. Bấm <b>Thêm</b>.</li>
+      <li id="howRestore">Mở ứng dụng từ biểu tượng mới, kéo xuống cuối tab Tổng quan, bấm <b>Chọn file sao lưu</b>. Từ đó chỉ ghi lệnh trong ứng dụng.</li>
+    </ol>
+    <div class="dlg-actions"><button class="btn ghost" type="button" id="howClose">Đóng</button></div>
+  </dialog>
 
   <dialog id="confirm">
     <h3 id="confirmTitle"></h3>
@@ -2213,6 +2290,242 @@ $('planNo').onclick = closePlan;
 $('planYes').onclick = savePlan;
 $('plan').addEventListener('cancel', e => { e.preventDefault(); closePlan(); });
 window.addEventListener('storage', e => { if (e.key === ALERTS) { alerts = loadAlerts(); listAlerts(); if (chartReady) drawChart(); } });
+
+// ---------- Ảnh tổng kết PNG ----------
+// gộp mọi lệnh của từng cặp; lời đã chốt và chưa chốt tính giống tab Lời/Lỗ
+function summary() {
+  const pairs = [];
+  for (const { coin: c } of reg.list) {
+    const d = c === coin ? data : Store.load(c);
+    if (!d.lots.length && !d.sales.length) continue;
+    const state = replay(d, c), add = (list, f) => list.reduce((a, x) => a + f(x), 0);
+    const held = totals(openLots(state.lots)), has = held.qty > 1e-9 && held.qty >= qtyEps(held.qty, c);
+    const price = (c === coin ? livePrice : quotes[c]) || null;
+    const used = usedProfit(d), pnl = add(state.sales, x => x.pnl);
+    pairs.push({
+      coin: c, price,
+      buy: { count: d.lots.length, qty: add(d.lots, l => l.qty), money: add(d.lots, l => l.fromProfit || l.cost), traded: add(d.lots, l => l.price * l.qty) },
+      sell: { count: state.sales.length, qty: add(state.sales, x => x.qty), money: add(state.sales, x => x.revenue) },
+      held: has ? held : { qty: 0, cost: 0, avg: null },
+      used, realized: pnl - used,
+      worth: !has ? 0 : price ? held.qty * price : null,
+      unrealized: !has ? 0 : price ? held.qty * price - held.cost : null,
+    });
+  }
+  const sum = f => pairs.reduce((a, x) => a + f(x), 0);
+  const waiting = pairs.filter(x => x.unrealized === null).map(x => x.coin);
+  const unrealized = waiting.length ? null : sum(x => x.unrealized);
+  return { pairs, waiting, realized: sum(x => x.realized), unrealized, used: sum(x => x.used),
+    bought: sum(x => x.buy.money), sold: sum(x => x.sell.money), holding: sum(x => x.held.cost),
+    buys: sum(x => x.buy.count), sells: sum(x => x.sell.count) };
+}
+function reportBlocks(r) {
+  const color = n => n === null || Math.abs(n) < .005 ? null : n > 0 ? '#0A6B35' : '#A91F16';
+  const result = (label, n, big) => ({ label, value: n === null ? '—' : signed(n), color: color(n), big });
+  const price = (n, c) => n === null ? '—' : c === 'LINK' || n >= 1 || n === 0 ? fmt(n, 4) : n.toLocaleString('vi-VN', { maximumSignificantDigits: 6 });
+  const total = r.unrealized === null ? null : r.realized + r.unrealized;
+  const blocks = [{ title: 'Lời / lỗ', rows: [result('Đã chốt', r.realized), result('Chưa chốt', r.unrealized), result('Tổng cộng', total, true)] }];
+  if (r.used > .005) blocks[0].rows.push({ note: `Đã chốt đã trừ ${money(r.used)} lời trích mua thêm.` });
+  if (r.waiting.length) blocks[0].rows.push({ note: `Chưa có giá của ${r.waiting.join(', ')} nên chưa tính được phần chưa chốt.` });
+  if (capital > 0) {
+    const w = wallet(), priced = deposits.filter(x => x.rate > 0), paid = priced.reduce((a, x) => a + depositVnd(x), 0);
+    const rows = [{ label: `Vốn gốc (${deposits.length} lần nhập)`, value: money(capital) }];
+    if (priced.length) rows.push({ label: 'Vốn gốc VNĐ', value: vnd(paid) }, { label: 'Tỷ giá trung bình', value: fmt(paid / sumUsdt(priced), 0) });
+    rows.push({ label: 'Tiền còn lại', value: money(w.cash) }, { label: 'Giá trị coin', value: w.worth === null ? '—' : money(w.worth) },
+      { label: 'Tổng vốn hiện tại', value: w.total === null ? '—' : money(w.total), big: true }, result('So với vốn gốc', w.pnl));
+    if (priced.length < deposits.length) rows.push({ note: 'Vốn VNĐ chưa gồm lần nhập chưa có tỷ giá.' });
+    if (w.pnl !== null && total !== null && Math.abs(w.pnl - total) > .005) rows.push({ note: 'Khác mục Lời / lỗ vì lời trích theo PA 2 được tính vào giá vốn.' });
+    blocks.push({ title: 'Vốn', rows });
+  }
+  if (r.pairs.length) blocks.push({ title: 'Gộp tất cả lệnh', rows: [
+    { label: `Tổng mua (${r.buys} lệnh)`, value: money(r.bought) },
+    { label: `Tổng bán (${r.sells} lần)`, value: money(r.sold) },
+    { label: 'Vốn coin đang giữ', value: money(r.holding) }] });
+  for (const x of r.pairs) {
+    const c = x.coin, amount = n => `${fmt(n, qtyDec(n, c))} ${c}`;
+    blocks.push({ title: `${c}/USDT`, side: x.price ? 'Giá ' + price(x.price, c) : 'Chưa có giá', rows: [
+      { head: `Mua · ${x.buy.count} lệnh` },
+      { label: 'Số lượng', value: amount(x.buy.qty) },
+      { label: 'Tiền mua', value: money(x.buy.money) },
+      { label: 'Giá mua trung bình', value: price(x.buy.qty ? x.buy.traded / x.buy.qty : null, c) },
+      { head: `Bán · ${x.sell.count} lần` },
+      { label: 'Số lượng', value: amount(x.sell.qty) },
+      { label: 'Thu về', value: money(x.sell.money) },
+      { label: 'Giá bán trung bình', value: price(x.sell.qty ? x.sell.money / x.sell.qty : null, c) },
+      { head: 'Đang giữ' },
+      { label: 'Số lượng', value: amount(x.held.qty) },
+      { label: 'Giá vốn trung bình', value: price(x.held.avg, c) },
+      { label: 'Vốn đang giữ', value: money(x.held.cost) },
+      { label: 'Giá trị hiện tại', value: x.worth === null ? '—' : money(x.worth) },
+      { head: 'Kết quả' },
+      result('Đã chốt', x.realized), result('Chưa chốt', x.unrealized)] });
+  }
+  return blocks;
+}
+function drawReport(blocks) {
+  const W = 540, PAD = 22, IN = 20, font = (size, weight) => `${weight} ${size}px "Be Vietnam Pro", system-ui, -apple-system, sans-serif`;
+  const rowH = r => r.head ? 38 : r.note ? 26 : r.big ? 48 : 34;
+  const blockH = b => 58 + b.rows.reduce((a, r) => a + rowH(r), 0) + 10;
+  const height = 104 + blocks.reduce((a, b) => a + blockH(b) + 14, 0) + 40;
+  const canvas = document.createElement('canvas');
+  // iPhone giới hạn khoảng 16 triệu điểm ảnh, nhiều cặp quá thì giảm độ nét
+  const scale = Math.min(2, Math.sqrt(15e6 / (W * height)));
+  canvas.width = Math.round(W * scale); canvas.height = Math.round(height * scale);
+  const g = canvas.getContext('2d');
+  g.scale(scale, scale);
+  const text = (t, x, y, size, weight, color, align = 'left', room = W) => {
+    g.font = font(size, weight);
+    while (size > 9 && g.measureText(t).width > room) g.font = font(--size, weight);
+    g.fillStyle = color; g.textAlign = align; g.fillText(t, x, y);
+  };
+  const box = (x, y, w, h, radius, color) => {
+    g.beginPath(); g.moveTo(x + radius, y);
+    g.arcTo(x + w, y, x + w, y + h, radius); g.arcTo(x + w, y + h, x, y + h, radius);
+    g.arcTo(x, y + h, x, y, radius); g.arcTo(x, y, x + w, y, radius);
+    g.closePath(); g.fillStyle = color; g.fill();
+  };
+  g.textBaseline = 'middle';
+  g.fillStyle = '#F3F6FC'; g.fillRect(0, 0, W, height);
+  g.fillStyle = '#1E4FBF'; g.fillRect(0, 0, W, 90);
+  text('Sổ Lệnh Coin · Tổng kết', PAD, 34, 25, 800, '#fff', 'left', W - PAD * 2);
+  text('Lập lúc ' + showTime(localTime()), PAD, 66, 15, 500, '#DCE6FF');
+  let y = 104;
+  for (const b of blocks) {
+    box(PAD, y, W - PAD * 2, blockH(b), 18, '#fff');
+    const left = PAD + IN, right = W - PAD - IN, wide = right - left;
+    text(b.title, left, y + 31, 20, 800, '#102F77', 'left', wide * .55);
+    if (b.side) text(b.side, right, y + 31, 15, 700, '#55627D', 'right', wide * .42);
+    let at = y + 54;
+    for (const r of b.rows) {
+      const h = rowH(r), mid = at + h / 2;
+      if (r.head) { box(left - 8, at + 7, wide + 16, 26, 8, '#E6EDFC'); text(r.head, left, at + 20.5, 14, 800, '#1E4FBF'); }
+      else if (r.note) text(r.note, left, mid, 13, 600, '#55627D', 'left', wide);
+      else {
+        g.fillStyle = '#E8EDF6'; g.fillRect(left, at, wide, 1);
+        g.font = font(r.big ? 17 : 15, r.big ? 800 : 500);
+        const used = Math.min(g.measureText(r.label).width, wide * .5);
+        text(r.label, left, mid, r.big ? 17 : 15, r.big ? 800 : 500, r.big ? '#0E1B35' : '#55627D', 'left', wide * .5);
+        text(r.value, right, mid, r.big ? 23 : 16, 800, r.color || '#0E1B35', 'right', wide - used - 14);
+      }
+      at += h;
+    }
+    y += blockH(b) + 14;
+  }
+  text('Số liệu theo lệnh đã ghi trong sổ, chưa tính phí giao dịch.', W / 2, y + 12, 12.5, 500, '#55627D', 'center', W - PAD * 2);
+  return canvas;
+}
+let reportFile = null, reportUrl = '', reportBusy = false, reportClosing = null;
+async function openReport() {
+  if (reportBusy) return;
+  const r = summary();
+  if (!r.pairs.length && !(capital > 0)) { toast('Chưa có lệnh nào để tổng kết'); return; }
+  reportBusy = true;
+  try {
+    try { await document.fonts?.ready; } catch (e) {}
+    const canvas = drawReport(reportBlocks(r));
+    const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
+    if (!blob) throw new Error('png');
+    const name = `linkdca-tongket-${localTime().replace('T', '-').replace(':', '')}.png`;
+    if (reportUrl) URL.revokeObjectURL(reportUrl);
+    reportUrl = URL.createObjectURL(blob);
+    try { reportFile = new File([blob], name, { type: 'image/png' }); } catch (e) { reportFile = null; }
+    $('repImg').src = reportUrl;
+    $('repImg').alt = 'Ảnh tổng kết lệnh mua bán, vốn và lời lỗ';
+    $('repSave').dataset.name = name;
+    let share = false;
+    try { share = !!reportFile && !!navigator.canShare?.({ files: [reportFile] }); } catch (e) {}
+    $('repShare').hidden = !share;
+    // khung xem trước (iframe) không cho tải file
+    $('repSave').hidden = window.self !== window.top;
+    const box = $('report'), look = getComputedStyle(panels[current]);
+    ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+    clearTimeout(reportClosing); reportClosing = null;
+    box.classList.remove('closing');
+    if (!box.open) box.showModal();
+    box.querySelector('.shot').scrollTop = 0;
+  } catch (e) { toast('Không tạo được ảnh. Hãy thử lại.'); }
+  finally { reportBusy = false; }
+}
+function closeReport() {
+  const box = $('report');
+  if (!box.open || reportClosing) return;
+  box.classList.add('closing');
+  reportClosing = setTimeout(() => { reportClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+}
+$('pngBtn').onclick = openReport;
+$('repClose').onclick = closeReport;
+$('report').addEventListener('cancel', e => { e.preventDefault(); closeReport(); });
+$('repSave').onclick = () => {
+  const a = document.createElement('a');
+  a.href = reportUrl; a.download = $('repSave').dataset.name;
+  document.body.append(a); a.click(); a.remove();
+  closeReport();
+  toast('Đã tạo ảnh. Kiểm tra mục Tải xuống.');
+};
+$('repShare').onclick = async () => {
+  try { await navigator.share({ files: [reportFile] }); }
+  catch (e) { if (e.name !== 'AbortError') $('repShare').hidden = true; }
+};
+
+// ---------- Cài ứng dụng ----------
+const SNOOZE = 'linkdca.v1.installLater', SNOOZE_MS = 3 * 864e5;
+const installed = () => navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
+// Chrome trên iPhone không cho trang tự mở hộp cài đặt, chỉ hướng dẫn được
+const iosChrome = /CriOS/.test(navigator.userAgent);
+let installEvent = null, installTimer = null;
+const canInstall = () => window.self === window.top && !installed() && (iosChrome || !!installEvent);
+function snoozed() {
+  try { return Date.now() - Number(localStorage.getItem(SNOOZE)) < SNOOZE_MS; } catch (e) { return false; }
+}
+function snooze() {
+  clearTimeout(installTimer);
+  $('install').hidden = true;
+  try { localStorage.setItem(SNOOZE, Date.now()); } catch (e) {}
+}
+function offerInstall() {
+  $('installBox').hidden = !canInstall();
+  clearTimeout(installTimer);
+  if (!canInstall()) { $('install').hidden = true; return; }
+  if (!snoozed()) installTimer = setTimeout(() => { if (canInstall()) $('install').hidden = false; }, 1200);
+}
+let howClosing = null;
+function openHow() {
+  const hasData = deposits.length > 0 || reg.list.some(p => { const d = Store.load(p.coin); return d.lots.length || d.sales.length; });
+  $('howData').hidden = $('howRestore').hidden = !hasData;
+  $('howDone').textContent = '';
+  const box = $('howto'), look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(howClosing); howClosing = null;
+  box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+function closeHow() {
+  const box = $('howto');
+  if (!box.open || howClosing) return;
+  box.classList.add('closing');
+  howClosing = setTimeout(() => { howClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+}
+async function startInstall() {
+  if (iosChrome) { snooze(); openHow(); return; }
+  const event = installEvent;
+  if (!event) return;
+  installEvent = null; // mỗi sự kiện chỉ mở hộp cài được một lần
+  snooze();
+  try { await event.prompt(); await event.userChoice; } catch (e) {}
+  offerInstall();
+}
+$('installGo').textContent = iosChrome ? 'Xem cách cài' : 'Cài đặt';
+$('installGo').onclick = $('installBtn').onclick = startInstall;
+$('installLater').onclick = snooze;
+$('howClose').onclick = closeHow;
+$('howto').addEventListener('cancel', e => { e.preventDefault(); closeHow(); });
+$('howBackup').onclick = () => {
+  $('bkFileBtn').onclick();
+  $('howDone').textContent = '✓ Đã tạo file. Kiểm tra mục Tải xuống rồi làm tiếp bước 1.';
+};
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; offerInstall(); });
+window.addEventListener('appinstalled', () => { installEvent = null; $('install').hidden = $('installBox').hidden = true; clearTimeout(installTimer); toast('✓ Đã cài ứng dụng'); });
+offerInstall();
 
 // ---------- Sao lưu & khôi phục ----------
 function backupText() {
