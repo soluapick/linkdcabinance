@@ -599,10 +599,14 @@ x-coin{display:inline}
 .pngbtn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
 .pngbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 :root[data-theme="dark"] .pngbtn{color:var(--on)}
-.shot{max-height:48vh;overflow:auto;overscroll-behavior:contain;border:1px solid #DFE6F3;border-radius:14px;background:#F3F6FC}
+.shot{max-height:38vh;overflow:auto;overscroll-behavior:contain;border:1px solid #DFE6F3;border-radius:14px;background:#F3F6FC}
 .shot img{display:block;width:100%;height:auto}
 #report [hidden]{display:none}
 #repShare{width:100%;margin:12px 0 0}
+#repSeg{margin:0 0 12px}
+#repSeg button{font-size:15px}
+#repDayBox{margin-bottom:10px}
+@media (max-width:359px){#repSeg button{font-size:13px;white-space:nowrap}}
 #report .dlg-actions{margin-top:10px}
 </style>
 </head>
@@ -871,12 +875,14 @@ x-coin{display:inline}
 
   <dialog id="report" aria-labelledby="repTitle">
     <h3 id="repTitle">Ảnh tổng kết</h3>
+    <div class="seg" id="repSeg" role="group" aria-label="Chọn ảnh"><button type="button" id="repTab1" aria-pressed="true">Ảnh 1 · Tổng quan</button><button type="button" id="repTab2" aria-pressed="false">Ảnh 2 · Theo ngày</button></div>
+    <div class="field" id="repDayBox" hidden><label for="repDay">Ngày xem</label><input id="repDay" type="date"></div>
     <div class="shot"><img id="repImg" alt=""></div>
-    <p class="pnote">Trên iPhone, bạn cũng có thể nhấn giữ vào ảnh để lưu.</p>
-    <button class="btn" type="button" id="repShare" hidden>Chia sẻ / Lưu ảnh</button>
+    <p class="pnote" id="repNote" role="status"></p>
+    <button class="btn" type="button" id="repShare" hidden>Chia sẻ / Lưu cả 2 ảnh</button>
     <div class="dlg-actions">
       <button class="btn ghost" type="button" id="repClose">Đóng</button>
-      <button class="btn" type="button" id="repSave">Tải xuống</button>
+      <button class="btn" type="button" id="repSave">Tải ảnh 1</button>
     </div>
   </dialog>
 
@@ -2292,79 +2298,107 @@ $('plan').addEventListener('cancel', e => { e.preventDefault(); closePlan(); });
 window.addEventListener('storage', e => { if (e.key === ALERTS) { alerts = loadAlerts(); listAlerts(); if (chartReady) drawChart(); } });
 
 // ---------- Ảnh tổng kết PNG ----------
-// gộp mọi lệnh của từng cặp; lời đã chốt và chưa chốt tính giống tab Lời/Lỗ
+// ảnh 1: tổng quan và lệnh còn giữ; ảnh 2: giao dịch trong một ngày. Gộp mọi cặp
+const priceFor = (n, c) => n === null ? '—' : c === 'LINK' || n >= 1 || n === 0 ? fmt(n, 4) : n.toLocaleString('vi-VN', { maximumSignificantDigits: 6 });
+const amountFor = (n, c) => `${fmt(n, qtyDec(n, c))} ${c}`;
+const gainColor = n => n === null || Math.abs(n) < .005 ? null : n > 0 ? '#0A6B35' : '#A91F16';
+const resultRow = (label, n, big) => ({ label, value: n === null ? '—' : signed(n), color: gainColor(n), big });
+const dayName = day => day.split('-').reverse().join('/');
+const clock = t => new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+const add = (list, f) => list.reduce((a, x) => a + f(x), 0);
+const pairData = () => reg.list.map(({ coin: c }) => {
+  const d = c === coin ? data : Store.load(c);
+  return { coin: c, d, state: replay(d, c) };
+});
+
 function summary() {
   const pairs = [];
-  for (const { coin: c } of reg.list) {
-    const d = c === coin ? data : Store.load(c);
-    if (!d.lots.length && !d.sales.length) continue;
-    const state = replay(d, c), add = (list, f) => list.reduce((a, x) => a + f(x), 0);
-    const held = totals(openLots(state.lots)), has = held.qty > 1e-9 && held.qty >= qtyEps(held.qty, c);
+  let realized = 0, used = 0;
+  for (const { coin: c, d, state } of pairData()) {
+    const spent = usedProfit(d);
+    used += spent;
+    realized += add(state.sales, x => x.pnl) - spent; // giống mục Tất cả ở tab Lời/Lỗ
+    const lots = openLots(state.lots), held = totals(lots);
+    if (!(held.qty > 1e-9 && held.qty >= qtyEps(held.qty, c))) continue;
     const price = (c === coin ? livePrice : quotes[c]) || null;
-    const used = usedProfit(d), pnl = add(state.sales, x => x.pnl);
+    const gain = l => price ? l.qty * price - l.cost : null;
     pairs.push({
-      coin: c, price,
-      buy: { count: d.lots.length, qty: add(d.lots, l => l.qty), money: add(d.lots, l => l.fromProfit || l.cost), traded: add(d.lots, l => l.price * l.qty) },
-      sell: { count: state.sales.length, qty: add(state.sales, x => x.qty), money: add(state.sales, x => x.revenue) },
-      held: has ? held : { qty: 0, cost: 0, avg: null },
-      used, realized: pnl - used,
-      worth: !has ? 0 : price ? held.qty * price : null,
-      unrealized: !has ? 0 : price ? held.qty * price - held.cost : null,
+      coin: c, price, held, worth: price ? held.qty * price : null, unrealized: gain(held),
+      lots: lots.sort((a, b) => b.time.localeCompare(a.time)).map(l => ({ ...l, gain: gain(l) })),
     });
   }
-  const sum = f => pairs.reduce((a, x) => a + f(x), 0);
   const waiting = pairs.filter(x => x.unrealized === null).map(x => x.coin);
-  const unrealized = waiting.length ? null : sum(x => x.unrealized);
-  return { pairs, waiting, realized: sum(x => x.realized), unrealized, used: sum(x => x.used),
-    bought: sum(x => x.buy.money), sold: sum(x => x.sell.money), holding: sum(x => x.held.cost),
-    buys: sum(x => x.buy.count), sells: sum(x => x.sell.count) };
+  return { pairs, waiting, realized, used, holding: add(pairs, x => x.held.cost), count: add(pairs, x => x.lots.length),
+    worth: waiting.length ? null : add(pairs, x => x.worth), unrealized: waiting.length ? null : add(pairs, x => x.unrealized) };
 }
-function reportBlocks(r) {
-  const color = n => n === null || Math.abs(n) < .005 ? null : n > 0 ? '#0A6B35' : '#A91F16';
-  const result = (label, n, big) => ({ label, value: n === null ? '—' : signed(n), color: color(n), big });
-  const price = (n, c) => n === null ? '—' : c === 'LINK' || n >= 1 || n === 0 ? fmt(n, 4) : n.toLocaleString('vi-VN', { maximumSignificantDigits: 6 });
-  const total = r.unrealized === null ? null : r.realized + r.unrealized;
-  const blocks = [{ title: 'Lời / lỗ', rows: [result('Đã chốt', r.realized), result('Chưa chốt', r.unrealized), result('Tổng cộng', total, true)] }];
-  if (r.used > .005) blocks[0].rows.push({ note: `Đã chốt đã trừ ${money(r.used)} lời trích mua thêm.` });
-  if (r.waiting.length) blocks[0].rows.push({ note: `Chưa có giá của ${r.waiting.join(', ')} nên chưa tính được phần chưa chốt.` });
+function overviewBlocks(r) {
+  const blocks = [];
+  const top = [resultRow('Lời / lỗ tạm tính', r.unrealized, true),
+    { label: 'Vốn coin đang giữ', value: money(r.holding) },
+    { label: 'Giá trị hiện tại', value: r.worth === null ? '—' : money(r.worth) },
+    { label: 'Số lệnh còn giữ', value: String(r.count) },
+    resultRow('Đã chốt từ trước tới nay', r.realized)];
+  if (r.used > .005) top.push({ note: `Đã chốt đã trừ ${money(r.used)} lời trích mua thêm.` });
+  if (r.waiting.length) top.push({ note: `Chưa có giá của ${r.waiting.join(', ')} nên chưa tính được tổng.` });
+  blocks.push({ title: 'Tổng quan', rows: top });
   if (capital > 0) {
-    const w = wallet(), priced = deposits.filter(x => x.rate > 0), paid = priced.reduce((a, x) => a + depositVnd(x), 0);
+    const w = wallet(), priced = deposits.filter(x => x.rate > 0), paid = add(priced, depositVnd);
     const rows = [{ label: `Vốn gốc (${deposits.length} lần nhập)`, value: money(capital) }];
     if (priced.length) rows.push({ label: 'Vốn gốc VNĐ', value: vnd(paid) }, { label: 'Tỷ giá trung bình', value: fmt(paid / sumUsdt(priced), 0) });
     rows.push({ label: 'Tiền còn lại', value: money(w.cash) }, { label: 'Giá trị coin', value: w.worth === null ? '—' : money(w.worth) },
-      { label: 'Tổng vốn hiện tại', value: w.total === null ? '—' : money(w.total), big: true }, result('So với vốn gốc', w.pnl));
+      { label: 'Tổng vốn hiện tại', value: w.total === null ? '—' : money(w.total), big: true }, resultRow('So với vốn gốc', w.pnl));
     if (priced.length < deposits.length) rows.push({ note: 'Vốn VNĐ chưa gồm lần nhập chưa có tỷ giá.' });
-    if (w.pnl !== null && total !== null && Math.abs(w.pnl - total) > .005) rows.push({ note: 'Khác mục Lời / lỗ vì lời trích theo PA 2 được tính vào giá vốn.' });
     blocks.push({ title: 'Vốn', rows });
   }
-  if (r.pairs.length) blocks.push({ title: 'Gộp tất cả lệnh', rows: [
-    { label: `Tổng mua (${r.buys} lệnh)`, value: money(r.bought) },
-    { label: `Tổng bán (${r.sells} lần)`, value: money(r.sold) },
-    { label: 'Vốn coin đang giữ', value: money(r.holding) }] });
   for (const x of r.pairs) {
-    const c = x.coin, amount = n => `${fmt(n, qtyDec(n, c))} ${c}`;
-    blocks.push({ title: `${c}/USDT`, side: x.price ? 'Giá ' + price(x.price, c) : 'Chưa có giá', rows: [
-      { head: `Mua · ${x.buy.count} lệnh` },
-      { label: 'Số lượng', value: amount(x.buy.qty) },
-      { label: 'Tiền mua', value: money(x.buy.money) },
-      { label: 'Giá mua trung bình', value: price(x.buy.qty ? x.buy.traded / x.buy.qty : null, c) },
-      { head: `Bán · ${x.sell.count} lần` },
-      { label: 'Số lượng', value: amount(x.sell.qty) },
-      { label: 'Thu về', value: money(x.sell.money) },
-      { label: 'Giá bán trung bình', value: price(x.sell.qty ? x.sell.money / x.sell.qty : null, c) },
-      { head: 'Đang giữ' },
-      { label: 'Số lượng', value: amount(x.held.qty) },
-      { label: 'Giá vốn trung bình', value: price(x.held.avg, c) },
-      { label: 'Vốn đang giữ', value: money(x.held.cost) },
-      { label: 'Giá trị hiện tại', value: x.worth === null ? '—' : money(x.worth) },
-      { head: 'Kết quả' },
-      result('Đã chốt', x.realized), result('Chưa chốt', x.unrealized)] });
+    const c = x.coin;
+    blocks.push({ title: `${c}/USDT`, side: x.price ? 'Giá ' + priceFor(x.price, c) : 'Chưa có giá', rows: [
+      { label: 'Đang giữ', value: amountFor(x.held.qty, c) },
+      { label: 'Giá vốn trung bình', value: priceFor(x.held.avg, c) },
+      { label: 'Vốn / giá trị', value: `${fmt(x.held.cost)} / ${x.worth === null ? '—' : fmt(x.worth)} USDT` },
+      resultRow('Lời / lỗ tạm tính', x.unrealized),
+      { head: `Lệnh mua còn giữ (${x.lots.length})` },
+      ...x.lots.map(l => ({ order: true,
+        left: `Giá ${priceFor(l.price, c)} · ${amountFor(l.qty, c)}`,
+        right: l.gain === null ? '—' : signed(l.gain), color: gainColor(l.gain),
+        below: `${showTime(l.time)} · Vốn ${money(l.cost)}` + (l.fromProfit ? ' · Từ lời' : l.fromSale ? ' · Lệnh gộp' : '') })),
+    ] });
   }
+  if (!r.pairs.length) blocks.push({ title: 'Lệnh mua còn giữ', rows: [{ note: 'Hiện không còn lệnh mua nào đang giữ.' }] });
   return blocks;
 }
-function drawReport(blocks) {
+
+function daySummary(day) {
+  const buys = [], sells = [];
+  for (const { coin: c, d, state } of pairData()) {
+    d.lots.filter(l => l.time.startsWith(day)).forEach(l => buys.push({ ...l, coin: c }));
+    state.sales.filter(x => x.time.startsWith(day)).forEach(x => sells.push({ ...x, coin: c }));
+  }
+  const byTime = (a, b) => a.time.localeCompare(b.time);
+  buys.sort(byTime); sells.sort(byTime);
+  return { day, buys, sells, funds: oldestFirst(deposits.filter(x => x.time.startsWith(day))),
+    spent: add(buys, l => l.fromProfit || l.cost), revenue: add(sells, x => x.revenue), cost: add(sells, x => x.cost),
+    pnl: add(sells, x => x.pnl), win: add(sells, x => Math.max(x.pnl, 0)), loss: add(sells, x => Math.min(x.pnl, 0)) };
+}
+function dayBlocks(r) {
+  const blocks = [{ title: 'Kết quả trong ngày', rows: [
+    resultRow('Lời / lỗ đã chốt', r.pnl, true), resultRow('Tổng lời', r.win), resultRow('Tổng lỗ', r.loss),
+    { label: 'Vốn các lệnh đã bán', value: money(r.cost) }, { label: 'Thu về khi bán', value: money(r.revenue) }, { label: 'Tiền mua trong ngày', value: money(r.spent) }] }];
+  blocks.push({ title: `Lệnh mua (${r.buys.length})`, rows: r.buys.length ? r.buys.map(l => ({ order: true,
+    left: `${l.coin} · Giá ${priceFor(l.price, l.coin)}`, right: money(l.fromProfit || l.cost),
+    below: `${clock(l.time)} · ${amountFor(l.qty, l.coin)}` + (l.fromProfit ? ' · Từ lời' : '') + (l.note ? ' · ' + l.note : '') }))
+    : [{ note: 'Không có lệnh mua trong ngày này.' }] });
+  blocks.push({ title: `Lệnh bán (${r.sells.length})`, rows: r.sells.length ? r.sells.map(x => ({ order: true,
+    left: `${x.coin} · Giá bán ${priceFor(x.price, x.coin)}`, right: signed(x.pnl), color: gainColor(x.pnl),
+    below: `${clock(x.time)} · ${amountFor(x.qty, x.coin)} · Mua TB ${priceFor(x.avg, x.coin)} · Thu ${money(x.revenue)}` }))
+    : [{ note: 'Không có lệnh bán trong ngày này.' }] });
+  if (r.funds.length) blocks.push({ title: `Nhập vốn (${r.funds.length})`, rows: r.funds.map(x => ({ order: true,
+    left: money(x.usdt), right: x.rate ? vnd(depositVnd(x)) : '—', below: clock(x.time) + (x.rate ? ' · Tỷ giá ' + fmt(x.rate) : '') })) });
+  return blocks;
+}
+function drawReport(blocks, title) {
   const W = 540, PAD = 22, IN = 20, font = (size, weight) => `${weight} ${size}px "Be Vietnam Pro", system-ui, -apple-system, sans-serif`;
-  const rowH = r => r.head ? 38 : r.note ? 26 : r.big ? 48 : 34;
+  const rowH = r => r.head ? 38 : r.order ? 50 : r.note ? 26 : r.big ? 48 : 34;
   const blockH = b => 58 + b.rows.reduce((a, r) => a + rowH(r), 0) + 10;
   const height = 104 + blocks.reduce((a, b) => a + blockH(b) + 14, 0) + 40;
   const canvas = document.createElement('canvas');
@@ -2387,7 +2421,7 @@ function drawReport(blocks) {
   g.textBaseline = 'middle';
   g.fillStyle = '#F3F6FC'; g.fillRect(0, 0, W, height);
   g.fillStyle = '#1E4FBF'; g.fillRect(0, 0, W, 90);
-  text('Sổ Lệnh Coin · Tổng kết', PAD, 34, 25, 800, '#fff', 'left', W - PAD * 2);
+  text(title, PAD, 34, 25, 800, '#fff', 'left', W - PAD * 2);
   text('Lập lúc ' + showTime(localTime()), PAD, 66, 15, 500, '#DCE6FF');
   let y = 104;
   for (const b of blocks) {
@@ -2400,6 +2434,14 @@ function drawReport(blocks) {
       const h = rowH(r), mid = at + h / 2;
       if (r.head) { box(left - 8, at + 7, wide + 16, 26, 8, '#E6EDFC'); text(r.head, left, at + 20.5, 14, 800, '#1E4FBF'); }
       else if (r.note) text(r.note, left, mid, 13, 600, '#55627D', 'left', wide);
+      else if (r.order) {
+        g.fillStyle = '#E8EDF6'; g.fillRect(left, at, wide, 1);
+        g.font = font(16, 800);
+        const taken = Math.min(g.measureText(r.right).width, wide * .45);
+        text(r.right, right, at + 17, 16, 800, r.color || '#0E1B35', 'right', wide * .45);
+        text(r.left, left, at + 17, 15, 700, '#0E1B35', 'left', wide - taken - 12);
+        text(r.below, left, at + 37, 12.5, 500, '#55627D', 'left', wide);
+      }
       else {
         g.fillStyle = '#E8EDF6'; g.fillRect(left, at, wide, 1);
         g.font = font(r.big ? 17 : 15, r.big ? 800 : 500);
@@ -2414,27 +2456,52 @@ function drawReport(blocks) {
   text('Số liệu theo lệnh đã ghi trong sổ, chưa tính phí giao dịch.', W / 2, y + 12, 12.5, 500, '#55627D', 'center', W - PAD * 2);
   return canvas;
 }
-let reportFile = null, reportUrl = '', reportBusy = false, reportClosing = null;
+let reportShots = [null, null], reportTab = 0, reportRun = 0, reportBusy = false, reportClosing = null;
+async function makeShot(blocks, title, kind) {
+  try { await document.fonts?.ready; } catch (e) {}
+  const canvas = drawReport(blocks, title);
+  const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
+  if (!blob) throw new Error('png');
+  const name = `linkdca-${kind}.png`;
+  let file = null;
+  try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
+  return { url: URL.createObjectURL(blob), name, file };
+}
+const overviewShot = () => makeShot(overviewBlocks(summary()), 'Sổ Lệnh Coin · Tổng quan', 'tongquan-' + localTime().replace('T', '-').replace(':', ''));
+const dayShot = day => makeShot(dayBlocks(daySummary(day)), 'Sổ Lệnh Coin · Ngày ' + dayName(day), 'ngay-' + day);
+function putShot(i, shot) {
+  if (reportShots[i]) URL.revokeObjectURL(reportShots[i].url);
+  reportShots[i] = shot;
+}
+function showShot() {
+  const shot = reportShots[reportTab];
+  $('repSeg').classList.toggle('history', reportTab === 1);
+  $('repTab1').setAttribute('aria-pressed', reportTab === 0);
+  $('repTab2').setAttribute('aria-pressed', reportTab === 1);
+  $('repDayBox').hidden = reportTab !== 1;
+  $('repSave').textContent = `Tải ảnh ${reportTab + 1}`;
+  $('repNote').textContent = 'Trên iPhone, bạn cũng có thể nhấn giữ vào ảnh để lưu.';
+  if (shot) {
+    $('repImg').src = shot.url;
+    $('repImg').alt = reportTab ? 'Ảnh giao dịch ngày ' + dayName($('repDay').value) : 'Ảnh tổng quan, lời lỗ tạm tính và lệnh còn giữ';
+  }
+  let share = false;
+  try { const files = reportShots.map(x => x?.file); share = files.every(Boolean) && !!navigator.canShare?.({ files }); } catch (e) {}
+  $('repShare').hidden = !share;
+  $('report').querySelector('.shot').scrollTop = 0;
+}
 async function openReport() {
   if (reportBusy) return;
-  const r = summary();
-  if (!r.pairs.length && !(capital > 0)) { toast('Chưa có lệnh nào để tổng kết'); return; }
+  if (!(capital > 0) && !pairData().some(x => x.d.lots.length || x.d.sales.length)) { toast('Chưa có lệnh nào để tổng kết'); return; }
   reportBusy = true;
   try {
-    try { await document.fonts?.ready; } catch (e) {}
-    const canvas = drawReport(reportBlocks(r));
-    const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
-    if (!blob) throw new Error('png');
-    const name = `linkdca-tongket-${localTime().replace('T', '-').replace(':', '')}.png`;
-    if (reportUrl) URL.revokeObjectURL(reportUrl);
-    reportUrl = URL.createObjectURL(blob);
-    try { reportFile = new File([blob], name, { type: 'image/png' }); } catch (e) { reportFile = null; }
-    $('repImg').src = reportUrl;
-    $('repImg').alt = 'Ảnh tổng kết lệnh mua bán, vốn và lời lỗ';
-    $('repSave').dataset.name = name;
-    let share = false;
-    try { share = !!reportFile && !!navigator.canShare?.({ files: [reportFile] }); } catch (e) {}
-    $('repShare').hidden = !share;
+    // ngày đang xem ở tab Lời/Lỗ; đang xem theo tháng hay tất cả thì lấy hôm nay
+    const today = localTime().slice(0, 10), day = plRange === 'day' ? plDate : today;
+    $('repDay').value = day; $('repDay').max = today;
+    const run = ++reportRun, first = await overviewShot(), second = await dayShot(day);
+    if (run !== reportRun) return;
+    putShot(0, first); putShot(1, second);
+    reportTab = 0;
     // khung xem trước (iframe) không cho tải file
     $('repSave').hidden = window.self !== window.top;
     const box = $('report'), look = getComputedStyle(panels[current]);
@@ -2442,10 +2509,23 @@ async function openReport() {
     clearTimeout(reportClosing); reportClosing = null;
     box.classList.remove('closing');
     if (!box.open) box.showModal();
-    box.querySelector('.shot').scrollTop = 0;
+    showShot();
   } catch (e) { toast('Không tạo được ảnh. Hãy thử lại.'); }
   finally { reportBusy = false; }
 }
+$('repTab1').onclick = () => { reportTab = 0; showShot(); };
+$('repTab2').onclick = () => { reportTab = 1; showShot(); };
+$('repDay').addEventListener('change', async () => {
+  const day = $('repDay').value;
+  if (!day) return;
+  const run = ++reportRun;
+  $('repShare').disabled = $('repSave').disabled = true;
+  try {
+    const shot = await dayShot(day);
+    if (run === reportRun) { putShot(1, shot); showShot(); }
+  } catch (e) { $('repNote').textContent = 'Không tạo được ảnh. Hãy thử lại.'; }
+  if (run === reportRun) $('repShare').disabled = $('repSave').disabled = false;
+});
 function closeReport() {
   const box = $('report');
   if (!box.open || reportClosing) return;
@@ -2456,14 +2536,14 @@ $('pngBtn').onclick = openReport;
 $('repClose').onclick = closeReport;
 $('report').addEventListener('cancel', e => { e.preventDefault(); closeReport(); });
 $('repSave').onclick = () => {
-  const a = document.createElement('a');
-  a.href = reportUrl; a.download = $('repSave').dataset.name;
+  const shot = reportShots[reportTab], a = document.createElement('a');
+  a.href = shot.url; a.download = shot.name;
   document.body.append(a); a.click(); a.remove();
-  closeReport();
-  toast('Đã tạo ảnh. Kiểm tra mục Tải xuống.');
+  // bảng vẫn mở để tải tiếp ảnh còn lại
+  $('repNote').textContent = `✓ Đã tạo ảnh ${reportTab + 1}. Kiểm tra mục Tải xuống.`;
 };
 $('repShare').onclick = async () => {
-  try { await navigator.share({ files: [reportFile] }); }
+  try { await navigator.share({ files: reportShots.map(x => x.file) }); }
   catch (e) { if (e.name !== 'AbortError') $('repShare').hidden = true; }
 };
 
