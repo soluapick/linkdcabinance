@@ -577,7 +577,7 @@ x-coin{display:inline}
 @media (max-width:359px){.book table{font-size:11.5px;letter-spacing:-.01em}.book th,.book td{padding-left:2px;padding-right:2px}.book th:first-child,.book td:first-child{padding-left:7px}.book th:last-child,.book td:last-child{padding-right:7px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* ---- Gợi ý cài ứng dụng ---- */
-.install{position:absolute;left:12px;right:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);z-index:4;padding:14px;border:1.5px solid color-mix(in srgb,var(--blue) 40%,transparent);border-radius:20px;background:var(--card);box-shadow:0 14px 40px rgba(6,20,55,.28);animation:rise .35s var(--ease)}
+.install{margin-bottom:14px;padding:14px;border:1.5px solid color-mix(in srgb,var(--blue) 40%,transparent);border-radius:20px;background:var(--card);box-shadow:0 8px 22px rgba(6,20,55,.16);animation:rise .35s var(--ease)}
 .install[hidden],#installBox[hidden],#howto [hidden]{display:none}
 .install-top{display:flex;gap:12px;align-items:center}
 .install-top svg{flex:none;width:52px;height:52px}
@@ -586,7 +586,7 @@ x-coin{display:inline}
 .install-top strong{display:block;font-size:17px;line-height:1.35}
 .install-top span{display:block;font-size:14px;line-height:1.4;color:var(--muted)}
 .install-acts{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:12px}
-.install-acts .btn{margin:0;min-height:48px;height:48px;font-size:16px}
+.install-acts .btn{margin:0;min-height:48px;height:48px;padding:0 8px;font-size:16px;white-space:nowrap}
 #howto ol{margin:0;padding-left:22px;font-size:16px;line-height:1.5}
 #howto li{margin-bottom:10px}
 #howData{margin-bottom:14px;padding:12px 14px;border-radius:14px;background:var(--blue-soft);font-size:15px;line-height:1.45}
@@ -602,12 +602,11 @@ x-coin{display:inline}
 .shot{max-height:38vh;overflow:auto;overscroll-behavior:contain;border:1px solid #DFE6F3;border-radius:14px;background:#F3F6FC}
 .shot img{display:block;width:100%;height:auto}
 #report [hidden]{display:none}
-#repShare{width:100%;margin:12px 0 0}
 #repSeg{margin:0 0 12px}
 #repSeg button{font-size:15px}
 #repDayBox{margin-bottom:10px}
 @media (max-width:359px){#repSeg button{font-size:13px;white-space:nowrap}}
-#report .dlg-actions{margin-top:10px}
+#report .dlg-actions{margin-top:10px;grid-template-columns:1fr 1.7fr}
 </style>
 </head>
 <body>
@@ -622,7 +621,17 @@ x-coin{display:inline}
           <p class="sub" id="today"></p></div>
           <div class="ticker off" role="group" aria-label="Giá trên Binance"><span><i aria-hidden="true"></i><em class="pairname"></em></span><b>—</b><small>Đang lấy giá…</small></div>
         </header>
-        <div class="pngrow"><button type="button" class="pngbtn" id="pngBtn" aria-label="Tải ảnh PNG tổng kết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/></svg>PNG</button></div>
+        <aside class="install" id="install" aria-label="Gợi ý cài ứng dụng" hidden>
+          <div class="install-top">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#1E4FBF"/><g stroke-linecap="round" stroke-width="2"><path d="M13 22v15" stroke="#fff"/><path d="M24 15v19" stroke="#FFC13B"/><path d="M35 9v22" stroke="#3DDC97"/></g><rect x="9.5" y="25" width="7" height="9" rx="1.5" fill="#fff"/><rect x="20.5" y="19" width="7" height="11" rx="1.5" fill="#FFC13B"/><rect x="31.5" y="13" width="7" height="13" rx="1.5" fill="#3DDC97"/></svg>
+            <div><strong>Cài Sổ Lệnh Coin</strong><span>Mở nhanh từ màn hình chính, giống một ứng dụng.</span></div>
+          </div>
+          <div class="install-acts">
+            <button class="btn ghost" type="button" id="installLater">Để sau</button>
+            <button class="btn" type="button" id="installGo">Cài đặt</button>
+          </div>
+        </aside>
+        <div class="pngrow"><button type="button" class="pngbtn" id="pngBtn" aria-label="Ảnh PNG tổng kết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/></svg>PNG</button></div>
         <section class="wallet" aria-labelledby="wTitle">
           <div class="whead"><h3 id="wTitle">Quản lý vốn</h3><small>Mọi cặp</small><button type="button" id="capNew" hidden>+ Nhập vốn</button></div>
           <div id="wEmpty"><p class="wintro">Nhập vốn ban đầu để theo dõi tiền còn lại và lời/lỗ của cả tài khoản.</p><button type="button" class="btn" id="capAdd">Thêm vốn ban đầu</button></div>
@@ -860,16 +869,6 @@ x-coin{display:inline}
     </div>
   </main>
 
-  <aside class="install" id="install" aria-label="Gợi ý cài ứng dụng" hidden>
-    <div class="install-top">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#1E4FBF"/><g stroke-linecap="round" stroke-width="2"><path d="M13 22v15" stroke="#fff"/><path d="M24 15v19" stroke="#FFC13B"/><path d="M35 9v22" stroke="#3DDC97"/></g><rect x="9.5" y="25" width="7" height="9" rx="1.5" fill="#fff"/><rect x="20.5" y="19" width="7" height="11" rx="1.5" fill="#FFC13B"/><rect x="31.5" y="13" width="7" height="13" rx="1.5" fill="#3DDC97"/></svg>
-      <div><strong>Cài Sổ Lệnh Coin</strong><span>Mở nhanh từ màn hình chính, giống một ứng dụng.</span></div>
-    </div>
-    <div class="install-acts">
-      <button class="btn ghost" type="button" id="installLater">Để sau</button>
-      <button class="btn" type="button" id="installGo">Cài đặt</button>
-    </div>
-  </aside>
 
   <div class="toast" id="toast" role="status"></div>
 
@@ -879,10 +878,9 @@ x-coin{display:inline}
     <div class="field" id="repDayBox" hidden><label for="repDay">Ngày xem</label><input id="repDay" type="date"></div>
     <div class="shot"><img id="repImg" alt=""></div>
     <p class="pnote" id="repNote" role="status"></p>
-    <button class="btn" type="button" id="repShare" hidden>Chia sẻ / Lưu cả 2 ảnh</button>
     <div class="dlg-actions">
       <button class="btn ghost" type="button" id="repClose">Đóng</button>
-      <button class="btn" type="button" id="repSave">Tải ảnh 1</button>
+      <button class="btn" type="button" id="repShare">Chia sẻ ảnh 1</button>
     </div>
   </dialog>
 
@@ -2372,7 +2370,11 @@ function daySummary(day) {
   const buys = [], sells = [];
   for (const { coin: c, d, state } of pairData()) {
     d.lots.filter(l => l.time.startsWith(day)).forEach(l => buys.push({ ...l, coin: c }));
-    state.sales.filter(x => x.time.startsWith(day)).forEach(x => sells.push({ ...x, coin: c }));
+    const byId = new Map(state.lots.map(l => [l.id, l]));
+    // lệnh gộp sinh ra từ lần bán trước thì lần ngược về các lệnh mua gốc
+    const origins = l => !l.fromSale ? [l] : (d.sales.find(x => x.id + '-g' === l.id)?.lotIds || []).flatMap(id => origins(byId.get(id)));
+    state.sales.filter(x => x.time.startsWith(day)).forEach(x => sells.push({ ...x, coin: c,
+      related: x.lotIds.map(id => byId.get(id)).map(l => ({ ...l, origins: l.fromSale ? origins(l) : [] })) }));
   }
   const byTime = (a, b) => a.time.localeCompare(b.time);
   buys.sort(byTime); sells.sort(byTime);
@@ -2388,17 +2390,26 @@ function dayBlocks(r) {
     left: `${l.coin} · Giá ${priceFor(l.price, l.coin)}`, right: money(l.fromProfit || l.cost),
     below: `${clock(l.time)} · ${amountFor(l.qty, l.coin)}` + (l.fromProfit ? ' · Từ lời' : '') + (l.note ? ' · ' + l.note : '') }))
     : [{ note: 'Không có lệnh mua trong ngày này.' }] });
-  blocks.push({ title: `Lệnh bán (${r.sells.length})`, rows: r.sells.length ? r.sells.map(x => ({ order: true,
-    left: `${x.coin} · Giá bán ${priceFor(x.price, x.coin)}`, right: signed(x.pnl), color: gainColor(x.pnl),
-    below: `${clock(x.time)} · ${amountFor(x.qty, x.coin)} · Mua TB ${priceFor(x.avg, x.coin)} · Thu ${money(x.revenue)}` }))
-    : [{ note: 'Không có lệnh bán trong ngày này.' }] });
+  const buyRow = (l, c, depth) => ({ order: true, sub: depth,
+    left: `${l.fromSale ? 'Lệnh gộp' : depth > 1 ? 'Lệnh gốc' : 'Mua'} · Giá ${priceFor(l.price, c)}`, right: money(l.fromProfit || l.cost),
+    below: `${showTime(l.time)} · ${amountFor(l.qty, c)}` + (l.fromProfit ? ' · Từ lời' : '') + (l.fromSale ? ' · Còn lại sau lần bán trước' : '') });
+  blocks.push({ title: `Lệnh bán (${r.sells.length})`, rows: r.sells.length ? r.sells.flatMap(x => {
+    const c = x.coin, rows = [{ order: true,
+      left: `${c} · Giá bán ${priceFor(x.price, c)}`, right: signed(x.pnl), color: gainColor(x.pnl),
+      below: `${clock(x.time)} · ${amountFor(x.qty, c)} · Mua TB ${priceFor(x.avg, c)} · Thu ${money(x.revenue)}` },
+      { head: `Lệnh mua liên quan (${x.related.length})` }];
+    for (const l of x.related) rows.push(buyRow(l, c, 1), ...l.origins.map(o => buyRow(o, c, 2)));
+    if (x.rest) rows.push({ note: `Bán một phần theo giá trung bình, còn lại ${amountFor(x.rest, c)}.` });
+    rows.push({ gap: true });
+    return rows;
+  }).slice(0, -1) : [{ note: 'Không có lệnh bán trong ngày này.' }] });
   if (r.funds.length) blocks.push({ title: `Nhập vốn (${r.funds.length})`, rows: r.funds.map(x => ({ order: true,
     left: money(x.usdt), right: x.rate ? vnd(depositVnd(x)) : '—', below: clock(x.time) + (x.rate ? ' · Tỷ giá ' + fmt(x.rate) : '') })) });
   return blocks;
 }
 function drawReport(blocks, title) {
   const W = 540, PAD = 22, IN = 20, font = (size, weight) => `${weight} ${size}px "Be Vietnam Pro", system-ui, -apple-system, sans-serif`;
-  const rowH = r => r.head ? 38 : r.order ? 50 : r.note ? 26 : r.big ? 48 : 34;
+  const rowH = r => r.gap ? 16 : r.head ? 38 : r.order ? 50 : r.note ? 26 : r.big ? 48 : 34;
   const blockH = b => 58 + b.rows.reduce((a, r) => a + rowH(r), 0) + 10;
   const height = 104 + blocks.reduce((a, b) => a + blockH(b) + 14, 0) + 40;
   const canvas = document.createElement('canvas');
@@ -2434,13 +2445,17 @@ function drawReport(blocks, title) {
       const h = rowH(r), mid = at + h / 2;
       if (r.head) { box(left - 8, at + 7, wide + 16, 26, 8, '#E6EDFC'); text(r.head, left, at + 20.5, 14, 800, '#1E4FBF'); }
       else if (r.note) text(r.note, left, mid, 13, 600, '#55627D', 'left', wide);
+      else if (r.gap) { g.fillStyle = '#B9C6E0'; g.fillRect(left - 8, at + 9, wide + 16, 2); }
       else if (r.order) {
-        g.fillStyle = '#E8EDF6'; g.fillRect(left, at, wide, 1);
+        // lệnh mua liên quan thụt vào và có vạch đứng bên trái
+        const from = left + (r.sub ? r.sub * 14 : 0), room = right - from;
+        g.fillStyle = '#E8EDF6'; g.fillRect(from, at, room, 1);
+        if (r.sub) box(from - 10, at + 8, 3, 36, 1.5, r.sub > 1 ? '#C5D2EE' : '#1E4FBF');
         g.font = font(16, 800);
-        const taken = Math.min(g.measureText(r.right).width, wide * .45);
-        text(r.right, right, at + 17, 16, 800, r.color || '#0E1B35', 'right', wide * .45);
-        text(r.left, left, at + 17, 15, 700, '#0E1B35', 'left', wide - taken - 12);
-        text(r.below, left, at + 37, 12.5, 500, '#55627D', 'left', wide);
+        const taken = Math.min(g.measureText(r.right).width, room * .45);
+        text(r.right, right, at + 17, r.sub ? 15 : 16, 800, r.color || '#0E1B35', 'right', room * .45);
+        text(r.left, from, at + 17, r.sub ? 14 : 15, 700, '#0E1B35', 'left', room - taken - 12);
+        text(r.below, from, at + 37, 12.5, 500, '#55627D', 'left', room);
       }
       else {
         g.fillStyle = '#E8EDF6'; g.fillRect(left, at, wide, 1);
@@ -2479,15 +2494,12 @@ function showShot() {
   $('repTab1').setAttribute('aria-pressed', reportTab === 0);
   $('repTab2').setAttribute('aria-pressed', reportTab === 1);
   $('repDayBox').hidden = reportTab !== 1;
-  $('repSave').textContent = `Tải ảnh ${reportTab + 1}`;
+  $('repShare').textContent = `Chia sẻ ảnh ${reportTab + 1}`;
   $('repNote').textContent = 'Trên iPhone, bạn cũng có thể nhấn giữ vào ảnh để lưu.';
   if (shot) {
     $('repImg').src = shot.url;
     $('repImg').alt = reportTab ? 'Ảnh giao dịch ngày ' + dayName($('repDay').value) : 'Ảnh tổng quan, lời lỗ tạm tính và lệnh còn giữ';
   }
-  let share = false;
-  try { const files = reportShots.map(x => x?.file); share = files.every(Boolean) && !!navigator.canShare?.({ files }); } catch (e) {}
-  $('repShare').hidden = !share;
   $('report').querySelector('.shot').scrollTop = 0;
 }
 async function openReport() {
@@ -2502,8 +2514,7 @@ async function openReport() {
     if (run !== reportRun) return;
     putShot(0, first); putShot(1, second);
     reportTab = 0;
-    // khung xem trước (iframe) không cho tải file
-    $('repSave').hidden = window.self !== window.top;
+    $('repShare').disabled = false;
     const box = $('report'), look = getComputedStyle(panels[current]);
     ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
     clearTimeout(reportClosing); reportClosing = null;
@@ -2519,12 +2530,12 @@ $('repDay').addEventListener('change', async () => {
   const day = $('repDay').value;
   if (!day) return;
   const run = ++reportRun;
-  $('repShare').disabled = $('repSave').disabled = true;
+  $('repShare').disabled = true;
   try {
     const shot = await dayShot(day);
     if (run === reportRun) { putShot(1, shot); showShot(); }
   } catch (e) { $('repNote').textContent = 'Không tạo được ảnh. Hãy thử lại.'; }
-  if (run === reportRun) $('repShare').disabled = $('repSave').disabled = false;
+  if (run === reportRun) $('repShare').disabled = false;
 });
 function closeReport() {
   const box = $('report');
@@ -2535,16 +2546,21 @@ function closeReport() {
 $('pngBtn').onclick = openReport;
 $('repClose').onclick = closeReport;
 $('report').addEventListener('cancel', e => { e.preventDefault(); closeReport(); });
-$('repSave').onclick = () => {
-  const shot = reportShots[reportTab], a = document.createElement('a');
+// chỉ gửi đúng ảnh đang xem; máy không chia sẻ được file thì tải về
+$('repShare').onclick = async () => {
+  const shot = reportShots[reportTab], files = shot.file ? [shot.file] : null;
+  let can = false;
+  try { can = !!files && !!navigator.canShare?.({ files }); } catch (e) {}
+  if (can) {
+    try { await navigator.share({ files }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  // khung xem trước (iframe) không cho tải file
+  if (window.self !== window.top) { $('repNote').textContent = 'Hãy nhấn giữ vào ảnh để lưu hoặc chia sẻ.'; return; }
+  const a = document.createElement('a');
   a.href = shot.url; a.download = shot.name;
   document.body.append(a); a.click(); a.remove();
-  // bảng vẫn mở để tải tiếp ảnh còn lại
-  $('repNote').textContent = `✓ Đã tạo ảnh ${reportTab + 1}. Kiểm tra mục Tải xuống.`;
-};
-$('repShare').onclick = async () => {
-  try { await navigator.share({ files: reportShots.map(x => x.file) }); }
-  catch (e) { if (e.name !== 'AbortError') $('repShare').hidden = true; }
+  $('repNote').textContent = `Máy này chưa chia sẻ trực tiếp được. Đã tải ảnh ${reportTab + 1} về mục Tải xuống.`;
 };
 
 // ---------- Cài ứng dụng ----------
@@ -2573,7 +2589,7 @@ function offerInstall() {
   $('installBox').hidden = !canInstall();
   clearTimeout(installTimer);
   if (!canInstall()) { $('install').hidden = true; return; }
-  if (!snoozed() && $('install').hidden) installTimer = setTimeout(() => { if (canInstall()) $('install').hidden = false; }, 1200);
+  if (!snoozed() && $('install').hidden) installTimer = setTimeout(() => { if (canInstall()) $('install').hidden = false; }, 300);
 }
 let howClosing = null;
 function openHow() {
