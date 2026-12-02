@@ -137,6 +137,7 @@ dialog h3{font-size:23px;font-weight:800;color:#0E1B35;margin-bottom:12px}
 .order.saved{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
 .seg.three{grid-template-columns:repeat(3,1fr);margin:0 0 14px}
 .seg.three::before{width:calc((100% - 8px)/3);transform:translateX(calc(var(--i,0)*100%))}
+#repSeg.three{margin-top:26px}
 .seg.three button{font-size:15px;padding:0 4px}
 .ref{background:var(--amber-soft);border:2px solid #FFD98A;border-radius:14px;padding:10px 14px;margin-bottom:14px}
 .ref span{display:block;color:var(--amber-ink);font-size:15px;font-weight:600}
@@ -604,7 +605,10 @@ x-coin{display:inline}
 #report [hidden]{display:none}
 #repSeg{margin:0 0 12px}
 #repSeg button{font-size:15px}
-#repDayBox{margin-bottom:10px}
+#repDayBox{margin-bottom:4px}
+.rng{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rng .field{margin-bottom:10px;min-width:0}
+.rng input{min-width:0}
 @media (max-width:359px){#repSeg button{font-size:13px;white-space:nowrap}}
 #report .dlg-actions{margin-top:10px;grid-template-columns:1fr 1.7fr}
 </style>
@@ -874,8 +878,8 @@ x-coin{display:inline}
 
   <dialog id="report" aria-labelledby="repTitle">
     <h3 id="repTitle">Ảnh tổng kết</h3>
-    <div class="seg" id="repSeg" role="group" aria-label="Chọn ảnh"><button type="button" id="repTab1" aria-pressed="true">Ảnh 1 · Tổng quan</button><button type="button" id="repTab2" aria-pressed="false">Ảnh 2 · Theo ngày</button></div>
-    <div class="field" id="repDayBox" hidden><label for="repDay">Ngày xem</label><input id="repDay" type="date"></div>
+    <div class="seg three" id="repSeg" role="group" aria-label="Chọn ảnh"><button type="button" id="repTab1" aria-pressed="true">1 · Tổng quan</button><button type="button" id="repTab2" aria-pressed="false">2 · Theo ngày</button><button type="button" id="repTab3" aria-pressed="false">3 · Đang giữ</button></div>
+    <div id="repDayBox" hidden><div class="rng"><div class="field"><label for="repDay">Từ ngày</label><input id="repDay" type="date"></div><div class="field"><label for="repDay2">Đến ngày</label><input id="repDay2" type="date"></div></div><p class="pnote" style="margin:0 0 10px">Chọn nhiều ngày: đặt “Từ ngày” và “Đến ngày” khác nhau.</p></div>
     <div class="shot"><img id="repImg" alt=""></div>
     <p class="pnote" id="repNote" role="status"></p>
     <div class="dlg-actions">
@@ -2301,8 +2305,9 @@ const priceFor = (n, c) => n === null ? '—' : c === 'LINK' || n >= 1 || n === 
 const amountFor = (n, c) => `${fmt(n, qtyDec(n, c))} ${c}`;
 const gainColor = n => n === null || Math.abs(n) < .005 ? null : n > 0 ? '#0A6B35' : '#A91F16';
 const resultRow = (label, n, big) => ({ label, value: n === null ? '—' : signed(n), color: gainColor(n), big });
+const rangeName = (a, b) => a === b ? dayName(a) : dayName(a) + ' – ' + dayName(b);
 const dayName = day => day.split('-').reverse().join('/');
-const clock = t => new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+const clockOnly = t => new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 const add = (list, f) => list.reduce((a, x) => a + f(x), 0);
 const pairData = () => reg.list.map(({ coin: c }) => {
   const d = c === coin ? data : Store.load(c);
@@ -2350,7 +2355,7 @@ function overviewBlocks(r) {
   }
   for (const x of r.pairs) {
     const c = x.coin;
-    blocks.push({ title: `${c}/USDT`, side: x.price ? 'Giá ' + priceFor(x.price, c) : 'Chưa có giá', rows: [
+    blocks.push({ pair: true, title: `${c}/USDT`, side: x.price ? 'Giá ' + priceFor(x.price, c) : 'Chưa có giá', rows: [
       { label: 'Đang giữ', value: amountFor(x.held.qty, c) },
       { label: 'Giá vốn trung bình', value: priceFor(x.held.avg, c) },
       { label: 'Vốn / giá trị', value: `${fmt(x.held.cost)} / ${x.worth === null ? '—' : fmt(x.worth)} USDT` },
@@ -2362,30 +2367,40 @@ function overviewBlocks(r) {
         below: `${showTime(l.time)} · Vốn ${money(l.cost)}` + (l.fromProfit ? ' · Từ lời' : l.fromSale ? ' · Lệnh gộp' : '') })),
     ] });
   }
-  if (!r.pairs.length) blocks.push({ title: 'Lệnh mua còn giữ', rows: [{ note: 'Hiện không còn lệnh mua nào đang giữ.' }] });
+  if (!r.pairs.length) blocks.push({ pair: true, title: 'Lệnh mua còn giữ', rows: [{ note: 'Hiện không còn lệnh mua nào đang giữ.' }] });
   return blocks;
 }
 
-function daySummary(day) {
+const holdingBlocks = r => overviewBlocks(r).filter(b => b.pair);
+function daySummary(from, to = from) {
+  const inside = t => { const d = t.slice(0, 10); return d >= from && d <= to; }, multi = from !== to;
   const buys = [], sells = [];
   for (const { coin: c, d, state } of pairData()) {
-    d.lots.filter(l => l.time.startsWith(day)).forEach(l => buys.push({ ...l, coin: c }));
+    d.lots.filter(l => inside(l.time)).forEach(l => buys.push({ ...l, coin: c }));
     const byId = new Map(state.lots.map(l => [l.id, l]));
     // lệnh gộp sinh ra từ lần bán trước thì lần ngược về các lệnh mua gốc
     const origins = l => !l.fromSale ? [l] : (d.sales.find(x => x.id + '-g' === l.id)?.lotIds || []).flatMap(id => origins(byId.get(id)));
-    state.sales.filter(x => x.time.startsWith(day)).forEach(x => sells.push({ ...x, coin: c,
+    state.sales.filter(x => inside(x.time)).forEach(x => sells.push({ ...x, coin: c,
       related: x.lotIds.map(id => byId.get(id)).map(l => ({ ...l, origins: l.fromSale ? origins(l) : [] })) }));
   }
   const byTime = (a, b) => a.time.localeCompare(b.time);
   buys.sort(byTime); sells.sort(byTime);
-  return { day, buys, sells, funds: oldestFirst(deposits.filter(x => x.time.startsWith(day))),
+  return { from, to, multi, buys, sells, funds: oldestFirst(deposits.filter(x => inside(x.time))),
     spent: add(buys, l => l.fromProfit || l.cost), revenue: add(sells, x => x.revenue), cost: add(sells, x => x.cost),
     pnl: add(sells, x => x.pnl), win: add(sells, x => Math.max(x.pnl, 0)), loss: add(sells, x => Math.min(x.pnl, 0)) };
 }
 function dayBlocks(r) {
-  const blocks = [{ title: 'Kết quả trong ngày', rows: [
+  const clock = r.multi ? showTime : clockOnly;
+  const blocks = [{ title: r.multi ? 'Kết quả trong khoảng ngày' : 'Kết quả trong ngày', rows: [
     resultRow('Lời / lỗ đã chốt', r.pnl, true), resultRow('Tổng lời', r.win), resultRow('Tổng lỗ', r.loss),
     { label: 'Vốn các lệnh đã bán', value: money(r.cost) }, { label: 'Thu về khi bán', value: money(r.revenue) }, { label: 'Tiền mua trong ngày', value: money(r.spent) }] }];
+  if (r.multi) {
+    const days = [...new Set([...r.sells.map(x => x.time.slice(0, 10)), ...r.buys.map(l => l.time.slice(0, 10))])].sort();
+    blocks.push({ title: 'Theo từng ngày', rows: days.map(dd => {
+      const sl = r.sells.filter(x => x.time.startsWith(dd)), n = r.buys.filter(l => l.time.startsWith(dd)).length;
+      return { label: `${dayName(dd)} · ${n} mua · ${sl.length} bán`, value: signed(add(sl, x => x.pnl)), color: gainColor(add(sl, x => x.pnl)) };
+    }) });
+  }
   blocks.push({ title: `Lệnh mua (${r.buys.length})`, rows: r.buys.length ? r.buys.map(l => ({ order: true,
     left: `${l.coin} · Giá ${priceFor(l.price, l.coin)}`, right: money(l.fromProfit || l.cost),
     below: `${clock(l.time)} · ${amountFor(l.qty, l.coin)}` + (l.fromProfit ? ' · Từ lời' : '') + (l.note ? ' · ' + l.note : '') }))
@@ -2471,7 +2486,7 @@ function drawReport(blocks, title) {
   text('Số liệu theo lệnh đã ghi trong sổ, chưa tính phí giao dịch.', W / 2, y + 12, 12.5, 500, '#55627D', 'center', W - PAD * 2);
   return canvas;
 }
-let reportShots = [null, null], reportTab = 0, reportRun = 0, reportBusy = false, reportClosing = null;
+let reportShots = [null, null, null], reportTab = 0, reportRun = 0, reportBusy = false, reportClosing = null;
 async function makeShot(blocks, title, kind) {
   try { await document.fonts?.ready; } catch (e) {}
   const canvas = drawReport(blocks, title);
@@ -2483,22 +2498,22 @@ async function makeShot(blocks, title, kind) {
   return { url: URL.createObjectURL(blob), name, file };
 }
 const overviewShot = () => makeShot(overviewBlocks(summary()), 'Sổ Lệnh Coin · Tổng quan', 'tongquan-' + localTime().replace('T', '-').replace(':', ''));
-const dayShot = day => makeShot(dayBlocks(daySummary(day)), 'Sổ Lệnh Coin · Ngày ' + dayName(day), 'ngay-' + day);
+const holdShot = () => makeShot(holdingBlocks(summary()), 'Sổ Lệnh Coin · Lệnh đang giữ', 'dang-giu-' + localTime().replace('T', '-').replace(':', ''));
+const dayShot = (a, b = a) => makeShot(dayBlocks(daySummary(a, b)), 'Sổ Lệnh Coin · ' + (a === b ? 'Ngày ' : '') + rangeName(a, b), 'ngay-' + a + (a === b ? '' : '-den-' + b));
 function putShot(i, shot) {
   if (reportShots[i]) URL.revokeObjectURL(reportShots[i].url);
   reportShots[i] = shot;
 }
 function showShot() {
   const shot = reportShots[reportTab];
-  $('repSeg').classList.toggle('history', reportTab === 1);
-  $('repTab1').setAttribute('aria-pressed', reportTab === 0);
-  $('repTab2').setAttribute('aria-pressed', reportTab === 1);
+  $('repSeg').style.setProperty('--i', reportTab);
+  [0, 1, 2].forEach(i => $('repTab' + (i + 1)).setAttribute('aria-pressed', reportTab === i));
   $('repDayBox').hidden = reportTab !== 1;
   $('repShare').textContent = `Chia sẻ ảnh ${reportTab + 1}`;
   $('repNote').textContent = 'Trên iPhone, bạn cũng có thể nhấn giữ vào ảnh để lưu.';
   if (shot) {
     $('repImg').src = shot.url;
-    $('repImg').alt = reportTab ? 'Ảnh giao dịch ngày ' + dayName($('repDay').value) : 'Ảnh tổng quan, lời lỗ tạm tính và lệnh còn giữ';
+    $('repImg').alt = reportTab === 1 ? 'Ảnh giao dịch ' + rangeName($('repDay').value, $('repDay2').value) : reportTab === 2 ? 'Ảnh các lệnh mua đang giữ' : 'Ảnh tổng quan, lời lỗ tạm tính và lệnh còn giữ';
   }
   $('report').querySelector('.shot').scrollTop = 0;
 }
@@ -2509,10 +2524,10 @@ async function openReport() {
   try {
     // ngày đang xem ở tab Lời/Lỗ; đang xem theo tháng hay tất cả thì lấy hôm nay
     const today = localTime().slice(0, 10), day = plRange === 'day' ? plDate : today;
-    $('repDay').value = day; $('repDay').max = today;
-    const run = ++reportRun, first = await overviewShot(), second = await dayShot(day);
+    $('repDay').value = $('repDay2').value = day; $('repDay').max = $('repDay2').max = today;
+    const run = ++reportRun, first = await overviewShot(), second = await dayShot(day, day), third = await holdShot();
     if (run !== reportRun) return;
-    putShot(0, first); putShot(1, second);
+    putShot(0, first); putShot(1, second); putShot(2, third);
     reportTab = 0;
     $('repShare').disabled = false;
     const box = $('report'), look = getComputedStyle(panels[current]);
@@ -2526,17 +2541,22 @@ async function openReport() {
 }
 $('repTab1').onclick = () => { reportTab = 0; showShot(); };
 $('repTab2').onclick = () => { reportTab = 1; showShot(); };
-$('repDay').addEventListener('change', async () => {
-  const day = $('repDay').value;
-  if (!day) return;
+$('repTab3').onclick = () => { reportTab = 2; showShot(); };
+async function redoDays(changed) {
+  let a = $('repDay').value, b = $('repDay2').value;
+  if (!a || !b) return;
+  // đảo lại nếu người dùng chọn ngược; ngày vừa đổi được giữ nguyên
+  if (a > b) { if (changed === 'to') $('repDay').value = a = b; else $('repDay2').value = b = a; }
   const run = ++reportRun;
   $('repShare').disabled = true;
   try {
-    const shot = await dayShot(day);
+    const shot = await dayShot(a, b);
     if (run === reportRun) { putShot(1, shot); showShot(); }
   } catch (e) { $('repNote').textContent = 'Không tạo được ảnh. Hãy thử lại.'; }
   if (run === reportRun) $('repShare').disabled = false;
-});
+}
+$('repDay').addEventListener('change', () => redoDays('from'));
+$('repDay2').addEventListener('change', () => redoDays('to'));
 function closeReport() {
   const box = $('report');
   if (!box.open || reportClosing) return;
