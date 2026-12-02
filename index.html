@@ -535,6 +535,8 @@ x-coin{display:inline}
 .wtotal{font-size:clamp(27px,8.4vw,36px);font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .wpnl{display:inline-block;margin:4px 0 10px;padding:5px 11px;border-radius:99px;background:var(--blue-soft);font-size:15px;font-weight:800;color:var(--muted)}
 .wpnl.gain{background:#DDF5E8;color:#0A6B35}
+.order .pl strong{font-size:15px}.order .pl .up{color:#0A6B35}.order .pl .dn{color:#A91F16}
+:root[data-theme="dark"] .order .pl .up{color:#6FE3A5}:root[data-theme="dark"] .order .pl .dn{color:#FF8A80}
 .wpnl.loss{background:#FDE4E2;color:#A91F16}
 .wrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
 .wrow span{color:var(--muted);font-weight:500}
@@ -1307,6 +1309,11 @@ function card(lot, withActions) {
   top.append(el('strong', '', 'Giá ' + fmtPrice(lot.price)), el('strong', '', (lot.fromProfit ? 'Vốn ' : '') + fmt(lot.cost) + ' USDT'));
   mid.append(el('span', '', fmtQty(lot.qty) + ' ' + coin), el('span', '', showTime(lot.time)));
   c.append(top, mid);
+  if (!withActions && !isSold(lot) && livePrice) {
+    const g = lot.qty * livePrice - lot.cost, pl = el('div', 'row meta pl');
+    pl.append(el('span', '', 'Lời / lỗ tạm tính'), el('strong', g > .005 ? 'up' : g < -.005 ? 'dn' : '', signed(g)));
+    c.append(pl);
+  }
   if (lot.fromProfit) c.append(el('div', 'meta', `Trích lời ${fmt(lot.fromProfit)} USDT`));
   if (lot.note) c.append(el('div', 'meta', lot.note));
   if (withActions && lot.fromSale) {
@@ -1324,7 +1331,14 @@ function card(lot, withActions) {
   return c;
 }
 
-let chartReady = false;
+let chartReady = false, ovShown = null;
+// giá đổi thì lời/lỗ ở Lệnh gần đây đổi theo
+function refreshRecent() {
+  if (ovShown === livePrice) return;
+  const st = replay(data);
+  ovShown = livePrice;
+  $('ovList').replaceChildren(...openLots([...st.lots].reverse().sort((a, b) => b.time.localeCompare(a.time))).slice(0, 5).map(l => card(l, false)));
+}
 function render() {
   const state = replay(data);
   listAlerts();
@@ -1342,7 +1356,7 @@ function render() {
   $('ovEmpty').hidden = sorted.length > 0;
   $('buyEmpty').hidden = shown.length > 0;
   $('buyEmpty').textContent = showHistory ? 'Chưa có giao dịch nào.' : 'Không có lệnh đang giữ.';
-  $('ovList').replaceChildren(...sorted.slice(0, 5).map(l => card(l, false)));
+  ovShown = livePrice; $('ovList').replaceChildren(...sorted.slice(0, 5).map(l => card(l, false)));
   $('buyList').replaceChildren(...shown.map(l => card(l, true)));
   renderSell(state, sorted, t);
   fillPrice();
@@ -1944,7 +1958,7 @@ async function fetchPrice() {
     $('refNote').textContent = 'Chưa lấy được giá. Bạn vẫn nhập giá bán bên dưới được.';
   } finally {
     clearTimeout(stop);
-    if (asked === coin) { fetching = false; renderLive(); showTicker(); sellPreview(); listAlerts(); }
+    if (asked === coin) { fetching = false; refreshRecent(); renderLive(); showTicker(); sellPreview(); listAlerts(); }
   }
 }
 // có đặt thông báo thì vẫn hỏi giá khi trang bị che (trên máy tính); điện thoại sẽ tự tạm dừng
