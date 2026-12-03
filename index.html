@@ -612,7 +612,11 @@ x-coin{display:inline}
 #howDone:empty{display:none}
 #howto .dlg-actions{grid-template-columns:1fr}
 /* ---- Ảnh tổng kết ---- */
-.pngrow{display:flex;justify-content:flex-end;margin:-4px 0 12px}
+.pngrow{display:flex;align-items:center;gap:10px;margin:-4px 0 12px}
+.pngrow .pngbtn{margin-left:auto;flex:none}
+.depbar{margin:0;min-width:0}
+.depbar[hidden]{display:none}
+.depbar button{margin-left:0}
 .pngbtn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
 .pngbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 :root[data-theme="dark"] .pngbtn{color:var(--on)}
@@ -651,23 +655,8 @@ x-coin{display:inline}
             <button class="btn" type="button" id="installGo">Cài đặt</button>
           </div>
         </aside>
-        <div class="pngrow"><button type="button" class="pngbtn" id="pngBtn" aria-label="Ảnh PNG tổng kết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/></svg>PNG</button></div>
-        <section class="wallet" aria-labelledby="wTitle">
-          <div class="whead"><h3 id="wTitle">Quản lý vốn</h3><small>Mọi cặp</small><button type="button" id="capNew" hidden>+ Nhập vốn</button></div>
-          <div id="wEmpty"><p class="wintro">Nhập vốn ban đầu để theo dõi tiền còn lại và lời/lỗ của cả tài khoản.</p><button type="button" class="btn" id="capAdd">Thêm vốn ban đầu</button></div>
-          <div id="wBody" hidden>
-            <div class="wlabel">Tổng vốn hiện tại</div>
-            <div class="wtotal" id="wTotal">—</div>
-            <div class="wpnl" id="wPnl"></div>
-            <div class="wrow"><span>Vốn gốc</span><b id="wStart"></b></div>
-            <div class="wrow"><span>Tiền còn lại</span><b id="wCash"></b></div>
-            <div class="wrow"><span>Giá trị coin</span><b id="wWorth"></b></div>
-            <div id="wCoins"></div>
-            <p class="wnote" id="wNote"></p>
-          </div>
-        </section>
+        <div class="pngrow"><div class="whead depbar" id="depBar" hidden><h3 id="depTitle">Sổ vốn gốc</h3><button type="button" id="depToggle" aria-expanded="false" aria-controls="depBody"></button></div><button type="button" class="pngbtn" id="pngBtn" aria-label="Ảnh PNG tổng kết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/></svg>PNG</button></div>
         <section class="deps" id="depBox" aria-labelledby="depTitle" hidden>
-          <div class="whead"><h3 id="depTitle">Sổ vốn gốc</h3><button type="button" id="depToggle" aria-expanded="true" aria-controls="depList"></button></div>
           <div id="depBody"><div class="book" id="depList">
             <table>
               <caption class="sr">Các lần mua USDT bằng VNĐ, cũ nhất ở trên</caption>
@@ -682,6 +671,20 @@ x-coin{display:inline}
             <div id="depAvgRow"><span>Tỷ giá trung bình</span><b id="depAvg"></b></div>
           </div>
           <p class="wnote" id="depNote"></p>
+          </div>
+        </section>
+        <section class="wallet" aria-labelledby="wTitle">
+          <div class="whead"><h3 id="wTitle">Quản lý vốn</h3><small>Mọi cặp</small><button type="button" id="capNew" hidden>+ Nhập vốn</button></div>
+          <div id="wEmpty"><p class="wintro">Nhập vốn ban đầu để theo dõi tiền còn lại và lời/lỗ của cả tài khoản.</p><button type="button" class="btn" id="capAdd">Thêm vốn ban đầu</button></div>
+          <div id="wBody" hidden>
+            <div class="wlabel">Tổng vốn hiện tại</div>
+            <div class="wtotal" id="wTotal">—</div>
+            <div class="wpnl" id="wPnl"></div>
+            <div class="wrow"><span>Vốn gốc</span><b id="wStart"></b></div>
+            <div class="wrow"><span>Tiền còn lại</span><b id="wCash"></b></div>
+            <div class="wrow"><span>Giá trị coin</span><b id="wWorth"></b></div>
+            <div id="wCoins"></div>
+            <p class="wnote" id="wNote"></p>
           </div>
         </section>
         <div class="hero">
@@ -2098,7 +2101,8 @@ const oldestFirst = list => [...list].sort((a, b) => a.time.localeCompare(b.time
 let depOpen = false; // mặc định ẩn sổ và phần tổng cộng
 // chỉ vẽ lại khi danh sách đổi, không vẽ theo giá để nút không bị thay giữa lúc bấm
 function renderDeposits() {
-  $('depBox').hidden = !deposits.length;
+  $('depBar').hidden = !deposits.length;
+  $('depBox').hidden = !deposits.length || !depOpen;
   const priced = deposits.filter(x => x.rate > 0), missing = deposits.length - priced.length;
   const total = priced.reduce((sum, x) => sum + depositVnd(x), 0);
   $('depCount').textContent = `Tổng cộng ${deposits.length} lần nhập`;
