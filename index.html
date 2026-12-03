@@ -62,7 +62,7 @@ h2{font-size:20px;font-weight:700;margin:26px 0 12px}
 
 svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
-nav{position:relative;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav{touch-action:none;-webkit-user-select:none;user-select:none;position:relative;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .indicator{position:absolute;top:0;left:0;width:25%;height:var(--nav-h);pointer-events:none;transition:transform .48s var(--ease)}
 .indicator::before{content:"";position:absolute;top:0;left:28%;right:28%;height:4px;border-radius:0 0 6px 6px;background:var(--amber)}
 .indicator::after{content:"";position:absolute;top:10px;left:50%;width:58px;height:34px;margin-left:-29px;border-radius:99px;background:var(--blue-soft)}
@@ -211,6 +211,8 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:50px}
 .indicator::before{display:none}
 .indicator::after{top:8px;width:62px;margin-left:-31px;background:var(--active,#1E4FBF);box-shadow:0 5px 14px color-mix(in srgb,var(--active,#1E4FBF) 40%,transparent);transition:background-color .48s,box-shadow .48s}
 .indicator.move::after{animation:stretch .48s var(--ease)}
+.indicator.scrub::after{transform:scale(1.14,1.1);transition:transform .2s var(--ease)}
+nav.scrub .tab svg{transform:scale(1.08)}
 @keyframes stretch{40%{transform:scaleX(1.35) scaleY(.88)}}
 .tab{transition:color .3s}
 .tab svg{color:var(--blue);transition:transform .35s var(--ease),color .3s}
@@ -1133,6 +1135,43 @@ data = Store.load(); data.lastTab = i; Store.save(data);
 }
 
 tabs.forEach((t, i) => t.addEventListener('click', () => go(i)));
+// đặt ngón tay lên thanh tab rồi trượt qua lại: viên thuốc chạy theo ngón tay, trang đổi theo
+(() => {
+  const nav = document.querySelector('nav');
+  let st = null, lastIdx = -1;
+  const pos = x => {
+    const r = nav.getBoundingClientRect();
+    return Math.max(0, Math.min(3, (x - r.left) / (r.width / 4) - 0.5));
+  };
+  nav.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    st = { id: e.pointerId, x: e.clientX, on: false };
+  });
+  nav.addEventListener('pointermove', e => {
+    if (!st || e.pointerId !== st.id) return;
+    if (!st.on) {
+      if (Math.abs(e.clientX - st.x) < 8) return;
+      st.on = true;
+      try { nav.setPointerCapture(e.pointerId); } catch (err) {}
+      nav.classList.add('scrub'); indicator.classList.add('scrub', 'dragging');
+      lastIdx = current;
+    }
+    const p = pos(e.clientX), i = Math.round(p);
+    if (i !== current) { go(i, true); navigator.vibrate?.(8); }
+    indicator.style.transform = `translateX(${p * 100}%)`;
+  });
+  const end = e => {
+    if (!st || e.pointerId !== st.id) return;
+    const was = st.on;
+    st = null;
+    if (!was) return; // chỉ chạm thì để nút tab tự xử lý
+    nav.classList.remove('scrub'); indicator.classList.remove('scrub');
+    indicator.classList.remove('dragging');
+    indicator.style.transform = `translateX(${100 * current}%)`;
+  };
+  nav.addEventListener('pointerup', end);
+  nav.addEventListener('pointercancel', end);
+})();
 document.querySelector('nav').addEventListener('keydown', e => {
   const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
   if (step) { go(current + step); tabs[current].focus(); }
