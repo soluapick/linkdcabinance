@@ -41,7 +41,7 @@ h2{font-size:20px;font-weight:700;margin:26px 0 12px}
 .hero{background:linear-gradient(140deg,var(--blue),var(--blue-deep));color:#fff;border-radius:22px;padding:22px}
 .hero .label{font-weight:500;opacity:.85}
 .hero .value{font-size:42px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:4px 0 12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.chip{display:inline-block;background:var(--amber);color:#2B1B00;font-weight:700;font-size:15px;border-radius:99px;padding:5px 14px}
+.chip{border:0;font-family:inherit;cursor:pointer;display:inline-block;background:var(--amber);color:#2B1B00;font-weight:700;font-size:15px;border-radius:99px;padding:5px 14px}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
@@ -581,6 +581,10 @@ x-coin{display:inline}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* ---- Gợi ý cài ứng dụng ---- */
 .install{margin-bottom:14px;padding:14px;border:1.5px solid color-mix(in srgb,var(--blue) 40%,transparent);border-radius:20px;background:var(--card);box-shadow:0 8px 22px rgba(6,20,55,.16);animation:rise .35s var(--ease)}
+.chip::after{content:" ›";font-weight:800}
+#ovCount:active{transform:scale(.97)}
+#held .list{max-height:52vh;overflow-y:auto;margin-bottom:14px;padding:2px}
+#held .dlg-actions{grid-template-columns:1fr}
 .install[hidden],#installBox[hidden],#howto [hidden]{display:none}
 .install-top{display:flex;gap:12px;align-items:center}
 .install-top svg{flex:none;width:52px;height:52px}
@@ -672,7 +676,7 @@ x-coin{display:inline}
         <div class="hero">
           <div class="label">Vốn đang giữ <x-coin>LINK</x-coin></div>
           <div class="value" id="ovCost">0 USDT</div>
-          <span class="chip" id="ovCount">0 lệnh đang giữ</span>
+          <button type="button" class="chip" id="ovCount" aria-haspopup="dialog">0 lệnh đang giữ</button>
         </div>
         <div class="grid">
           <div class="card"><div class="label"><x-coin>LINK</x-coin> đang giữ</div><div class="value" id="ovQty">0</div></div>
@@ -888,6 +892,13 @@ x-coin{display:inline}
       <button class="btn ghost" type="button" id="repClose">Đóng</button>
       <button class="btn" type="button" id="repShare">Chia sẻ ảnh 1</button>
     </div>
+  </dialog>
+
+  <dialog id="held" aria-labelledby="heldTitle">
+    <h3 id="heldTitle">Lệnh đang giữ</h3>
+    <p class="meta" id="heldSum"></p>
+    <div class="list" id="heldList"></div>
+    <div class="dlg-actions"><button class="btn ghost" type="button" id="heldClose">Đóng</button></div>
   </dialog>
 
   <dialog id="howto" aria-labelledby="howTitle">
@@ -1333,7 +1344,33 @@ function card(lot, withActions) {
 
 let chartReady = false, ovShown = null;
 // giá đổi thì lời/lỗ ở Lệnh gần đây đổi theo
+let heldClosing = null;
+function renderHeld() {
+  const open = openLots([...replay(data).lots].reverse().sort((a, b) => b.time.localeCompare(a.time))), t = totals(open);
+  const g = livePrice ? t.qty * livePrice - t.cost : null;
+  $('heldSum').textContent = `${open.length} lệnh · ${fmtQty(t.qty)} ${coin} · Vốn ${fmt(t.cost)} USDT` + (g === null ? '' : ' · Lời/lỗ ' + signed(g));
+  $('heldList').replaceChildren(...(open.length ? open.map(l => card(l, false)) : [el('p', 'meta', 'Không có lệnh đang giữ.')]));
+}
+function openHeld() {
+  renderHeld();
+  const box = $('held'), look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(heldClosing); heldClosing = null;
+  box.classList.remove('closing');
+  if (!box.open) box.showModal();
+  $('heldList').scrollTop = 0;
+}
+function closeHeld() {
+  const box = $('held');
+  if (!box.open || heldClosing) return;
+  box.classList.add('closing');
+  heldClosing = setTimeout(() => { heldClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+}
+$('ovCount').onclick = openHeld;
+$('heldClose').onclick = closeHeld;
+$('held').addEventListener('cancel', e => { e.preventDefault(); closeHeld(); });
 function refreshRecent() {
+  if ($('held').open) renderHeld();
   if (ovShown === livePrice) return;
   const st = replay(data);
   ovShown = livePrice;
@@ -1758,6 +1795,16 @@ function renderProfit(sales) {
   rePreview();
 }
 
+// ô giá mua thêm tự theo giá Binance cho đến khi người dùng tự sửa
+let reTouched = false;
+function fillRe() {
+  const box = $('rePrice');
+  if (reTouched || document.activeElement === box) return;
+  const v = livePrice ? asInput(livePrice) : '';
+  if (box.value !== v) { box.value = v; rePreview(); }
+}
+$('rePrice').addEventListener('input', () => { reTouched = true; });
+$('rePrice').addEventListener('blur', () => { if (!$('rePrice').value.trim()) { reTouched = false; fillRe(); } });
 function reInput() {
   const amount = parseNum($('reAmount').value, true), price = parsePrice($('rePrice').value);
   const free = freeProfit(data);
@@ -1791,7 +1838,7 @@ function askReinvest() {
   ask('Trích lời mua thêm?', [['Phương án', plan2 === 1 ? '1: Vốn 0' : '2: Tính vốn'], ['Lời trích', fmt(p.amount) + ' USDT'], ['Giá mua', fmtPrice(p.price)], [coin + ' mua thêm', fmtQty(p.qty)], ['Giá TB mới', fmtPrice(next.avg)]],
     '', 'Mua thêm', '', () => {
       if (!commit(d => d.lots.push({ ...lot, time: localTime() }))) return;
-      $('reAmount').value = $('rePrice').value = '';
+      $('reAmount').value = $('rePrice').value = ''; reTouched = false; fillRe();
       rePreview();
       tick();
       toast(`✓ Đã mua thêm ${coin} từ lời`);
@@ -1958,7 +2005,7 @@ async function fetchPrice() {
     $('refNote').textContent = 'Chưa lấy được giá. Bạn vẫn nhập giá bán bên dưới được.';
   } finally {
     clearTimeout(stop);
-    if (asked === coin) { fetching = false; refreshRecent(); renderLive(); showTicker(); sellPreview(); listAlerts(); }
+    if (asked === coin) { fetching = false; fillRe(); refreshRecent(); renderLive(); showTicker(); sellPreview(); listAlerts(); }
   }
 }
 // có đặt thông báo thì vẫn hỏi giá khi trang bị che (trên máy tính); điện thoại sẽ tự tạm dừng
@@ -2878,7 +2925,7 @@ function openPair(c) {
   data = Store.load();
   data.lastTab = current; Store.save(data);
   livePrice = null; priceFailed = false; misses = 0; tickerPrice = shownRef = null; fetching = false;
-  picked.clear(); sellTouched = false; saving = false; showHistory = false;
+  picked.clear(); sellTouched = reTouched = false; saving = false; showHistory = false;
   ['sellPrice', 'sellQty', 'reAmount', 'rePrice', 'uManual'].forEach(i => $(i).value = '');
   ['sellError', 'reError', 'bkError'].forEach(i => $(i).textContent = '');
   $('refPrice').textContent = '—'; $('refNote').textContent = 'Đang lấy giá…';
