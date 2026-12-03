@@ -74,6 +74,16 @@ nav{position:relative;display:grid;grid-template-columns:repeat(4,1fr);backgroun
 button:focus-visible{outline:3px solid var(--amber);outline-offset:-3px;border-radius:12px}
 
 .panel.enter>*{animation:rise .5s var(--ease) backwards}
+.panel{transition:opacity .4s ease,transform .48s var(--ease)}
+.panel:not(.active){opacity:0;transform:scale(.96)}
+.track.dragging .panel{opacity:1;transform:none;transition:none}
+.panel.enter .list>.order{animation:rise .5s var(--ease) backwards}
+.panel.enter .list>.order:nth-child(1){animation-delay:.2s}
+.panel.enter .list>.order:nth-child(2){animation-delay:.25s}
+.panel.enter .list>.order:nth-child(3){animation-delay:.3s}
+.panel.enter .list>.order:nth-child(4){animation-delay:.35s}
+.panel.enter .list>.order:nth-child(5){animation-delay:.4s}
+.panel.enter .list>.order:nth-child(n+6){animation-delay:.45s}
 .panel.enter>:nth-child(2){animation-delay:.04s}
 .panel.enter>:nth-child(3){animation-delay:.09s}
 .panel.enter>:nth-child(4){animation-delay:.14s}
@@ -658,7 +668,7 @@ x-coin{display:inline}
         </section>
         <section class="deps" id="depBox" aria-labelledby="depTitle" hidden>
           <div class="whead"><h3 id="depTitle">Sổ vốn gốc</h3><button type="button" id="depToggle" aria-expanded="true" aria-controls="depList"></button></div>
-          <div class="book" id="depList">
+          <div id="depBody"><div class="book" id="depList">
             <table>
               <caption class="sr">Các lần mua USDT bằng VNĐ, cũ nhất ở trên</caption>
               <thead><tr><th scope="col">Ngày giờ</th><th scope="col">USDT</th><th scope="col">Tỷ giá</th><th scope="col">VNĐ</th></tr></thead>
@@ -672,6 +682,7 @@ x-coin{display:inline}
             <div id="depAvgRow"><span>Tỷ giá trung bình</span><b id="depAvg"></b></div>
           </div>
           <p class="wnote" id="depNote"></p>
+          </div>
         </section>
         <div class="hero">
           <div class="label">Vốn đang giữ <x-coin>LINK</x-coin></div>
@@ -2099,7 +2110,7 @@ function renderDeposits() {
   $('depNote').textContent = missing ? `${missing} lần nhập chưa có tỷ giá nên chưa tính vào tổng VNĐ. Bấm Sửa để thêm.` : '';
   $('depToggle').textContent = depOpen ? 'Ẩn sổ' : 'Mở sổ';
   $('depToggle').setAttribute('aria-expanded', depOpen);
-  $('depList').hidden = $('depSum').hidden = !depOpen;
+  $('depList').hidden = $('depSum').hidden = $('depBody').hidden = !depOpen;
   $('depRows').replaceChildren(...oldestFirst(deposits).flatMap(x => {
     const row = el('tr'), acts = el('tr', 'acts'), when = el('td');
     row.dataset.id = acts.dataset.id = x.id;
@@ -2119,7 +2130,23 @@ function renderDeposits() {
     return [row, acts];
   }));
 }
-$('depToggle').onclick = () => { depOpen = !depOpen; renderDeposits(); };
+// mở sổ thì bung chiều cao ra, đóng sổ thì xếp lại rồi mới ẩn
+$('depToggle').onclick = () => {
+  depOpen = !depOpen;
+  const body = $('depBody');
+  if (calm() || !body.animate) { renderDeposits(); return; }
+  body.getAnimations().forEach(a => a.cancel());
+  body.style.overflow = 'hidden';
+  if (depOpen) {
+    renderDeposits();
+    const h = body.offsetHeight;
+    body.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.85,.25,1)' }).onfinish = () => { body.style.overflow = ''; };
+  } else {
+    $('depToggle').textContent = 'Mở sổ'; $('depToggle').setAttribute('aria-expanded', false);
+    const h = body.offsetHeight;
+    body.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 300, easing: 'ease-in-out' }).onfinish = () => { body.style.overflow = ''; if (!depOpen) renderDeposits(); };
+  }
+};
 function setDeposits(list) {
   deposits = list;
   capital = sumUsdt(list);
