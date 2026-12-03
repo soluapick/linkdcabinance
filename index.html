@@ -559,7 +559,7 @@ x-coin{display:inline}
 .deps{margin-bottom:14px}
 .deps[hidden]{display:none}
 .book{overflow-x:auto;border:1.5px solid color-mix(in srgb,var(--blue) 35%,transparent);border-radius:18px;background:var(--card)}
-.book[hidden]{display:none}
+.book[hidden],.deps .sum[hidden]{display:none}
 .book table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(12.5px,3.7vw,15px)}
 .book th{padding:10px 4px;background:var(--blue-soft);color:var(--blue);font-size:.92em;font-weight:800;text-align:right;white-space:nowrap}
 .book td{padding:10px 4px 4px;text-align:right;font-weight:700;vertical-align:top;white-space:nowrap}
@@ -665,7 +665,7 @@ x-coin{display:inline}
               <tbody id="depRows"></tbody>
             </table>
           </div>
-          <div class="sum" role="group" aria-label="Tổng cộng vốn gốc">
+          <div class="sum" id="depSum" role="group" aria-label="Tổng cộng vốn gốc">
             <p id="depCount"></p>
             <div><span>Tổng USDT</span><b id="depUsdt"></b></div>
             <div><span>Tổng VNĐ</span><b id="depVnd"></b></div>
@@ -2084,7 +2084,7 @@ const vnd = n => fmt(n, 0) + ' VNĐ';
 // lần nhập theo tiền VNĐ giữ đúng số đã trả, còn lại thì lấy USDT × tỷ giá
 const depositVnd = x => x.vnd || Math.round(x.usdt * x.rate);
 const oldestFirst = list => [...list].sort((a, b) => a.time.localeCompare(b.time));
-let depOpen = true;
+let depOpen = false; // mặc định ẩn sổ và phần tổng cộng
 // chỉ vẽ lại khi danh sách đổi, không vẽ theo giá để nút không bị thay giữa lúc bấm
 function renderDeposits() {
   $('depBox').hidden = !deposits.length;
@@ -2095,10 +2095,11 @@ function renderDeposits() {
   $('depVnd').textContent = priced.length ? vnd(total) : '—';
   $('depAvgRow').hidden = !priced.length;
   $('depAvg').textContent = priced.length ? fmt(total / sumUsdt(priced), 0) : '';
+  $('depNote').hidden = !depOpen;
   $('depNote').textContent = missing ? `${missing} lần nhập chưa có tỷ giá nên chưa tính vào tổng VNĐ. Bấm Sửa để thêm.` : '';
   $('depToggle').textContent = depOpen ? 'Ẩn sổ' : 'Mở sổ';
   $('depToggle').setAttribute('aria-expanded', depOpen);
-  $('depList').hidden = !depOpen;
+  $('depList').hidden = $('depSum').hidden = !depOpen;
   $('depRows').replaceChildren(...oldestFirst(deposits).flatMap(x => {
     const row = el('tr'), acts = el('tr', 'acts'), when = el('td');
     row.dataset.id = acts.dataset.id = x.id;
