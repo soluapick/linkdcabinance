@@ -149,6 +149,9 @@ dialog h3{font-size:23px;font-weight:800;color:#0E1B35;margin-bottom:12px}
 .seg.three::before{width:calc((100% - 8px)/3);transform:translateX(calc(var(--i,0)*100%))}
 #repSeg.three{margin-top:26px}
 .seg.three button{font-size:15px;padding:0 4px}
+.seg.four{grid-template-columns:repeat(4,1fr)}
+.seg.four::before{width:calc((100% - 8px)/4)}
+.seg.four button{font-size:13.5px;padding:0 2px;white-space:nowrap}
 .ref{background:var(--amber-soft);border:2px solid #FFD98A;border-radius:14px;padding:10px 14px;margin-bottom:14px}
 .ref span{display:block;color:var(--amber-ink);font-size:15px;font-weight:600}
 .ref b{font-size:28px;font-variant-numeric:tabular-nums}
@@ -566,6 +569,38 @@ x-coin{display:inline}
 #cap[open]{animation:rise .3s var(--ease)}
 #cap.closing{animation:sheetDown .22s ease-in forwards}
 #cap h3{font-size:21px}
+#cap{max-height:calc(100dvh - 24px);overflow-y:auto}
+#cap .pics label small{font-weight:600;color:var(--muted)}
+.picgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin:6px 0 8px}
+.picgrid:empty{display:none}
+.picgrid .pic{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--blue-soft)}
+.picgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.picgrid .pic button{position:absolute;top:3px;right:3px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(10,15,25,.72);color:#fff;font-size:15px;line-height:1;cursor:pointer;padding:0}
+#capPick{width:100%}
+#oldForm{margin:max(5vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:18px;max-height:calc(100dvh - 24px);overflow-y:auto}
+#oldForm::before{display:none}
+#oldForm[open]{animation:rise .3s var(--ease)}
+#oldForm.closing{animation:sheetDown .22s ease-in forwards}
+#oldForm h3{font-size:21px}
+#oldForm [hidden],#oldError:empty{display:none}
+#oldMore{width:100%;margin-top:10px}
+.oldbar button.addbtn{background:var(--blue);color:#fff}
+:root[data-theme="dark"] .oldbar button.addbtn{color:var(--on)}
+.old .up{color:#0A6B35}.old .dn{color:#A91F16}
+:root[data-theme="dark"] .old .book .up{color:#6FE3A5}:root[data-theme="dark"] .old .book .dn{color:#FF8A80}
+.old #oldEmpty:empty{display:none}
+.old #oldEmpty{margin:0 0 10px}
+#viewer{position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;touch-action:none;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#viewer::backdrop{background:transparent}
+#viewer[open]{animation:fade .25s ease-out}
+.vbg{position:absolute;inset:0;background:#000;opacity:.96}
+.vtrack{position:absolute;inset:0;display:flex;will-change:transform}
+.vslide{flex:0 0 100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vslide img{max-width:100%;max-height:100%;object-fit:contain;will-change:transform;-webkit-user-drag:none;pointer-events:none;transform-origin:center}
+.vbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:max(12px,env(safe-area-inset-top)) 14px 0;pointer-events:none;z-index:2}
+#vCount{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.16);font-size:14px;font-weight:700}
+#vClose{pointer-events:auto;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:0}
+.picgrid img{cursor:zoom-in}
 #cap [hidden]{display:none}
 #capError:empty{display:none}
 .deps{margin-bottom:14px}
@@ -616,9 +651,22 @@ x-coin{display:inline}
 /* ---- Ảnh tổng kết ---- */
 .pngrow{display:flex;align-items:center;gap:10px;margin:-4px 0 12px}
 .pngrow .pngbtn{margin-left:auto;flex:none}
-.depbar{margin:0;min-width:0}
-.depbar[hidden]{display:none}
-.depbar button{margin-left:0}
+.ledgers{margin:0 0 16px;padding:12px 14px 14px;border-radius:22px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--blue) 38%,transparent);box-shadow:0 8px 22px color-mix(in srgb,var(--blue) 14%,transparent)}
+.lrow{margin:0}
+.lrow[hidden]{display:none}
+.lrow h3{flex:0 0 4.6em;letter-spacing:.02em}
+.lrow button{margin-left:0;padding:0 12px}
+.lrow button.addbtn{margin-left:auto}
+.lrow .long{display:inline}
+@media (max-width:359px){.lrow .long{display:none}.lrow button{padding:0 10px}}
+@media (max-width:359px){.seg.four button{font-size:12px}}
+/* mọi tiêu đề khung và nút nhỏ cùng một cỡ chữ */
+.whead h3,.lrow h3{font-size:18px}
+.whead button{font-size:14px;height:36px}
+@media (max-width:359px){.whead h3,.lrow h3{font-size:16px}.whead button{font-size:13.5px}}
+.ledgers .deps{margin:10px 0 0}
+.ledgers #depBar:not([hidden])~#oldBar{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ledgers .deps.old{margin-top:10px}
 .pngbtn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
 .pngbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 :root[data-theme="dark"] .pngbtn{color:var(--on)}
@@ -657,7 +705,9 @@ x-coin{display:inline}
             <button class="btn" type="button" id="installGo">Cài đặt</button>
           </div>
         </aside>
-        <div class="pngrow"><div class="whead depbar" id="depBar" hidden><h3 id="depTitle">Sổ vốn gốc</h3><button type="button" id="depToggle" aria-expanded="false" aria-controls="depBody"></button></div><button type="button" class="pngbtn" id="pngBtn" aria-label="Ảnh PNG tổng kết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/></svg>PNG</button></div>
+        <div class="pngrow"><button type="button" class="pngbtn" id="pngBtn" aria-label="Ảnh PNG tổng kết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/></svg>PNG</button></div>
+        <section class="ledgers" id="ledgers" aria-label="Sổ mới và sổ cũ">
+          <div class="whead lrow depbar" id="depBar" hidden><h3 id="depTitle">SỔ MỚI</h3><button type="button" id="depToggle" aria-expanded="false" aria-controls="depBody"></button></div>
         <section class="deps" id="depBox" aria-labelledby="depTitle" hidden>
           <div id="depBody"><div class="book" id="depList">
             <table>
@@ -674,6 +724,29 @@ x-coin{display:inline}
           </div>
           <p class="wnote" id="depNote"></p>
           </div>
+        </section>
+          <div class="whead lrow oldbar" id="oldBar"><h3 id="oldTitle">SỔ CŨ</h3><button type="button" id="oldToggle" aria-expanded="false" aria-controls="oldBody">Mở sổ</button><button type="button" class="addbtn" id="oldAdd"><span>+ Thêm</span><span class="long"> lệnh</span></button></div>
+        <section class="deps old" id="oldBox" aria-labelledby="oldTitle" hidden>
+          <div id="oldBody">
+            <p class="wnote" id="oldEmpty"></p>
+            <div class="book" id="oldList">
+              <table>
+                <caption class="sr">Các lệnh mua cũ, so với giá hiện tại</caption>
+                <thead><tr><th scope="col">Số lượng</th><th scope="col">Giá mua</th><th scope="col">Vốn</th><th scope="col">Lời/lỗ</th></tr></thead>
+                <tbody id="oldRows"></tbody>
+              </table>
+            </div>
+            <div class="sum" id="oldSum" role="group" aria-label="Tổng hợp sổ cũ">
+              <p id="oldCount"></p>
+              <div><span>Tổng số lượng</span><b id="oldQty"></b></div>
+              <div><span>Giá mua trung bình</span><b id="oldAvg"></b></div>
+              <div><span>Giá hiện tại</span><b id="oldNow"></b></div>
+              <div><span>Tổng vốn</span><b id="oldCost"></b></div>
+              <div><span>Giá trị hiện tại</span><b id="oldValue"></b></div>
+              <div><span>Lời / lỗ hiện tại</span><b id="oldPl"></b></div>
+            </div>
+          </div>
+        </section>
         </section>
         <section class="wallet" aria-labelledby="wTitle">
           <div class="whead"><h3 id="wTitle">Quản lý vốn</h3><small>Mọi cặp</small><button type="button" id="capNew" hidden>+ Nhập vốn</button></div>
@@ -900,7 +973,7 @@ x-coin{display:inline}
 
   <dialog id="report" aria-labelledby="repTitle">
     <h3 id="repTitle">Ảnh tổng kết</h3>
-    <div class="seg three" id="repSeg" role="group" aria-label="Chọn ảnh"><button type="button" id="repTab1" aria-pressed="true">1 · Tổng quan</button><button type="button" id="repTab2" aria-pressed="false">2 · Theo ngày</button><button type="button" id="repTab3" aria-pressed="false">3 · Đang giữ</button></div>
+    <div class="seg three four" id="repSeg" role="group" aria-label="Chọn ảnh"><button type="button" id="repTab1" aria-pressed="true">Tổng quan</button><button type="button" id="repTab2" aria-pressed="false">Theo ngày</button><button type="button" id="repTab3" aria-pressed="false">Đang giữ</button><button type="button" id="repTab4" aria-pressed="false">Sổ cũ</button></div>
     <div id="repDayBox" hidden><div class="rng"><div class="field"><label for="repDay">Từ ngày</label><input id="repDay" type="date"></div><div class="field"><label for="repDay2">Đến ngày</label><input id="repDay2" type="date"></div></div><p class="pnote" style="margin:0 0 10px">Chọn nhiều ngày: đặt “Từ ngày” và “Đến ngày” khác nhau.</p></div>
     <div class="shot"><img id="repImg" alt=""></div>
     <p class="pnote" id="repNote" role="status"></p>
@@ -980,12 +1053,36 @@ x-coin{display:inline}
     <div class="field"><label for="capRate">Tỷ giá (VNĐ cho 1 USDT)</label><input id="capRate" inputmode="decimal" autocomplete="off"></div>
     <div class="field"><label for="capMoney">Số tiền VNĐ</label><input id="capMoney" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 100.000.000"></div>
     <div class="field"><label for="capInput">Số USDT nhận được</label><input id="capInput" inputmode="decimal" autocomplete="off" placeholder="Tự tính"></div>
+    <div class="field pics"><label for="capFiles">Ảnh uỷ nhiệm chi <small id="capPicCount"></small></label>
+      <input id="capFiles" type="file" accept="image/*" multiple hidden>
+      <div class="picgrid" id="capPics"></div>
+      <button class="btn ghost" type="button" id="capPick">+ Thêm ảnh (nhiều ảnh)</button>
+    </div>
     <p class="pnote" id="capHelp"></p>
     <p class="error" id="capError" role="alert"></p>
     <div class="dlg-actions">
       <button class="btn ghost" type="button" id="capNo">Quay lại</button>
       <button class="btn" type="button" id="capYes">Lưu</button>
     </div>
+  </dialog>
+
+  <dialog id="oldForm" aria-labelledby="oldFormTitle">
+    <h3 id="oldFormTitle">Thêm lệnh mua cũ</h3>
+    <div class="field"><label for="oldQtyIn" id="oldQtyLabel">Số lượng</label><input id="oldQtyIn" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 111,7318"></div>
+    <div class="field"><label for="oldPriceIn">Giá mua (USDT)</label><input id="oldPriceIn" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 8,95"></div>
+    <p class="pnote" id="oldPreview"></p>
+    <p class="error" id="oldError" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" id="oldNo">Quay lại</button>
+      <button class="btn" type="button" id="oldYes">Lưu</button>
+    </div>
+    <button class="btn ghost" type="button" id="oldMore">Lưu và thêm lệnh tiếp</button>
+  </dialog>
+
+  <dialog id="viewer" aria-label="Xem ảnh uỷ nhiệm chi">
+    <div class="vbg" id="vBg"></div>
+    <div class="vtrack" id="vTrack"></div>
+    <div class="vbar" id="vBar"><span id="vCount"></span><button type="button" id="vClose" aria-label="Đóng ảnh">×</button></div>
   </dialog>
 
   <dialog id="ring" aria-labelledby="ringTitle">
@@ -1082,9 +1179,11 @@ let alerts = loadAlerts();
 const CAPITAL = 'linkdca.v1.capital';
 // lưu thành danh sách các lần nhập {id, time, usdt, rate}; bản trước chỉ lưu một con số
 const cents = n => Math.round(n * 100) / 100;
+const MAX_PICS = 10; // ảnh uỷ nhiệm chi tối đa cho mỗi lần nhập
 const oldDeposit = n => ({ id: 'dau', time: '', usdt: n, rate: 0 });
 const depositOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) && typeof x.time === 'string' && (x.time === '' || (/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(x.time) && !isNaN(new Date(x.time))))
-  && Number.isFinite(x.usdt) && x.usdt > 0 && Number.isFinite(x.rate) && x.rate >= 0 && (x.vnd === undefined || (Number.isFinite(x.vnd) && x.vnd > 0));
+  && Number.isFinite(x.usdt) && x.usdt > 0 && Number.isFinite(x.rate) && x.rate >= 0 && (x.vnd === undefined || (Number.isFinite(x.vnd) && x.vnd > 0))
+  && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(u) && u.length < 1500000)));
 const sumUsdt = list => cents(list.reduce((sum, x) => sum + x.usdt, 0));
 function loadDeposits() {
   try {
@@ -1423,6 +1522,7 @@ $('ovCount').onclick = openHeld;
 $('heldClose').onclick = closeHeld;
 $('held').addEventListener('cancel', e => { e.preventDefault(); closeHeld(); });
 function refreshRecent() {
+  if (oldOpen && oldShown !== livePrice) renderOld();
   if ($('held').open) renderHeld();
   if (ovShown === livePrice) return;
   const st = replay(data);
@@ -1431,6 +1531,7 @@ function refreshRecent() {
 }
 function render() {
   const state = replay(data);
+  if (typeof renderOld === 'function') renderOld();
   listAlerts();
   renderCapital();
   const t = totals(openLots(state.lots));
@@ -2168,6 +2269,11 @@ function renderDeposits() {
     edit.type = del.type = 'button';
     edit.onclick = () => openCapital(x.id);
     del.onclick = () => askDeposit(x.id);
+    if (x.pics?.length) {
+      const pic = el('button', 'picbtn', `Ảnh (${x.pics.length})`);
+      pic.type = 'button'; pic.onclick = () => openViewer(x.pics, 0);
+      box.append(pic);
+    }
     box.append(edit, del);
     acts.append(box);
     return [row, acts];
@@ -2231,6 +2337,7 @@ function openCapital(id) {
   $('capMoney').value = x && x.rate ? fmt(depositVnd(x), 0) : '';
   $('capHelp').textContent = 'Nhập tiền VNĐ hoặc số USDT, ô còn lại tự tính.' + (deposits.length ? '' : ' Các lệnh coin đã ghi cũng được trừ vào vốn này.');
   $('capError').textContent = '';
+  capPics = x?.pics ? [...x.pics] : []; renderCapPics();
   const box = $('cap'), look = getComputedStyle(panels[current]);
   ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
   clearTimeout(capClosing); capClosing = null;
@@ -2244,13 +2351,317 @@ function closeCapital() {
   box.classList.add('closing');
   capClosing = setTimeout(() => { capClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
 }
+// ---------- Sổ vốn cũ: các lệnh mua trước đây của cặp đang xem ----------
+let oldOpen = false, oldId = null, oldClosing = null, oldShown = null;
+const oldItems = () => (Array.isArray(data.old) ? data.old : []).filter(x => x && typeof x.id === 'string' && x.qty > 0 && x.price > 0);
+const oldLine = (qty, now, cost) => { const v = qty * now; return { v, g: v - cost, pct: cost ? (v - cost) / cost * 100 : 0 }; };
+const sgn = n => n > 0.005 ? 'up' : n < -0.005 ? 'dn' : '';
+function renderOld() {
+  const list = oldItems(), now = livePrice || 0;
+  oldShown = livePrice;
+  $('oldToggle').textContent = oldOpen ? 'Ẩn sổ' : 'Mở sổ';
+  $('oldToggle').setAttribute('aria-expanded', oldOpen);
+  $('oldBox').hidden = !oldOpen;
+  if (!oldOpen) return;
+  const qty = list.reduce((a, x) => a + x.qty, 0), cost = list.reduce((a, x) => a + x.qty * x.price, 0);
+  $('oldEmpty').textContent = list.length ? '' : `Chưa có lệnh cũ nào của ${coin}/USDT. Bấm "+ Thêm lệnh" để nhập số lượng và giá mua.`;
+  $('oldList').hidden = $('oldSum').hidden = !list.length;
+  $('oldRows').replaceChildren(...list.flatMap(x => {
+    const row = el('tr'), acts = el('tr', 'acts'), box = el('td'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
+    row.dataset.id = acts.dataset.id = x.id;
+    const c = x.qty * x.price, r = oldLine(x.qty, now, c);
+    row.append(el('td', '', fmtQty(x.qty)), el('td', '', fmtPrice(x.price)), el('td', '', fmt(c)), el('td', now ? sgn(r.g) : '', now ? signed(r.g).replace(' USDT', '') : '—'));
+    box.colSpan = 4; edit.type = del.type = 'button';
+    edit.onclick = () => openOld(x.id); del.onclick = () => askOld(x.id);
+    box.append(edit, del); acts.append(box);
+    return [row, acts];
+  }));
+  if (!list.length) return;
+  const t = oldLine(qty, now, cost);
+  $('oldCount').textContent = `Tổng cộng ${list.length} lệnh ${coin}`;
+  $('oldQty').textContent = `${fmtQty(qty)} ${coin}`;
+  $('oldAvg').textContent = fmtPrice(cost / qty);
+  $('oldNow').textContent = now ? fmtPrice(now) : 'Đang tải…';
+  $('oldCost').textContent = `${fmt(cost)} USDT`;
+  $('oldValue').textContent = now ? `${fmt(t.v)} USDT` : '—';
+  $('oldPl').textContent = now ? `${signed(t.g)} (${t.pct > 0 ? '+' : ''}${fmt(t.pct)}%)` : '—';
+  $('oldPl').className = now ? sgn(t.g) : '';
+}
+$('oldToggle').onclick = () => {
+  oldOpen = !oldOpen;
+  const body = $('oldBody');
+  if (calm() || !body.animate) { renderOld(); return; }
+  body.getAnimations().forEach(a => a.cancel());
+  body.style.overflow = 'hidden';
+  if (oldOpen) {
+    renderOld();
+    const h = body.offsetHeight;
+    body.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.85,.25,1)' }).onfinish = () => { body.style.overflow = ''; };
+  } else {
+    $('oldToggle').textContent = 'Mở sổ'; $('oldToggle').setAttribute('aria-expanded', false);
+    const h = body.offsetHeight;
+    body.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 300, easing: 'ease-in-out' }).onfinish = () => { body.style.overflow = ''; if (!oldOpen) renderOld(); };
+  }
+};
+const oldNum = id => parseNum($(id).value, false);
+function oldPreview() {
+  const q = oldNum('oldQtyIn'), p = oldNum('oldPriceIn');
+  $('oldPreview').textContent = q > 0 && p > 0 ? `Vốn: ${fmt(q * p)} USDT` + (livePrice ? ` · so với giá hiện tại ${fmtPrice(livePrice)}: ${signed(q * (livePrice - p))}` : '') : 'Nhập số lượng và giá mua. Có thể thêm nhiều lệnh liên tiếp.';
+}
+function openOld(id) {
+  const x = oldItems().find(o => o.id === id);
+  oldId = x ? x.id : null;
+  $('oldFormTitle').textContent = x ? 'Sửa lệnh mua cũ' : `Thêm lệnh mua cũ ${coin}`;
+  $('oldQtyLabel').textContent = `Số lượng ${coin}`;
+  $('oldQtyIn').value = x ? fmtQty(x.qty) : ''; $('oldPriceIn').value = x ? fmtPrice(x.price) : '';
+  $('oldMore').hidden = !!x; $('oldError').textContent = ''; oldPreview();
+  const box = $('oldForm'), look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(oldClosing); oldClosing = null; box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+function closeOld() {
+  const box = $('oldForm');
+  document.activeElement.blur();
+  if (!box.open || oldClosing) return;
+  box.classList.add('closing');
+  oldClosing = setTimeout(() => { oldClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+}
+function saveOld(more) {
+  if (oldClosing) return;
+  const qty = oldNum('oldQtyIn'), price = oldNum('oldPriceIn');
+  const error = !(qty > 0) ? 'Nhập số lượng lớn hơn 0.' : !(price > 0) ? 'Nhập giá mua lớn hơn 0.' : '';
+  if (error) { $('oldError').textContent = error; return; }
+  const entry = { id: oldId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), qty, price };
+  const next = Store.load(), list = Array.isArray(next.old) ? next.old : [];
+  next.old = oldId ? list.map(o => o.id === oldId ? entry : o) : [...list, entry];
+  if (!Store.save(next)) { $('oldError').textContent = 'Không lưu được. Kiểm tra bộ nhớ hoặc chế độ ẩn danh.'; return; }
+  data = next;
+  if (!oldOpen) { oldOpen = true; }
+  renderOld();
+  if (more && !oldId) { toast('✓ Đã thêm, nhập lệnh tiếp'); oldId = null; $('oldQtyIn').value = $('oldPriceIn').value = ''; $('oldError').textContent = ''; oldPreview(); $('oldQtyIn').focus(); return; }
+  closeOld(); toast(oldId ? '✓ Đã sửa lệnh cũ' : '✓ Đã thêm lệnh cũ');
+}
+function askOld(id) {
+  const x = oldItems().find(o => o.id === id);
+  if (!x) return;
+  ask('Xoá lệnh mua cũ này?', [['Số lượng', `${fmtQty(x.qty)} ${coin}`], ['Giá mua', fmtPrice(x.price)], ['Vốn', fmt(x.qty * x.price) + ' USDT']], 'Xoá rồi không khôi phục được.', 'Xoá lệnh', 'danger', () => {
+    const next = Store.load(); next.old = (next.old || []).filter(o => o.id !== id);
+    if (!Store.save(next)) return false;
+    data = next; renderOld(); toast('Đã xoá lệnh cũ');
+  });
+}
+$('oldAdd').onclick = () => openOld();
+$('oldNo').onclick = closeOld;
+$('oldYes').onclick = () => saveOld(false);
+$('oldMore').onclick = () => saveOld(true);
+['oldQtyIn', 'oldPriceIn'].forEach(id => {
+  $(id).addEventListener('input', () => { $('oldError').textContent = ''; oldPreview(); });
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter') saveOld(false); });
+});
+$('oldForm').addEventListener('cancel', e => { e.preventDefault(); closeOld(); });
+renderOld();
+
+// ---- ảnh uỷ nhiệm chi ----
+let capPics = [], capBusy = 0;
+function shrinkImage(file) {
+  const url = URL.createObjectURL(file);
+  return new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const k = Math.min(1, 1100 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        ok(c.toDataURL('image/jpeg', .7));
+      } catch (e) { no(e); }
+    };
+    img.onerror = no;
+    img.src = url;
+  }).finally(() => URL.revokeObjectURL(url));
+}
+function renderCapPics() {
+  $('capPics').replaceChildren(...capPics.map((u, n) => {
+    const box = el('div', 'pic'), im = el('img'), x = el('button', '', '×');
+    im.src = u; im.alt = 'Ảnh uỷ nhiệm chi ' + (n + 1); im.onclick = () => openViewer(capPics, n);
+    x.type = 'button'; x.setAttribute('aria-label', 'Bỏ ảnh ' + (n + 1));
+    x.onclick = () => { capPics.splice(n, 1); renderCapPics(); };
+    box.append(im, x); return box;
+  }));
+  $('capPicCount').textContent = capPics.length ? `(${capPics.length}/${MAX_PICS})` : '';
+  $('capPick').disabled = capPics.length >= MAX_PICS;
+}
+$('capPick').onclick = () => $('capFiles').click();
+$('capFiles').addEventListener('change', async () => {
+  const files = [...$('capFiles').files];
+  $('capFiles').value = '';
+  if (!files.length) return;
+  $('capError').textContent = '';
+  const room = MAX_PICS - capPics.length, use = files.slice(0, room);
+  capBusy++; $('capYes').disabled = true; $('capPick').textContent = 'Đang xử lý ảnh…';
+  let bad = 0;
+  for (const f of use) {
+    try { capPics.push(await shrinkImage(f)); renderCapPics(); } catch (e) { bad++; }
+  }
+  capBusy--; $('capPick').textContent = '+ Thêm ảnh (nhiều ảnh)'; if (!capBusy) $('capYes').disabled = false;
+  const msgs = [];
+  if (files.length > room) msgs.push(`Chỉ thêm được tối đa ${MAX_PICS} ảnh cho mỗi lần nhập.`);
+  if (bad) msgs.push(`${bad} ảnh không đọc được.`);
+  $('capError').textContent = msgs.join(' ');
+});
+// ---- xem ảnh toàn màn hình: vuốt ngang đổi ảnh, vuốt dọc để đóng, hai ngón để zoom ----
+const V = { pics: [], i: 0, W: 0, H: 0, dx: 0, dy: 0, s: 1, tx: 0, ty: 0, ptr: new Map(), mode: null, st: null, tap: null, closing: false };
+const vEase = 'cubic-bezier(.22,.8,.24,1)';
+const vImg = () => $('vTrack').children[V.i]?.firstChild;
+function vFit(img) {
+  const k = Math.min(V.W / (img.naturalWidth || 1), V.H / (img.naturalHeight || 1));
+  return [(img.naturalWidth || V.W) * k, (img.naturalHeight || V.H) * k];
+}
+function vClamp() {
+  const img = vImg(); if (!img) return;
+  const [fw, fh] = vFit(img);
+  const mx = Math.max(0, (fw * V.s - V.W) / 2), my = Math.max(0, (fh * V.s - V.H) / 2);
+  V.tx = Math.max(-mx, Math.min(mx, V.tx)); V.ty = Math.max(-my, Math.min(my, V.ty));
+}
+function vApply(anim) {
+  const t = $('vTrack'), img = vImg(), p = Math.min(1, Math.abs(V.dy) / 320);
+  t.style.transition = anim ? `transform .38s ${vEase}` : 'none';
+  t.style.transform = `translate3d(${-V.i * V.W + V.dx}px,${V.dy}px,0) scale(${1 - p * .22})`;
+  [...$('vTrack').children].forEach((c, n) => { c.style.visibility = V.dy && n !== V.i ? 'hidden' : ''; });
+  $('vBg').style.transition = $('vBar').style.transition = anim ? 'opacity .3s' : 'none';
+  $('vBg').style.opacity = .96 * (1 - p); $('vBar').style.opacity = Math.max(0, 1 - p * 2.4);
+  if (img) { img.style.transition = anim ? `transform .32s ${vEase}` : 'none'; img.style.transform = `translate3d(${V.tx}px,${V.ty}px,0) scale(${V.s})`; }
+}
+function vCount() { $('vCount').textContent = `${V.i + 1} / ${V.pics.length}`; $('vCount').hidden = V.pics.length < 2; }
+function vGo(i) {
+  i = Math.max(0, Math.min(V.pics.length - 1, i));
+  if (i !== V.i) {
+    const old = vImg(); if (old) { old.style.transition = 'none'; old.style.transform = ''; }
+    V.i = i; V.s = 1; V.tx = V.ty = 0; vCount();
+  }
+  V.dx = V.dy = 0; vApply(true);
+}
+function openViewer(pics, start = 0) {
+  if (!pics?.length) return;
+  const box = $('viewer');
+  Object.assign(V, { pics, i: Math.min(start, pics.length - 1), dx: 0, dy: 0, s: 1, tx: 0, ty: 0, mode: null, closing: false });
+  V.ptr.clear();
+  $('vTrack').replaceChildren(...pics.map((u, n) => { const sl = el('div', 'vslide'), im = el('img'); im.src = u; im.alt = `Ảnh uỷ nhiệm chi ${n + 1}`; im.draggable = false; sl.append(im); return sl; }));
+  if (!box.open) box.showModal();
+  V.W = box.clientWidth; V.H = box.clientHeight;
+  vCount(); $('vBar').style.opacity = 1; $('vBg').style.opacity = .96; vApply(false);
+  $('vClose').blur();
+}
+function closeViewer(dir = 1) {
+  const box = $('viewer');
+  if (!box.open || V.closing) return;
+  V.closing = true;
+  if (calm()) { box.close(); return; }
+  V.dy = dir * V.H * .55;
+  const t = $('vTrack'); t.style.transition = 'transform .28s ease-in'; t.style.transform = `translate3d(${-V.i * V.W}px,${V.dy}px,0) scale(.7)`;
+  $('vBg').style.transition = $('vBar').style.transition = 'opacity .26s'; $('vBg').style.opacity = 0; $('vBar').style.opacity = 0;
+  setTimeout(() => box.close(), 270);
+}
+(() => {
+  const box = $('viewer');
+  const dist = () => { const [a, b] = [...V.ptr.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+  const mid = () => { const [a, b] = [...V.ptr.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  const base = e => { V.st = { x: e.clientX, y: e.clientY, tx: V.tx, ty: V.ty, t: performance.now(), samples: [[e.clientX, e.clientY, performance.now()]], moved: false }; };
+  const zoomAt = (px, py, s, anim) => { // giữ điểm dưới ngón tay đứng yên khi zoom
+    const k = s / V.s, cx = V.W / 2, cy = V.H / 2;
+    V.tx = px - cx - (px - cx - V.tx) * k; V.ty = py - cy - (py - cy - V.ty) * k; V.s = s; vClamp(); vApply(anim);
+  };
+  box.addEventListener('pointerdown', e => {
+    if (V.closing || e.target.closest('#vClose')) return;
+    V.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { box.setPointerCapture(e.pointerId); } catch (err) {}
+    if (V.ptr.size === 1) { base(e); V.mode = null; }
+    else if (V.ptr.size === 2) {
+      const m = mid();
+      V.mode = 'pinch'; V.pz = { d: dist(), s: V.s, mx: m.x, my: m.y, tx: V.tx, ty: V.ty };
+      V.dx = V.dy = 0; vApply(true);
+    }
+  });
+  box.addEventListener('pointermove', e => {
+    if (!V.ptr.has(e.pointerId) || V.closing) return;
+    V.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (V.mode === 'pinch' && V.ptr.size >= 2) {
+      const m = mid(), z = V.pz, s = Math.max(.7, Math.min(5, z.s * dist() / z.d)), cx = V.W / 2, cy = V.H / 2;
+      V.s = s; V.tx = m.x - cx - (z.mx - cx - z.tx) * (s / z.s); V.ty = m.y - cy - (z.my - cy - z.ty) * (s / z.s);
+      vApply(false); return;
+    }
+    if (!V.st || V.ptr.size !== 1) return;
+    const dx = e.clientX - V.st.x, dy = e.clientY - V.st.y, now = performance.now();
+    V.st.samples.push([e.clientX, e.clientY, now]); if (V.st.samples.length > 5) V.st.samples.shift();
+    if (!V.mode) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      V.st.moved = true;
+      V.mode = V.s > 1.02 ? 'pan' : Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'dismiss';
+    }
+    if (V.mode === 'pan') { V.tx = V.st.tx + dx; V.ty = V.st.ty + dy; vClamp(); vApply(false); }
+    else if (V.mode === 'swipe') {
+      const edge = (V.i === 0 && dx > 0) || (V.i === V.pics.length - 1 && dx < 0);
+      V.dx = edge ? dx * .3 : dx; vApply(false);
+    } else if (V.mode === 'dismiss') { V.dy = dy; vApply(false); }
+  });
+  const velocity = axis => {
+    const s = V.st?.samples || []; if (s.length < 2) return 0;
+    const a = s[0], b = s[s.length - 1], dt = b[2] - a[2];
+    return dt > 0 ? (b[axis] - a[axis]) / dt : 0;
+  };
+  const release = e => {
+    if (!V.ptr.has(e.pointerId)) return;
+    V.ptr.delete(e.pointerId);
+    if (V.closing) return;
+    if (V.mode === 'pinch') {
+      if (V.ptr.size >= 2) return;
+      if (V.s < 1.05) { V.s = 1; V.tx = V.ty = 0; } else vClamp();
+      vApply(true);
+      const left = [...V.ptr.values()][0];
+      V.mode = left ? 'pan' : null;
+      if (left) base({ clientX: left.x, clientY: left.y });
+      return;
+    }
+    if (V.ptr.size) return;
+    const mode = V.mode, st = V.st; V.mode = null; V.st = null;
+    if (mode === 'swipe') {
+      const v = velocity(0);
+      if ((V.dx < -V.W * .2 || v < -.45) && V.i < V.pics.length - 1) vGo(V.i + 1);
+      else if ((V.dx > V.W * .2 || v > .45) && V.i > 0) vGo(V.i - 1);
+      else vGo(V.i);
+    } else if (mode === 'dismiss') {
+      const v = velocity(1);
+      if (Math.abs(V.dy) > 110 || Math.abs(v) > .6) closeViewer(V.dy < 0 ? -1 : 1);
+      else { V.dy = 0; vApply(true); }
+    } else if (mode === 'pan') { vClamp(); vApply(true); }
+    else if (st && !st.moved && e.type === 'pointerup') { // chạm hai lần để zoom
+      const now = performance.now(), last = V.tap;
+      if (last && now - last.t < 320 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 30) { V.tap = null; if (V.s > 1.02) { V.s = 1; V.tx = V.ty = 0; vApply(true); } else zoomAt(e.clientX, e.clientY, 2.5, true); }
+      else V.tap = { t: now, x: e.clientX, y: e.clientY };
+    }
+  };
+  box.addEventListener('pointerup', release);
+  box.addEventListener('pointercancel', release);
+  box.addEventListener('wheel', e => { // chuột trên máy tính
+    e.preventDefault();
+    const s = Math.max(1, Math.min(5, V.s * Math.exp(-e.deltaY * .0025)));
+    if (s === 1) { V.s = 1; V.tx = V.ty = 0; vApply(true); } else zoomAt(e.clientX, e.clientY, s, false);
+  }, { passive: false });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') vGo(V.i + 1); else if (e.key === 'ArrowLeft') vGo(V.i - 1);
+  });
+  box.addEventListener('cancel', e => { e.preventDefault(); closeViewer(); });
+  box.addEventListener('close', () => { V.closing = false; V.ptr.clear(); V.mode = null; });
+  $('vClose').onclick = () => closeViewer();
+  window.addEventListener('resize', () => { if (box.open) { V.W = box.clientWidth; V.H = box.clientHeight; V.s = 1; V.tx = V.ty = 0; vApply(false); } });
+})();
 function saveCapital() {
-  if (capClosing) return;
+  if (capClosing || capBusy) return;
   const rate = capValue('capRate'), usdt = capValue('capInput'), paid = Math.round(capValue('capMoney')), time = $('capTime').value;
   const error = !time ? 'Chọn ngày giờ.' : !(rate >= 1000) ? 'Nhập tỷ giá VNĐ cho 1 USDT, ví dụ 26.500.'
     : !(usdt > 0) ? 'Nhập số tiền VNĐ hoặc số USDT lớn hơn 0.' : '';
   if (error) { $('capError').textContent = error; return; }
-  const entry = { id: capId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), time, usdt, rate, ...(capFrom === 'vnd' ? { vnd: paid } : {}) };
+  const entry = { id: capId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), time, usdt, rate, ...(capFrom === 'vnd' ? { vnd: paid } : {}), ...(capPics.length ? { pics: capPics.slice() } : {}) };
   const had = deposits.some(d => d.id === entry.id);
   const stored = setDeposits(had ? deposits.map(d => d.id === entry.id ? entry : d) : [...deposits, entry]);
   closeCapital(); tick();
@@ -2504,6 +2915,31 @@ function overviewBlocks(r) {
 }
 
 const holdingBlocks = r => overviewBlocks(r).filter(b => b.pair);
+// ảnh 4: các lệnh trong sổ vốn cũ của từng cặp, kèm bảng tổng lời/lỗ
+function oldBlocks() {
+  const blocks = [];
+  for (const { coin: c, d } of pairData()) {
+    const list = (Array.isArray(d.old) ? d.old : []).filter(x => x && x.qty > 0 && x.price > 0);
+    if (!list.length) continue;
+    const price = (c === coin ? livePrice : quotes[c]) || null;
+    const qty = add(list, x => x.qty), cost = add(list, x => x.qty * x.price), worth = price ? qty * price : null, g = price ? worth - cost : null;
+    const gain = x => price ? x.qty * price - x.qty * x.price : null;
+    blocks.push({ pair: true, title: `${c}/USDT · SỔ CŨ`, side: price ? 'Giá ' + priceFor(price, c) : 'Chưa có giá', rows: [
+      { head: `Các lệnh mua cũ (${list.length})` },
+      ...list.map(x => ({ order: true, left: `Giá ${priceFor(x.price, c)} · ${amountFor(x.qty, c)}`, right: gain(x) === null ? '—' : signed(gain(x)), color: gainColor(gain(x)), below: `Vốn ${money(x.qty * x.price)}` })),
+      { head: 'Tổng hợp lời / lỗ' },
+      { label: 'Tổng số lượng', value: amountFor(qty, c) },
+      { label: 'Giá mua trung bình', value: priceFor(cost / qty, c) },
+      { label: 'Giá hiện tại', value: price ? priceFor(price, c) : '—' },
+      { label: 'Tổng vốn', value: money(cost) },
+      { label: 'Giá trị hiện tại', value: worth === null ? '—' : money(worth) },
+      resultRow('Lời / lỗ hiện tại', g, true),
+      { label: 'Tỷ lệ', value: g === null ? '—' : (g > 0.005 ? '+' : '') + fmt(g / cost * 100) + '%', color: gainColor(g) },
+    ] });
+  }
+  if (!blocks.length) blocks.push({ pair: true, title: 'SỔ CŨ', rows: [{ note: 'Chưa có lệnh nào trong sổ cũ.' }] });
+  return blocks;
+}
 function daySummary(from, to = from) {
   const inside = t => { const d = t.slice(0, 10); return d >= from && d <= to; }, multi = from !== to;
   const buys = [], sells = [];
@@ -2618,7 +3054,7 @@ function drawReport(blocks, title) {
   text('Số liệu theo lệnh đã ghi trong sổ, chưa tính phí giao dịch.', W / 2, y + 12, 12.5, 500, '#55627D', 'center', W - PAD * 2);
   return canvas;
 }
-let reportShots = [null, null, null], reportTab = 0, reportRun = 0, reportBusy = false, reportClosing = null;
+let reportShots = [null, null, null, null], reportTab = 0, reportRun = 0, reportBusy = false, reportClosing = null;
 async function makeShot(blocks, title, kind) {
   try { await document.fonts?.ready; } catch (e) {}
   const canvas = drawReport(blocks, title);
@@ -2631,6 +3067,7 @@ async function makeShot(blocks, title, kind) {
 }
 const overviewShot = () => makeShot(overviewBlocks(summary()), 'Sổ Lệnh Coin · Tổng quan', 'tongquan-' + localTime().replace('T', '-').replace(':', ''));
 const holdShot = () => makeShot(holdingBlocks(summary()), 'Sổ Lệnh Coin · Lệnh đang giữ', 'dang-giu-' + localTime().replace('T', '-').replace(':', ''));
+const oldShot = () => makeShot(oldBlocks(), 'Sổ Lệnh Coin · SỔ CŨ', 'so-von-cu-' + localTime().replace('T', '-').replace(':', ''));
 const dayShot = (a, b = a) => makeShot(dayBlocks(daySummary(a, b)), 'Sổ Lệnh Coin · ' + (a === b ? 'Ngày ' : '') + rangeName(a, b), 'ngay-' + a + (a === b ? '' : '-den-' + b));
 function putShot(i, shot) {
   if (reportShots[i]) URL.revokeObjectURL(reportShots[i].url);
@@ -2639,27 +3076,27 @@ function putShot(i, shot) {
 function showShot() {
   const shot = reportShots[reportTab];
   $('repSeg').style.setProperty('--i', reportTab);
-  [0, 1, 2].forEach(i => $('repTab' + (i + 1)).setAttribute('aria-pressed', reportTab === i));
+  [0, 1, 2, 3].forEach(i => $('repTab' + (i + 1)).setAttribute('aria-pressed', reportTab === i));
   $('repDayBox').hidden = reportTab !== 1;
   $('repShare').textContent = `Chia sẻ ảnh ${reportTab + 1}`;
   $('repNote').textContent = 'Trên iPhone, bạn cũng có thể nhấn giữ vào ảnh để lưu.';
   if (shot) {
     $('repImg').src = shot.url;
-    $('repImg').alt = reportTab === 1 ? 'Ảnh giao dịch ' + rangeName($('repDay').value, $('repDay2').value) : reportTab === 2 ? 'Ảnh các lệnh mua đang giữ' : 'Ảnh tổng quan, lời lỗ tạm tính và lệnh còn giữ';
+    $('repImg').alt = reportTab === 1 ? 'Ảnh giao dịch ' + rangeName($('repDay').value, $('repDay2').value) : reportTab === 2 ? 'Ảnh các lệnh mua đang giữ' : reportTab === 3 ? 'Ảnh các lệnh sổ vốn cũ và lời lỗ' : 'Ảnh tổng quan, lời lỗ tạm tính và lệnh còn giữ';
   }
   $('report').querySelector('.shot').scrollTop = 0;
 }
 async function openReport() {
   if (reportBusy) return;
-  if (!(capital > 0) && !pairData().some(x => x.d.lots.length || x.d.sales.length)) { toast('Chưa có lệnh nào để tổng kết'); return; }
+  if (!(capital > 0) && !pairData().some(x => x.d.lots.length || x.d.sales.length || (x.d.old || []).length)) { toast('Chưa có lệnh nào để tổng kết'); return; }
   reportBusy = true;
   try {
     // ngày đang xem ở tab Lời/Lỗ; đang xem theo tháng hay tất cả thì lấy hôm nay
     const today = localTime().slice(0, 10), day = plRange === 'day' ? plDate : today;
     $('repDay').value = $('repDay2').value = day; $('repDay').max = $('repDay2').max = today;
-    const run = ++reportRun, first = await overviewShot(), second = await dayShot(day, day), third = await holdShot();
+    const run = ++reportRun, first = await overviewShot(), second = await dayShot(day, day), third = await holdShot(), fourth = await oldShot();
     if (run !== reportRun) return;
-    putShot(0, first); putShot(1, second); putShot(2, third);
+    putShot(0, first); putShot(1, second); putShot(2, third); putShot(3, fourth);
     reportTab = 0;
     $('repShare').disabled = false;
     const box = $('report'), look = getComputedStyle(panels[current]);
@@ -2674,6 +3111,7 @@ async function openReport() {
 $('repTab1').onclick = () => { reportTab = 0; showShot(); };
 $('repTab2').onclick = () => { reportTab = 1; showShot(); };
 $('repTab3').onclick = () => { reportTab = 2; showShot(); };
+$('repTab4').onclick = () => { reportTab = 3; showShot(); };
 async function redoDays(changed) {
   let a = $('repDay').value, b = $('repDay2').value;
   if (!a || !b) return;
@@ -2799,7 +3237,7 @@ function backupText() {
   reg = loadReg();
   const pairs = reg.list.map(p => {
     const d = Store.load(p.coin);
-    return { coin: p.coin, step: p.step, lots: d.lots, sales: d.sales, lastUsdt: d.lastUsdt };
+    return { coin: p.coin, step: p.step, lots: d.lots, sales: d.sales, lastUsdt: d.lastUsdt, ...(Array.isArray(d.old) && d.old.length ? { old: d.old } : {}) };
   });
   return JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), ...(deposits.length ? { deposits } : {}), pairs });
 }
@@ -2838,10 +3276,12 @@ function readBackup(text) {
     && (l.fromProfit === undefined || (num(l.fromProfit) && l.fromProfit > 0 && (l.plan === 1 || l.plan === 2)));
   const saleOk = x => id(x.id) && ['select', 'qty', 'all'].includes(x.mode) && num(x.price) && x.price > 0 && time(x.time)
     && Array.isArray(x.lotIds) && x.lotIds.every(id) && new Set(x.lotIds).size === x.lotIds.length && (x.mode !== 'qty' || (num(x.qty) && x.qty > 0));
-  const pairs = source.map(({ coin: c, step, lots, sales, lastUsdt }) => {
+  const oldOkItem = o => !!o && id(o.id) && num(o.qty) && o.qty > 0 && num(o.price) && o.price > 0;
+  const pairs = source.map(({ coin: c, step, lots, sales, lastUsdt, old }) => {
+    if (old !== undefined && (!Array.isArray(old) || !old.every(oldOkItem) || !unique(old))) throw new Error('data');
     if (!Array.isArray(lots) || !Array.isArray(sales) || !lots.every(lotOk) || !sales.every(saleOk) || !unique(lots) || !unique(sales)) throw new Error('data');
     if (replay({ lots, sales }, c).error) throw new Error('sales');
-    return { coin: c, step: stepOk(step) ? step : null, lots, sales, lastUsdt: num(lastUsdt) && lastUsdt > 0 ? lastUsdt : 1000 };
+    return { coin: c, step: stepOk(step) ? step : null, lots, sales, lastUsdt: num(lastUsdt) && lastUsdt > 0 ? lastUsdt : 1000, ...(old ? { old } : {}) };
   });
   const funds = b.deposits !== undefined ? b.deposits : num(b.capital) && b.capital > 0 ? [oldDeposit(b.capital)] : [];
   if (!Array.isArray(funds) || !funds.every(depositOk) || !unique(funds)) throw new Error('capital');
@@ -2860,7 +3300,7 @@ function askRestore(text) {
   ask('Khôi phục dữ liệu?', rows, 'Dữ liệu của các cặp có trong file sẽ bị thay thế. Cặp khác giữ nguyên.' + (b.deposits.length && deposits.length ? ' Lịch sử nhập vốn cũng được thay bằng bản trong file.' : ''), 'Khôi phục', 'danger', () => {
     reg = loadReg();
     for (const p of b.pairs) {
-      if (!Store.save({ ...Store.load(p.coin), lots: p.lots, sales: p.sales, lastUsdt: p.lastUsdt }, p.coin)) return;
+      if (!Store.save({ ...Store.load(p.coin), lots: p.lots, sales: p.sales, lastUsdt: p.lastUsdt, ...(p.old ? { old: p.old } : {}) }, p.coin)) return;
       const have = reg.list.find(x => x.coin === p.coin);
       if (!have) reg.list.push({ coin: p.coin, step: p.step });
       else if (p.step) have.step = p.step;
