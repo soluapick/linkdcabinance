@@ -586,6 +586,15 @@ x-coin{display:inline}
 #oldMore{width:100%;margin-top:10px}
 .oldbar button.addbtn{background:var(--blue);color:#fff}
 :root[data-theme="dark"] .oldbar button.addbtn{color:var(--on)}
+.merge{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;margin-top:6px;padding:12px 2px 2px!important;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);cursor:pointer;font-size:15px;font-weight:700}
+.merge span{min-width:0;line-height:1.25}
+@media (max-width:359px){.merge{font-size:13.5px!important;gap:10px!important}}
+.merge input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;margin:0;border-radius:8px;border:2px solid currentColor;background:transparent;display:grid;place-content:center;cursor:pointer;transition:background .2s,transform .2s}
+.merge input::after{content:"";width:12px;height:7px;border:solid currentColor;border-width:0 0 3px 3px;transform:rotate(-45deg) scale(0);transition:transform .2s;margin-top:-3px}
+.merge input:checked{background:rgba(255,255,255,.22);transform:scale(1.04)}
+.merge input:checked::after{transform:rotate(-45deg) scale(1)}
+.merge input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.old td small.tag{display:block;margin-top:2px;font-size:.78em;font-weight:800;color:var(--blue)}
 .old .up{color:#0A6B35}.old .dn{color:#A91F16}
 :root[data-theme="dark"] .old .book .up{color:#6FE3A5}:root[data-theme="dark"] .old .book .dn{color:#FF8A80}
 .old #oldEmpty:empty{display:none}
@@ -744,6 +753,7 @@ x-coin{display:inline}
               <div><span>Tổng vốn</span><b id="oldCost"></b></div>
               <div><span>Giá trị hiện tại</span><b id="oldValue"></b></div>
               <div><span>Lời / lỗ hiện tại</span><b id="oldPl"></b></div>
+              <label class="merge" id="oldMergeRow"><input type="checkbox" id="oldMerge"><span id="oldMergeText">Thêm lệnh SỔ MỚI</span></label>
             </div>
           </div>
         </section>
@@ -2356,37 +2366,60 @@ let oldOpen = false, oldId = null, oldClosing = null, oldShown = null;
 const oldItems = () => (Array.isArray(data.old) ? data.old : []).filter(x => x && typeof x.id === 'string' && x.qty > 0 && x.price > 0);
 const oldLine = (qty, now, cost) => { const v = qty * now; return { v, g: v - cost, pct: cost ? (v - cost) / cost * 100 : 0 }; };
 const sgn = n => n > 0.005 ? 'up' : n < -0.005 ? 'dn' : '';
+let oldMerge = false;
+try { oldMerge = localStorage.getItem('linkdca.v1.oldMerge') === '1'; } catch (e) {}
+// các lệnh còn giữ của SỔ MỚI (tab Mua/Bán) tính chung vào sổ cũ khi ô tích được bật
+const newHeld = (d = data, c = coin) => openLots(replay(d, c).lots).map(l => ({ id: l.id, qty: l.qty, price: l.price, cost: l.cost, src: 'new' }));
+function oldMix(d = data, c = coin, merged = oldMerge) {
+  const olds = (Array.isArray(d.old) ? d.old : []).filter(x => x && typeof x.id === 'string' && x.qty > 0 && x.price > 0).map(x => ({ ...x, cost: x.qty * x.price, src: 'old' }));
+  const news = merged ? newHeld(d, c) : [];
+  const list = [...olds, ...news];
+  const qty = list.reduce((t, x) => t + x.qty, 0), cost = list.reduce((t, x) => t + x.cost, 0);
+  return { olds, news, list, qty, cost, avg: qty ? cost / qty : 0 };
+}
 function renderOld() {
-  const list = oldItems(), now = livePrice || 0;
+  const now = livePrice || 0, mix = oldMix(), list = mix.list;
   oldShown = livePrice;
   $('oldToggle').textContent = oldOpen ? 'Ẩn sổ' : 'Mở sổ';
   $('oldToggle').setAttribute('aria-expanded', oldOpen);
   $('oldBox').hidden = !oldOpen;
   if (!oldOpen) return;
-  const qty = list.reduce((a, x) => a + x.qty, 0), cost = list.reduce((a, x) => a + x.qty * x.price, 0);
-  $('oldEmpty').textContent = list.length ? '' : `Chưa có lệnh cũ nào của ${coin}/USDT. Bấm "+ Thêm lệnh" để nhập số lượng và giá mua.`;
-  $('oldList').hidden = $('oldSum').hidden = !list.length;
+  const heldNow = newHeld().length;
+  $('oldMerge').checked = oldMerge;
+  $('oldMergeText').textContent = `Thêm lệnh SỔ MỚI (${heldNow} lệnh)`;
+  $('oldEmpty').textContent = mix.olds.length ? '' : `Chưa có lệnh cũ nào của ${coin}/USDT. Bấm "+ Thêm lệnh" để nhập số lượng và giá mua.`;
+  $('oldList').hidden = !list.length;
+  $('oldSum').hidden = !mix.olds.length;
   $('oldRows').replaceChildren(...list.flatMap(x => {
-    const row = el('tr'), acts = el('tr', 'acts'), box = el('td'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
-    row.dataset.id = acts.dataset.id = x.id;
-    const c = x.qty * x.price, r = oldLine(x.qty, now, c);
-    row.append(el('td', '', fmtQty(x.qty)), el('td', '', fmtPrice(x.price)), el('td', '', fmt(c)), el('td', now ? sgn(r.g) : '', now ? signed(r.g).replace(' USDT', '') : '—'));
-    box.colSpan = 4; edit.type = del.type = 'button';
+    const row = el('tr'), g = x.qty * now - x.cost, first = el('td', '', fmtQty(x.qty));
+    row.dataset.id = x.id;
+    if (x.src === 'new') first.append(el('small', 'tag', 'SỔ MỚI'));
+    row.append(first, el('td', '', fmtPrice(x.price)), el('td', '', fmt(x.cost)), el('td', now ? sgn(g) : '', now ? signed(g).replace(' USDT', '') : '—'));
+    if (x.src === 'new') return [row];
+    const acts = el('tr', 'acts'), box = el('td'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
+    acts.dataset.id = x.id; box.colSpan = 4; edit.type = del.type = 'button';
     edit.onclick = () => openOld(x.id); del.onclick = () => askOld(x.id);
     box.append(edit, del); acts.append(box);
     return [row, acts];
   }));
-  if (!list.length) return;
-  const t = oldLine(qty, now, cost);
-  $('oldCount').textContent = `Tổng cộng ${list.length} lệnh ${coin}`;
-  $('oldQty').textContent = `${fmtQty(qty)} ${coin}`;
-  $('oldAvg').textContent = fmtPrice(cost / qty);
+  if (!mix.olds.length) return;
+  const v = mix.qty * now, g = v - mix.cost, pct = mix.cost ? g / mix.cost * 100 : 0;
+  $('oldCount').textContent = `Tổng cộng ${list.length} lệnh ${coin}` + (oldMerge ? ` (${mix.olds.length} sổ cũ + ${mix.news.length} sổ mới)` : '');
+  $('oldQty').textContent = `${fmtQty(mix.qty)} ${coin}`;
+  $('oldAvg').textContent = fmtPrice(mix.avg);
   $('oldNow').textContent = now ? fmtPrice(now) : 'Đang tải…';
-  $('oldCost').textContent = `${fmt(cost)} USDT`;
-  $('oldValue').textContent = now ? `${fmt(t.v)} USDT` : '—';
-  $('oldPl').textContent = now ? `${signed(t.g)} (${t.pct > 0 ? '+' : ''}${fmt(t.pct)}%)` : '—';
-  $('oldPl').className = now ? sgn(t.g) : '';
+  $('oldCost').textContent = `${fmt(mix.cost)} USDT`;
+  $('oldValue').textContent = now ? `${fmt(v)} USDT` : '—';
+  $('oldPl').textContent = now ? `${signed(g)} (${pct > 0 ? '+' : ''}${fmt(pct)}%)` : '—';
+  $('oldPl').className = now ? sgn(g) : '';
 }
+$('oldMerge').addEventListener('change', () => {
+  oldMerge = $('oldMerge').checked;
+  try { localStorage.setItem('linkdca.v1.oldMerge', oldMerge ? '1' : '0'); } catch (e) {}
+  const body = $('oldBody'), h = body.offsetHeight;
+  renderOld();
+  if (!calm() && body.animate && body.offsetHeight !== h) { body.style.overflow = 'hidden'; body.animate([{ height: h + 'px' }, { height: body.offsetHeight + 'px' }], { duration: 320, easing: 'cubic-bezier(.2,.85,.25,1)' }).onfinish = () => { body.style.overflow = ''; }; }
+});
 $('oldToggle').onclick = () => {
   oldOpen = !oldOpen;
   const body = $('oldBody');
@@ -2919,14 +2952,14 @@ const holdingBlocks = r => overviewBlocks(r).filter(b => b.pair);
 function oldBlocks() {
   const blocks = [];
   for (const { coin: c, d } of pairData()) {
-    const list = (Array.isArray(d.old) ? d.old : []).filter(x => x && x.qty > 0 && x.price > 0);
-    if (!list.length) continue;
-    const price = (c === coin ? livePrice : quotes[c]) || null;
-    const qty = add(list, x => x.qty), cost = add(list, x => x.qty * x.price), worth = price ? qty * price : null, g = price ? worth - cost : null;
-    const gain = x => price ? x.qty * price - x.qty * x.price : null;
+    const mix = oldMix(d, c, oldMerge);
+    if (!mix.olds.length) continue;
+    const list = mix.list, qty = mix.qty, cost = mix.cost;
+    const price = (c === coin ? livePrice : quotes[c]) || null, worth = price ? qty * price : null, g = price ? worth - cost : null;
+    const gain = x => price ? x.qty * price - x.cost : null;
     blocks.push({ pair: true, title: `${c}/USDT · SỔ CŨ`, side: price ? 'Giá ' + priceFor(price, c) : 'Chưa có giá', rows: [
-      { head: `Các lệnh mua cũ (${list.length})` },
-      ...list.map(x => ({ order: true, left: `Giá ${priceFor(x.price, c)} · ${amountFor(x.qty, c)}`, right: gain(x) === null ? '—' : signed(gain(x)), color: gainColor(gain(x)), below: `Vốn ${money(x.qty * x.price)}` })),
+      { head: `Các lệnh mua (${list.length})` + (oldMerge ? ` · gồm ${mix.news.length} lệnh SỔ MỚI` : '') },
+      ...list.map(x => ({ order: true, left: `Giá ${priceFor(x.price, c)} · ${amountFor(x.qty, c)}`, right: gain(x) === null ? '—' : signed(gain(x)), color: gainColor(gain(x)), below: `Vốn ${money(x.cost)}` + (x.src === 'new' ? ' · SỔ MỚI' : '') })),
       { head: 'Tổng hợp lời / lỗ' },
       { label: 'Tổng số lượng', value: amountFor(qty, c) },
       { label: 'Giá mua trung bình', value: priceFor(cost / qty, c) },
