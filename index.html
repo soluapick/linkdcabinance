@@ -152,6 +152,9 @@ dialog h3{font-size:23px;font-weight:800;color:#0E1B35;margin-bottom:12px}
 .seg.four{grid-template-columns:repeat(4,1fr)}
 .seg.four::before{width:calc((100% - 8px)/4)}
 .seg.four button{font-size:13.5px;padding:0 2px;white-space:nowrap}
+.seg.five{grid-template-columns:repeat(5,1fr)}
+.seg.five::before{width:calc((100% - 8px)/5)}
+#repSeg.five button{font-size:12.5px}
 .ref{background:var(--amber-soft);border:2px solid #FFD98A;border-radius:14px;padding:10px 14px;margin-bottom:14px}
 .ref span{display:block;color:var(--amber-ink);font-size:15px;font-weight:600}
 .ref b{font-size:28px;font-variant-numeric:tabular-nums}
@@ -714,7 +717,7 @@ x-coin{display:inline}
 .rng{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rng .field{margin-bottom:10px;min-width:0}
 .rng input{min-width:0}
-@media (max-width:359px){#repSeg button{font-size:13px;white-space:nowrap}}
+@media (max-width:359px){#repSeg button{font-size:13px;white-space:nowrap}#repSeg.five button{font-size:11px}}
 #report .dlg-actions{margin-top:10px;grid-template-columns:1fr 1.7fr}
 </style>
 </head>
@@ -1011,7 +1014,7 @@ x-coin{display:inline}
 
   <dialog id="report" aria-labelledby="repTitle">
     <h3 id="repTitle">Ảnh tổng kết</h3>
-    <div class="seg three four" id="repSeg" role="group" aria-label="Chọn ảnh"><button type="button" id="repTab1" aria-pressed="true">Tổng quan</button><button type="button" id="repTab2" aria-pressed="false">Theo ngày</button><button type="button" id="repTab3" aria-pressed="false">Đang giữ</button><button type="button" id="repTab4" aria-pressed="false">Sổ cũ</button></div>
+    <div class="seg three four five" id="repSeg" role="group" aria-label="Chọn ảnh"><button type="button" id="repTab1" aria-pressed="true">Tổng quan</button><button type="button" id="repTab2" aria-pressed="false">Theo ngày</button><button type="button" id="repTab3" aria-pressed="false">Đang giữ</button><button type="button" id="repTab4" aria-pressed="false">Sổ cũ</button><button type="button" id="repTab5" aria-pressed="false">Giá vốn</button></div>
     <div id="repDayBox" hidden><div class="rng"><div class="field"><label for="repDay">Từ ngày</label><input id="repDay" type="date"></div><div class="field"><label for="repDay2">Đến ngày</label><input id="repDay2" type="date"></div></div><p class="pnote" style="margin:0 0 10px">Chọn nhiều ngày: đặt “Từ ngày” và “Đến ngày” khác nhau.</p></div>
     <div class="shot"><img id="repImg" alt=""></div>
     <p class="pnote" id="repNote" role="status"></p>
@@ -3174,7 +3177,7 @@ function drawReport(blocks, title) {
   text('Số liệu theo lệnh đã ghi trong sổ, chưa tính phí giao dịch.', W / 2, y + 12, 12.5, 500, '#55627D', 'center', W - PAD * 2);
   return canvas;
 }
-let reportShots = [null, null, null, null], reportTab = 0, reportRun = 0, reportBusy = false, reportClosing = null;
+let reportShots = [null, null, null, null, null], reportTab = 0, reportRun = 0, reportBusy = false, reportClosing = null;
 async function makeShot(blocks, title, kind) {
   try { await document.fonts?.ready; } catch (e) {}
   const canvas = drawReport(blocks, title);
@@ -3189,6 +3192,114 @@ const overviewShot = () => makeShot(overviewBlocks(summary()), 'Sổ Lệnh Coin
 const holdShot = () => makeShot(holdingBlocks(summary()), 'Sổ Lệnh Coin · Lệnh đang giữ', 'dang-giu-' + localTime().replace('T', '-').replace(':', ''));
 const oldShot = () => makeShot(oldBlocks(), 'Sổ Lệnh Coin · SỔ CŨ', 'so-von-cu-' + localTime().replace('T', '-').replace(':', ''));
 const dayShot = (a, b = a) => makeShot(dayBlocks(daySummary(a, b)), 'Sổ Lệnh Coin · ' + (a === b ? 'Ngày ' : '') + rangeName(a, b), 'ngay-' + a + (a === b ? '' : '-den-' + b));
+
+// ảnh 5: đồ thị đường giá vốn trung bình qua từng lệnh mua đang giữ
+function drawCostChart(r) {
+  const W = 540, PAD = 22, CH = 330, font = (size, weight) => `${weight} ${size}px "Be Vietnam Pro", system-ui, -apple-system, sans-serif`;
+  const pf = n => n >= 1 ? fmt(n, 4) : n.toLocaleString('vi-VN', { maximumSignificantDigits: 6 });
+  const pairs = r.pairs.filter(p => p.lots.length);
+  const height = 104 + Math.max(1, pairs.length) * (CH + 14) + 40;
+  const canvas = document.createElement('canvas');
+  const scale = Math.min(2, Math.sqrt(15e6 / (W * height)));
+  canvas.width = Math.round(W * scale); canvas.height = Math.round(height * scale);
+  const g = canvas.getContext('2d');
+  g.scale(scale, scale);
+  const text = (t, x, y, size, weight, color, align = 'left', room = W) => {
+    g.font = font(size, weight);
+    while (size > 9 && g.measureText(t).width > room) g.font = font(--size, weight);
+    g.fillStyle = color; g.textAlign = align; g.fillText(t, x, y);
+  };
+  const box = (x, y, w, h, radius, color) => {
+    g.beginPath(); g.moveTo(x + radius, y);
+    g.arcTo(x + w, y, x + w, y + h, radius); g.arcTo(x + w, y + h, x, y + h, radius);
+    g.arcTo(x, y + h, x, y, radius); g.arcTo(x, y, x + w, y, radius);
+    g.closePath(); g.fillStyle = color; g.fill();
+  };
+  g.textBaseline = 'middle';
+  g.fillStyle = '#F3F6FC'; g.fillRect(0, 0, W, height);
+  g.fillStyle = '#1E4FBF'; g.fillRect(0, 0, W, 90);
+  text('Sổ Lệnh Coin · Đường giá vốn', PAD, 34, 25, 800, '#fff', 'left', W - PAD * 2);
+  text('Lập lúc ' + showTime(localTime()), PAD, 66, 15, 500, '#DCE6FF');
+  let y = 104;
+  if (!pairs.length) {
+    box(PAD, y, W - PAD * 2, CH, 18, '#fff');
+    text('Chưa có lệnh mua đang giữ để vẽ đường giá vốn.', W / 2, y + CH / 2, 15, 600, '#55627D', 'center', W - PAD * 4);
+    y += CH + 14;
+  }
+  for (const p of pairs) {
+    box(PAD, y, W - PAD * 2, CH, 18, '#fff');
+    const L = PAD + 14, R = W - PAD - 14;
+    text(p.coin + '/USDT', L, y + 28, 20, 800, '#102F77', 'left', 200);
+    text('Giá vốn TB ' + pf(p.held.cost / p.held.qty), R, y + 28, 16, 800, '#1E4FBF', 'right', 250);
+    const sub = p.price ? `Giá hiện tại ${pf(p.price)} · ` + (p.unrealized >= 0 ? 'Lời ' : 'Lỗ ') + fmt(Math.abs(p.unrealized)) + ' USDT' : 'Chưa có giá hiện tại';
+    text(sub, L, y + 52, 13.5, 600, p.price ? (p.unrealized >= 0 ? '#0B7A43' : '#C0262D') : '#55627D', 'left', R - L);
+    // dữ liệu: giá vốn lũy kế theo thứ tự mua
+    const lots = [...p.lots].sort((a, b) => a.time.localeCompare(b.time));
+    let q = 0, c = 0;
+    const pts = lots.map(l => { q += l.qty; c += l.cost; return { buy: l.price, avg: c / q, time: l.time }; });
+    const vals = pts.flatMap(t => [t.buy, t.avg]).concat(p.price ? [p.price] : []);
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const padv = (hi - lo || hi * .02 || 1) * .18;
+    lo -= padv; hi += padv;
+    const cx0 = L + 46, cx1 = R - 6, cy0 = y + 78, cy1 = y + CH - 50;
+    const yy = v => cy1 - (v - lo) / (hi - lo) * (cy1 - cy0);
+    const xx = i => pts.length === 1 ? (cx0 + cx1) / 2 : cx0 + 14 + i * (cx1 - cx0 - 28) / (pts.length - 1);
+    for (let k = 0; k <= 4; k++) {
+      const v = lo + (hi - lo) * k / 4, gy = yy(v);
+      g.fillStyle = '#E8EDF6'; g.fillRect(cx0, gy, cx1 - cx0, 1);
+      text(pf(+v.toPrecision(4)), cx0 - 6, gy, 11, 500, '#7A86A0', 'right', 44);
+    }
+    // vùng dưới đường giá vốn
+    const stepPath = () => {
+      g.beginPath();
+      pts.forEach((t, i) => { const x = xx(i), v = yy(t.avg); i ? g.lineTo(x, v) : g.moveTo(x, v); });
+    };
+    stepPath(); g.lineTo(xx(pts.length - 1), cy1); g.lineTo(xx(0), cy1); g.closePath();
+    const grad = g.createLinearGradient(0, cy0, 0, cy1); grad.addColorStop(0, 'rgba(30,79,191,.22)'); grad.addColorStop(1, 'rgba(30,79,191,0)');
+    g.fillStyle = grad; g.fill();
+    // giá hiện tại
+    if (p.price) {
+      const py = yy(p.price), col = p.price >= p.held.cost / p.held.qty ? '#0B7A43' : '#C0262D';
+      g.save(); g.setLineDash([6, 5]); g.strokeStyle = col; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(cx0, py); g.lineTo(cx1, py); g.stroke(); g.restore();
+      const tw = Math.min(80, 12 + String(pf(p.price)).length * 7.2);
+      box(cx1 - tw, py - 11, tw, 22, 11, col);
+      text(pf(p.price), cx1 - tw / 2, py, 12, 800, '#fff', 'center', tw - 6);
+    }
+    // đường giá vốn
+    stepPath(); g.strokeStyle = '#1E4FBF'; g.lineWidth = 3; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke();
+    pts.forEach((t, i) => {
+      const x = xx(i);
+      g.beginPath(); g.arc(x, yy(t.buy), 5, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2.4; g.strokeStyle = '#F2A516'; g.stroke();
+      g.beginPath(); g.arc(x, yy(t.avg), 4.5, 0, 7); g.fillStyle = '#1E4FBF'; g.fill();
+    });
+    const end = pts[pts.length - 1];
+    text(pf(end.avg), xx(pts.length - 1), yy(end.avg) + (end.avg > (lo + hi) / 2 ? 18 : -16), 12.5, 800, '#1E4FBF', 'right', 90);
+    // trục thời gian
+    const day = t => { const d = new Date(t); return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }); };
+    text(day(pts[0].time), xx(0), cy1 + 16, 11.5, 600, '#7A86A0', pts.length === 1 ? 'center' : 'left');
+    if (pts.length > 1) text(day(end.time), xx(pts.length - 1), cy1 + 16, 11.5, 600, '#7A86A0', 'right');
+    text(pts.length + ' lệnh mua', (cx0 + cx1) / 2, cy1 + 16, 11.5, 600, '#7A86A0', 'center');
+    // chú giải
+    const ly = y + CH - 14;
+    g.fillStyle = '#1E4FBF'; g.fillRect(L, ly - 1.5, 18, 3); text('Giá vốn TB', L + 24, ly, 12, 600, '#55627D', 'left', 90);
+    g.beginPath(); g.arc(L + 126, ly, 5, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2.4; g.strokeStyle = '#F2A516'; g.stroke();
+    text('Giá mua từng lệnh', L + 136, ly, 12, 600, '#55627D', 'left', 120);
+    if (p.price) { g.save(); g.setLineDash([5, 4]); g.strokeStyle = '#55627D'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(L + 272, ly); g.lineTo(L + 290, ly); g.stroke(); g.restore(); text('Giá hiện tại', L + 296, ly, 12, 600, '#55627D', 'left', 90); }
+    y += CH + 14;
+  }
+  text('Giá vốn TB tính dồn theo thứ tự mua của các lệnh đang giữ.', W / 2, y + 12, 12.5, 500, '#55627D', 'center', W - PAD * 2);
+  return canvas;
+}
+const costShot = async () => {
+  try { await document.fonts?.ready; } catch (e) {}
+  const blob = await new Promise(done => drawCostChart(summary()).toBlob(done, 'image/png'));
+  if (!blob) throw new Error('png');
+  const name = 'linkdca-gia-von-' + localTime().replace('T', '-').replace(':', '') + '.png';
+  let file = null;
+  try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
+  return { url: URL.createObjectURL(blob), name, file };
+};
 function putShot(i, shot) {
   if (reportShots[i]) URL.revokeObjectURL(reportShots[i].url);
   reportShots[i] = shot;
@@ -3196,13 +3307,13 @@ function putShot(i, shot) {
 function showShot() {
   const shot = reportShots[reportTab];
   $('repSeg').style.setProperty('--i', reportTab);
-  [0, 1, 2, 3].forEach(i => $('repTab' + (i + 1)).setAttribute('aria-pressed', reportTab === i));
+  [0, 1, 2, 3, 4].forEach(i => $('repTab' + (i + 1)).setAttribute('aria-pressed', reportTab === i));
   $('repDayBox').hidden = reportTab !== 1;
   $('repShare').textContent = `Chia sẻ ảnh ${reportTab + 1}`;
   $('repNote').textContent = 'Trên iPhone, bạn cũng có thể nhấn giữ vào ảnh để lưu.';
   if (shot) {
     $('repImg').src = shot.url;
-    $('repImg').alt = reportTab === 1 ? 'Ảnh giao dịch ' + rangeName($('repDay').value, $('repDay2').value) : reportTab === 2 ? 'Ảnh các lệnh mua đang giữ' : reportTab === 3 ? 'Ảnh các lệnh sổ vốn cũ và lời lỗ' : 'Ảnh tổng quan, lời lỗ tạm tính và lệnh còn giữ';
+    $('repImg').alt = reportTab === 1 ? 'Ảnh giao dịch ' + rangeName($('repDay').value, $('repDay2').value) : reportTab === 2 ? 'Ảnh các lệnh mua đang giữ' : reportTab === 3 ? 'Ảnh các lệnh sổ vốn cũ và lời lỗ' : reportTab === 4 ? 'Ảnh đồ thị đường giá vốn' : 'Ảnh tổng quan, lời lỗ tạm tính và lệnh còn giữ';
   }
   $('report').querySelector('.shot').scrollTop = 0;
 }
@@ -3214,9 +3325,9 @@ async function openReport() {
     // ngày đang xem ở tab Lời/Lỗ; đang xem theo tháng hay tất cả thì lấy hôm nay
     const today = localTime().slice(0, 10), day = plRange === 'day' ? plDate : today;
     $('repDay').value = $('repDay2').value = day; $('repDay').max = $('repDay2').max = today;
-    const run = ++reportRun, first = await overviewShot(), second = await dayShot(day, day), third = await holdShot(), fourth = await oldShot();
+    const run = ++reportRun, first = await overviewShot(), second = await dayShot(day, day), third = await holdShot(), fourth = await oldShot(), fifth = await costShot();
     if (run !== reportRun) return;
-    putShot(0, first); putShot(1, second); putShot(2, third); putShot(3, fourth);
+    putShot(0, first); putShot(1, second); putShot(2, third); putShot(3, fourth); putShot(4, fifth);
     reportTab = 0;
     $('repShare').disabled = false;
     const box = $('report'), look = getComputedStyle(panels[current]);
@@ -3232,6 +3343,7 @@ $('repTab1').onclick = () => { reportTab = 0; showShot(); };
 $('repTab2').onclick = () => { reportTab = 1; showShot(); };
 $('repTab3').onclick = () => { reportTab = 2; showShot(); };
 $('repTab4').onclick = () => { reportTab = 3; showShot(); };
+$('repTab5').onclick = () => { reportTab = 4; showShot(); };
 async function redoDays(changed) {
   let a = $('repDay').value, b = $('repDay2').value;
   if (!a || !b) return;
