@@ -677,6 +677,19 @@ x-coin{display:inline}
 .dr{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .dr:not(.dh):active{background:var(--blue-soft)!important}
 #mktDlg{margin:max(3vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:480px;border-radius:24px;padding:16px 16px calc(24px + env(safe-area-inset-bottom));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+#newsDlg{margin:max(3vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:480px;border-radius:24px;padding:16px 16px calc(24px + env(safe-area-inset-bottom));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+#newsDlg::before{display:none}
+#newsDlg[open]{animation:rise .3s var(--ease)}
+#newsDlg.closing{animation:sheetDown .22s ease-in forwards}
+#newsDlg h3{font-size:21px;margin:0}
+#newsDlg .poph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.xcard{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:18px;padding:12px 14px;margin-bottom:10px;background:linear-gradient(135deg,#111827,#27324a);color:#fff}
+.xcard small{display:block;font-size:12.5px;opacity:.7}
+.xcard b{font-size:19px;word-break:break-all}
+.xcard a{flex:none;background:#fff;color:#111;font-weight:700;font-size:14px;border-radius:12px;padding:9px 12px;text-decoration:none}
+.xbox{min-height:120px;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.xlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.xlinks a{border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:13.5px;font-weight:600;color:var(--blue-deep);text-decoration:none}
 #mktDlg::before{display:none}
 #mktDlg[open]{animation:rise .3s var(--ease)}
 #mktDlg.closing{animation:sheetDown .22s ease-in forwards}
@@ -945,6 +958,7 @@ x-coin{display:inline}
           <div class="toolgrid">
             <button type="button" class="tool" id="dcaOpen"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h4M4 12h8M4 18h12"/><path d="M17 5v10m0 0-3-3m3 3 3-3"/></svg></span><b>DCA</b></button>
             <button type="button" class="tool" id="mktOpen"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><path d="m4 8 6-4 6 6 5-4"/></svg></span><b>Thông tin</b></button>
+            <button type="button" class="tool" id="newsOpen"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2z"/><path d="M18 9h2a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></span><b>Tin tức</b></button>
           </div>
         </section>
 
@@ -1187,6 +1201,12 @@ x-coin{display:inline}
     <div class="poph"><h3 id="mktTitle">Thị trường</h3><button type="button" class="popx" id="mktX" aria-label="Đóng">✕</button></div>
     <div id="mktBody"><p class="meta">Đang tải…</p></div>
     <div class="mktfoot"><span id="mktNote"></span><button type="button" class="btn ghost" id="mktReload">Làm mới</button></div>
+  </dialog>
+
+  <dialog id="newsDlg" aria-labelledby="newsTitle">
+    <div class="poph"><h3 id="newsTitle">Tin tức</h3><button type="button" class="popx" id="newsX" aria-label="Đóng">✕</button></div>
+    <div id="newsBody"><p class="meta">Đang tải…</p></div>
+    <div class="mktfoot"><span id="newsNote"></span><button type="button" class="btn ghost" id="newsReload">Làm mới</button></div>
   </dialog>
 
   <dialog id="dcaPop" aria-labelledby="dcaPopTitle">
@@ -2033,7 +2053,6 @@ function mktRender(data) {
     const d1 = c24 - (btc.price_change_percentage_24h_in_currency ?? btc.price_change_percentage_24h);
     const d7 = (mine.price_change_percentage_7d_in_currency ?? 0) - (btc.price_change_percentage_7d_in_currency ?? 0);
     const w = d => `${d >= 0 ? 'mạnh hơn' : 'yếu hơn'} BTC ${fmt(Math.abs(d), 2)} điểm %`;
-    kids.push(el('p', 'mktver', `24h: ${coin} ${w(d1)}. 7 ngày: ${coin} ${w(d7)}.`));
   }
   // so với chính nó hôm qua (cùng giờ cách đây 24 giờ)
   const ch = data.chart && data.chart.sym === me ? data.chart : null;
@@ -2061,7 +2080,6 @@ function mktRender(data) {
     yd.append(row);
   });
   const supY = cmpRows[3][2], supD = supY ? cmpRows[3][1] - supY : null;
-  if (supD != null) kids.push(el('p', 'mktver', Math.abs(supD) < mine.circulating_supply * 5e-6 ? 'Cung lưu hành gần như không đổi so với hôm qua.' : `Cung lưu hành ${supD > 0 ? 'tăng' : 'giảm'} ${mktBig(Math.abs(supD))} ${coin} so với hôm qua.`));
   const hi24 = mine.high_24h, lo24 = mine.low_24h;
   kids.push(el('h4', '', `${coin} hôm nay so với hôm qua`), yd);
   if (hi24 && lo24) kids.push(el('p', 'mktver', `Biên độ 24h: thấp $${mktUsd(lo24)} · cao $${mktUsd(hi24)} (${fmt((hi24 / lo24 - 1) * 100, 1)}%).`));
@@ -2096,6 +2114,97 @@ $('mktOpen').onclick = () => mktOpen(false);
 $('mktReload').onclick = () => mktOpen(true);
 $('mktX').onclick = mktClose;
 $('mktDlg').addEventListener('cancel', e => { e.preventDefault(); mktClose(); });
+/* ===== Tin tức trên X (tài khoản chính thức lấy từ CoinGecko) ===== */
+let newsBusy = false, newsClosing = null, newsWidgets = null;
+async function newsInfo(force) {
+  const key = 'linkdca.v1.news.' + coin;
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+  if (!force && c && Date.now() - c.t < 864e5) return c;
+  const get = async u => {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+    try { const r = await fetch(u, { signal: ctl.signal, cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+    finally { clearTimeout(t); }
+  };
+  try {
+    const m = await get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&symbols=' + coin.toLowerCase() + '&include_tokens=top&order=market_cap_desc&per_page=1');
+    const id = m && m[0] && m[0].id;
+    if (!id) throw new Error('noid');
+    const d = await get(`https://api.coingecko.com/api/v3/coins/${id}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`);
+    const L = d.links || {};
+    const out = { t: Date.now(), id, name: d.name || coin, x: (L.twitter_screen_name || '').replace(/^@/, ''), web: (L.homepage || []).find(Boolean) || '', cg: 'https://www.coingecko.com/en/coins/' + id };
+    try { localStorage.setItem(key, JSON.stringify(out)); } catch (e) {}
+    return out;
+  } catch (e) { if (c) return { ...c, stale: true }; throw e; }
+}
+function newsLoadWidgets() {
+  if (newsWidgets) return newsWidgets;
+  newsWidgets = new Promise((ok, no) => {
+    if (window.twttr && twttr.widgets) return ok(twttr);
+    const sc = document.createElement('script');
+    sc.src = 'https://platform.twitter.com/widgets.js'; sc.async = true;
+    sc.onload = () => (window.twttr && twttr.ready ? twttr.ready(ok) : no());
+    sc.onerror = () => { newsWidgets = null; no(); };
+    document.head.append(sc);
+    setTimeout(() => no(new Error('timeout')), 10000);
+  });
+  return newsWidgets;
+}
+function newsRender(info) {
+  const kids = [];
+  if (!info.x) {
+    kids.push(el('p', 'meta', `CoinGecko chưa có tài khoản X chính thức của ${info.name}.`));
+  } else {
+    const h = el('div', 'xcard'), l = el('div');
+    l.append(el('small', '', info.name + ' · tài khoản chính thức'), el('b', '', '@' + info.x));
+    const a = el('a', '', 'Mở trên X ↗'); a.href = 'https://x.com/' + info.x; a.target = '_blank'; a.rel = 'noopener';
+    h.append(l, a); kids.push(h);
+    const box = el('div', 'xbox'); box.append(el('p', 'meta', 'Đang tải bài đăng từ X…')); box.firstChild.style.padding = '14px';
+    kids.push(box);
+    newsLoadWidgets().then(tw => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const holder = el('div');
+      return tw.widgets.createTimeline({ sourceType: 'profile', screenName: info.x }, holder,
+        { height: 460, chrome: 'noheader nofooter transparent', theme: dark ? 'dark' : 'light', dnt: true, lang: 'vi' })
+        .then(n => { if (!n) throw new Error('empty'); box.replaceChildren(holder); });
+    }).catch(() => {
+      box.replaceChildren(el('p', 'meta', 'X không cho hiện bài đăng ngay trong app (cần đăng nhập hoặc mạng chặn). Bấm “Mở trên X” để xem.'));
+      box.firstChild.style.padding = '14px';
+    });
+  }
+  const links = el('div', 'xlinks');
+  [['CoinGecko', info.cg], ['Website', info.web]].forEach(([t, u]) => { if (!u) return; const a = el('a', '', t + ' ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; links.append(a); });
+  kids.push(links);
+  $('newsBody').replaceChildren(...kids);
+  $('newsNote').textContent = (info.stale ? 'Mất mạng, dữ liệu cũ' : 'Nguồn: CoinGecko, X');
+}
+async function newsOpen(force) {
+  if (newsBusy) return;
+  newsBusy = true;
+  const box = $('newsDlg');
+  if (!box.open) {
+    const look = getComputedStyle(panels[current]);
+    ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+    clearTimeout(newsClosing); newsClosing = null; box.classList.remove('closing');
+    $('newsTitle').textContent = 'Tin tức ' + coin;
+    $('newsBody').replaceChildren(el('p', 'meta', 'Đang tải…'));
+    $('newsNote').textContent = '';
+    box.showModal();
+  }
+  try { newsRender(await newsInfo(force)); }
+  catch (e) { $('newsBody').replaceChildren(el('p', 'error', 'Không lấy được tài khoản X (mạng chậm hoặc CoinGecko đang giới hạn). Bấm Làm mới để thử lại.')); $('newsNote').textContent = ''; }
+  newsBusy = false;
+}
+function newsClose() {
+  const box = $('newsDlg');
+  if (!box.open || newsClosing) return;
+  box.classList.add('closing');
+  newsClosing = setTimeout(() => { newsClosing = null; box.close(); box.classList.remove('closing'); $('newsBody').replaceChildren(); }, calm() ? 0 : 220);
+}
+$('newsOpen').onclick = () => newsOpen(false);
+$('newsReload').onclick = () => newsOpen(true);
+$('newsX').onclick = newsClose;
+$('newsDlg').addEventListener('cancel', e => { e.preventDefault(); newsClose(); });
 function openDca() {
   const box = $('dcaDlg'), look = getComputedStyle(panels[current]);
   ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
