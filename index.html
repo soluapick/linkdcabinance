@@ -742,14 +742,19 @@ x-coin{display:inline}
 .mktfoot .btn{min-height:40px;padding:0 16px;font-size:14px}
 @media (max-width:359px){.mkcmp .mr{font-size:12px;gap:4px;padding:7px 6px}.mkthead b{font-size:20px}}
 .hitnote{grid-column:1/-1;border-left:4px solid #E0457B;border-radius:6px 14px 14px 6px;background:color-mix(in srgb,#E0457B 11%,transparent);padding:9px 12px;font-size:13.5px;line-height:1.35}
+.hitnote em{font-style:normal;font-weight:800;border-radius:7px;padding:1px 6px;white-space:nowrap}
+.hitnote .hv{color:#0B5FBF;background:rgba(30,100,220,.13)}
+.hitnote .ha{color:#A35F00;background:rgba(242,165,22,.2)}
+:root[data-theme="dark"] .hitnote .hv{color:#9CC3FF;background:rgba(130,170,255,.18)}
+:root[data-theme="dark"] .hitnote .ha{color:#FFD479;background:rgba(255,200,87,.16)}
 .hitnote b{display:block;font-size:14.5px;color:#C2185B;margin-bottom:2px}
 :root[data-theme="dark"] .hitnote b{color:#FF8FB8}
-.dcarange{position:relative;margin:4px 6px 22px}
+.dcarange{position:relative;margin:26px 6px 24px}
 .dcarange .bar{height:12px;border-radius:99px;background:linear-gradient(90deg,#1E4FBF,#12A594 55%,#F2A516)}
 .dcarange .mk{position:absolute;top:-5px;width:4px;height:22px;border-radius:2px;background:var(--ink);transform:translateX(-50%);transition:left .6s var(--ease)}
-.dcarange .mk i{position:absolute;top:24px;left:50%;transform:translateX(-50%);font:700 11px/1 inherit;font-style:normal;white-space:nowrap;color:var(--ink)}
-.dcarange .mk.lo{background:#E0457B}.dcarange .mk.lo i{top:-16px;color:#C2185B}
-.dcarange .mk.live{background:#12A594}.dcarange .mk.live i{top:-16px;color:#0B7A43}
+.dcarange .mk i{position:absolute;top:24px;left:50%;transform:translateX(-50%);font-style:normal;font-weight:700;font-size:11.5px;line-height:1;white-space:nowrap;color:var(--ink)}
+.dcarange .mk.lo{background:#E0457B}.dcarange .mk.lo i{top:-17px;color:#C2185B}
+.dcarange .mk.now{background:#12A594}.dcarange .mk.now i{top:-17px;color:#0B7A43}
 .dcarange .ends{display:flex;justify-content:space-between;margin-top:5px;font-size:11.5px;color:var(--muted);font-weight:600}
 .dcasum>div:not(.big){border-left:4px solid var(--c,var(--blue));border-radius:6px 14px 14px 6px}
 .dcasum>div:nth-child(2){--c:#F2A516}.dcasum>div:nth-child(3){--c:#12A594}.dcasum>div:nth-child(4){--c:#1E4FBF}.dcasum>div:nth-child(5){--c:#8B5CF6}
@@ -1860,7 +1865,7 @@ function dcaDraw(p) {
   const mk = (v, cls, label) => { const m = el('div', 'mk ' + cls), t = el('i', '', label); m.style.left = pos(v) + '%'; m.append(t); return m; };
   rg.append(bar, mk(p.avg, 'avg', 'TB'), ends);
   if (p.lo > rows[rows.length - 1].price) { const m = mk(p.lo, 'lo', 'Giá thấp'); rg.append(m); }
-  if (livePrice && livePrice <= p.hi && livePrice >= rows[rows.length - 1].price) rg.append(mk(livePrice, 'live', 'Binance'));
+  if (livePrice && livePrice <= p.hi && livePrice >= rows[rows.length - 1].price) rg.append(mk(livePrice, 'now', 'Binance'));
 }
 function dcaRender() {
   const p = dcaPlan(), out = $('dcaOut');
@@ -1884,7 +1889,9 @@ function dcaRender() {
   const hit = p.rows.findIndex(r => r.price <= p.lo + p.step * 1e-6);
   if (hit >= 0 && hit < p.rows.length - 1) {
     const h = p.rows[hit], d = el('div', 'hitnote');
-    d.append(el('b', '', `Lệnh ${h.k} chạm giá thấp ${dcaPf(p.lo)}`), el('span', '', `Mua tới đây: vốn ${fmt(h.k * p.cost)} USDT · TB ${dcaPf(h.avg)}. ${p.rows.length - h.k} lệnh còn lại mua dưới khoảng bạn nhập.`));
+    const sp = el('span');
+    sp.append('Mua tới đây: vốn ', el('em', 'hv', fmt(h.k * p.cost) + ' USDT'), ' · TB ', el('em', 'ha', dcaPf(h.avg)), `. ${p.rows.length - h.k} lệnh còn lại mua dưới khoảng bạn nhập.`);
+    d.append(el('b', '', `Lệnh ${h.k} chạm giá thấp ${dcaPf(p.lo)}`), sp);
     kids.push(d);
   }
   if (cut) { const d = el('div', 'big'); d.append(el('small', '', `Chỉ mua được ${p.rows.length}/${p.n} lệnh vì giá chạm 0 (bước giảm quá lớn).`)); kids.push(d); }
