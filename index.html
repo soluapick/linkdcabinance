@@ -612,6 +612,105 @@ x-coin{display:inline}
 @keyframes psBump{0%{transform:translateY(5px) scale(.94);opacity:.4}60%{transform:translateY(-1px) scale(1.05);opacity:1}100%{transform:none}}
 @media (max-width:359px){#pickSum .ps-in{gap:8px}#pickSum b{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){#pickSum,#pickSum .ps-in{transition:none}}
+.tools .toolgrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tool{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px 8px 8px;border:1.5px solid color-mix(in srgb,var(--blue) 22%,transparent);border-radius:18px;background:linear-gradient(160deg,var(--blue-soft),var(--card));color:var(--ink);font:inherit;cursor:pointer;transition:transform .18s var(--ease),box-shadow .25s ease}
+.tool:active{transform:scale(.96)}
+.tool .ti{width:34px;height:34px;border-radius:11px;background:var(--blue);display:grid;place-items:center;flex:none;box-shadow:0 6px 14px -4px color-mix(in srgb,var(--blue) 60%,transparent)}
+.tool .ti svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme="dark"] .tool .ti svg{stroke:var(--on)}
+.tool b{font-size:15px;line-height:1.2;white-space:nowrap}
+.tool small{font-size:12.5px;color:var(--muted);line-height:1.3}
+.dcachart{margin:2px 0 12px;padding:10px 8px 8px;border-radius:16px;background:linear-gradient(180deg,var(--blue-soft),transparent)}
+.dcachart svg{display:block;width:100%;height:auto;overflow:visible}
+.dcachart .gl{stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:1}
+.dcachart .lp{fill:none;stroke:var(--blue);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dcachart .la{fill:none;stroke:#F2A516;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.dcachart .ar{fill:var(--blue);opacity:.13}
+.dcachart .pt{fill:var(--card);stroke:var(--blue);stroke-width:2}
+.dcachart .lv{stroke:#12A594;stroke-width:1.4;stroke-dasharray:4 4}
+.dcachart text{stroke:none;font-size:10px;fill:var(--muted);font-weight:600}
+.dcachart text.ta{fill:#C98400;font-weight:800;font-size:11px}
+.dcachart.go .lp,.dcachart.go .la{stroke-dasharray:1;stroke-dashoffset:1;animation:dcaDraw 1s var(--ease) forwards}
+.dcachart.go .la{animation-delay:.25s}
+.dcachart.go .pt{opacity:0;animation:dcaPop .35s var(--ease) forwards;animation-delay:calc(var(--k)*40ms + .3s)}
+.dcachart.go .ar{opacity:0;animation:dcaFade .8s ease .5s forwards}
+@keyframes dcaDraw{to{stroke-dashoffset:0}}
+@keyframes dcaPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes dcaFade{to{opacity:.13}}
+.dcachart .pt{transform-box:fill-box;transform-origin:center}
+.dcatbl{margin-bottom:12px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--card)}
+.dr{display:grid;grid-template-columns:30px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;animation:dcaRow .4s var(--ease) both;animation-delay:var(--d,0ms)}
+.dr:nth-child(even){background:color-mix(in srgb,var(--blue) 4%,transparent)}
+.dr.dh{background:var(--blue-soft);border-top:0;font-size:12px;font-weight:800;color:var(--muted);padding:8px 10px;animation:none}
+.dr.dh span:nth-child(3),.dr.dh span:nth-child(4){text-align:right}
+.dr .no{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font-size:12px;font-weight:800}
+.dr .pr b,.dr .co b,.dr .av b{display:block;font-size:14.5px;line-height:1.2}
+.dr .pr .bar{display:block;height:5px;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,transparent);margin-top:5px;overflow:hidden}
+.dr .pr .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1E4FBF,#12A594 60%,#F2A516)}
+.dr .co,.dr .av{text-align:right;min-width:0}
+.dr .co small,.dr .av small{display:block;font-size:11.5px;color:var(--muted);line-height:1.3;margin-top:1px}
+.dr .av b{color:#C98400}.dr .av small{color:#0B7A43;font-weight:700}
+.dr.hit{background:color-mix(in srgb,#E0457B 14%,transparent)!important;box-shadow:inset 4px 0 0 #E0457B}
+.dr.hit .no{background:#E0457B;color:#fff}
+.dr.hit .pr b{color:#C2185B}
+.dr.below{opacity:.6}
+:root[data-theme="dark"] .dr .av b{color:#FFC555}:root[data-theme="dark"] .dr .av small{color:#5FE0A5}:root[data-theme="dark"] .dr.hit .pr b{color:#FF8FB8}
+@keyframes dcaRow{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:359px){.dr{grid-template-columns:24px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:5px;padding:7px 6px}.dr .no{width:22px;height:22px;font-size:11px}.dr .pr b,.dr .co b,.dr .av b{font-size:13px}.dr .co small,.dr .av small{font-size:10.5px}}
+#dcaPop{margin:auto;width:calc(100% - 40px);max-width:380px;border-radius:24px;padding:16px 16px 18px;max-height:calc(100dvh - 40px);overflow-y:auto}
+#dcaPop::before{display:none}
+#dcaPop[open]{animation:dcaPopIn .3s var(--ease)}
+#dcaPop.closing{animation:dcaPopOut .2s ease-in forwards}
+@keyframes dcaPopIn{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes dcaPopOut{to{opacity:0;transform:translateY(10px) scale(.96)}}
+#dcaPop .poph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#dcaPop h3{font-size:20px;margin:0}
+.popx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--blue-soft);color:var(--blue);font-size:17px;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0}
+.popx:active{transform:scale(.9)}
+.popbig{border-radius:18px;padding:12px 14px;margin-bottom:10px;background:linear-gradient(135deg,#1b2a6b,#3a3aa8);color:#fff}
+.popbig small{display:block;font-size:12.5px;opacity:.75}
+.popbig b{display:block;font-size:26px;line-height:1.2;color:#FFD479;font-variant-numeric:tabular-nums}
+#dcaPop .dcasum{margin:0}
+#dcaPop .dcasum>div:nth-child(1){--c:#12A594}#dcaPop .dcasum>div:nth-child(2){--c:#F2A516}#dcaPop .dcasum>div:nth-child(3){--c:#1E4FBF}#dcaPop .dcasum>div:nth-child(4){--c:#8B5CF6}
+#dcaPop .dcasum>div{animation-delay:calc(var(--n,0)*50ms + .08s)}
+.dcahint{margin:0 0 6px;font-size:13px}
+.dr{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.dr:not(.dh):active{background:var(--blue-soft)!important}
+.hitnote{grid-column:1/-1;border-left:4px solid #E0457B;border-radius:6px 14px 14px 6px;background:color-mix(in srgb,#E0457B 11%,transparent);padding:9px 12px;font-size:13.5px;line-height:1.35}
+.hitnote b{display:block;font-size:14.5px;color:#C2185B;margin-bottom:2px}
+:root[data-theme="dark"] .hitnote b{color:#FF8FB8}
+.dcarange{position:relative;margin:4px 6px 22px}
+.dcarange .bar{height:12px;border-radius:99px;background:linear-gradient(90deg,#1E4FBF,#12A594 55%,#F2A516)}
+.dcarange .mk{position:absolute;top:-5px;width:4px;height:22px;border-radius:2px;background:var(--ink);transform:translateX(-50%);transition:left .6s var(--ease)}
+.dcarange .mk i{position:absolute;top:24px;left:50%;transform:translateX(-50%);font:700 11px/1 inherit;font-style:normal;white-space:nowrap;color:var(--ink)}
+.dcarange .mk.lo{background:#E0457B}.dcarange .mk.lo i{top:-16px;color:#C2185B}
+.dcarange .mk.live{background:#12A594}.dcarange .mk.live i{top:-16px;color:#0B7A43}
+.dcarange .ends{display:flex;justify-content:space-between;margin-top:5px;font-size:11.5px;color:var(--muted);font-weight:600}
+.dcasum>div:not(.big){border-left:4px solid var(--c,var(--blue));border-radius:6px 14px 14px 6px}
+.dcasum>div:nth-child(2){--c:#F2A516}.dcasum>div:nth-child(3){--c:#12A594}.dcasum>div:nth-child(4){--c:#1E4FBF}.dcasum>div:nth-child(5){--c:#8B5CF6}
+.dcasum>div{animation:dcaPop .4s var(--ease) both}
+.dcasum>div:nth-child(2){animation-delay:.05s}.dcasum>div:nth-child(3){animation-delay:.1s}.dcasum>div:nth-child(4){animation-delay:.15s}.dcasum>div:nth-child(5){animation-delay:.2s}
+@media (prefers-reduced-motion:reduce){.dcachart.go *,.dcasum>div{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}}
+#dcaDlg{margin:max(3vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:460px;border-radius:24px;padding:18px 18px calc(28px + env(safe-area-inset-bottom));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#dcaDlg::before{display:none}
+#dcaDlg[open]{animation:rise .3s var(--ease)}
+#dcaDlg.closing{animation:sheetDown .22s ease-in forwards}
+#dcaDlg h3{font-size:21px;margin-bottom:10px}
+#dcaDlg .dcagrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#dcaDlg .field label{font-size:14px}
+#dcaDlg input{height:48px;font-size:18px}
+#dcaDlg .error:empty,#dcaDlg [hidden]{display:none}
+#dcaStepNote{margin:-4px 0 8px;font-size:14px}
+.dcasum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
+.dcasum>div{background:var(--blue-soft);border-radius:14px;padding:9px 12px;min-width:0}
+.dcasum>div.big{grid-column:1/-1;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px}
+:root[data-theme="dark"] .dcasum>div.big{color:var(--on)}
+.dcasum small{display:block;font-size:12.5px;opacity:.75}
+.dcasum b{font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dcasum .big b{font-size:22px;white-space:nowrap}
+.dcasum b.up{color:#0B7A43}.dcasum b.down{color:#C0262D}
+#dcaClose{width:100%}
+@media (max-width:359px){.dcasum .big b{font-size:18px}.dcasum>div.big{flex-wrap:wrap}#dcaDlg .dcagrid{gap:0 6px}}
 #buyDlgClose{width:100%;margin-top:10px}
 .merge{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;margin-top:6px;padding:12px 2px 2px!important;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);cursor:pointer;font-size:15px;font-weight:700}
 .merge span{min-width:0;line-height:1.25}
@@ -789,6 +888,13 @@ x-coin{display:inline}
           </div>
         </section>
         </section>
+        <section class="ledgers tools" id="tools" aria-labelledby="toolsTitle">
+          <div class="whead lrow"><h3 id="toolsTitle">TIỆN ÍCH</h3></div>
+          <div class="toolgrid">
+            <button type="button" class="tool" id="dcaOpen"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h4M4 12h8M4 18h12"/><path d="M17 5v10m0 0-3-3m3 3 3-3"/></svg></span><b>Kế hoạch DCA</b></button>
+          </div>
+        </section>
+
         <section class="wallet" aria-labelledby="wTitle">
           <div class="whead"><h3 id="wTitle">Quản lý vốn</h3><small>Mọi cặp</small><button type="button" id="capNew" hidden>+ Nhập vốn</button></div>
           <div id="wEmpty"><p class="wintro">Nhập vốn ban đầu để theo dõi tiền còn lại và lời/lỗ của cả tài khoản.</p><button type="button" class="btn" id="capAdd">Thêm vốn ban đầu</button></div>
@@ -1022,6 +1128,33 @@ x-coin{display:inline}
       <button class="btn ghost" type="button" id="repClose">Đóng</button>
       <button class="btn" type="button" id="repShare">Chia sẻ ảnh 1</button>
     </div>
+  </dialog>
+
+  <dialog id="dcaPop" aria-labelledby="dcaPopTitle">
+    <div class="poph"><h3 id="dcaPopTitle">Đến lệnh 1</h3><button type="button" class="popx" id="dcaPopX" aria-label="Đóng">✕</button></div>
+    <div class="popbig" id="dcaPopBig"></div>
+    <div class="dcasum" id="dcaPopSum"></div>
+  </dialog>
+
+  <dialog id="dcaDlg" aria-labelledby="dcaTitle">
+    <h3 id="dcaTitle">Kế hoạch DCA</h3>
+    <div class="dcagrid">
+      <div class="field"><label for="dcaHi">Giá cao</label><input id="dcaHi" inputmode="decimal" placeholder="Bắt đầu mua, vd 80000"></div>
+      <div class="field"><label for="dcaLo">Giá thấp</label><input id="dcaLo" inputmode="decimal" placeholder="Dừng, vd 60000"></div>
+      <div class="field"><label for="dcaN">Số lệnh</label><input id="dcaN" inputmode="numeric" placeholder="Ví dụ 15"></div>
+      <div class="field"><label for="dcaCost">Vốn / lệnh (USDT)</label><input id="dcaCost" inputmode="decimal" placeholder="Ví dụ 2000"></div>
+    </div>
+    <div class="field"><label for="dcaStep">Bước giảm (trống = tự làm tròn)</label><input id="dcaStep" inputmode="decimal" placeholder="Tự động"></div>
+    <p class="meta" id="dcaStepNote"></p>
+    <p class="error" id="dcaErr" role="alert"></p>
+    <div id="dcaOut" hidden>
+      <div class="dcasum" id="dcaSum"></div>
+      <div class="dcachart" id="dcaChart"></div>
+      <div class="dcarange" id="dcaRange"></div>
+      <p class="meta dcahint">Bấm vào từng lệnh để xem tổng gộp tới lệnh đó.</p>
+      <div class="dcatbl"><div class="dr dh"><span>#</span><span>Giá mua</span><span>Coin · Vốn</span><span>TB dồn</span></div><div id="dcaRows"></div></div>
+    </div>
+    <button class="btn ghost" type="button" id="dcaClose">Đóng</button>
   </dialog>
 
   <dialog id="buyDlg" aria-labelledby="buyDlgTitle">
@@ -1589,6 +1722,178 @@ function closeBuy() {
     resetForm();
   }, calm() ? 0 : 220);
 }
+
+// ---------- Kế hoạch DCA theo khoảng giá ----------
+const DCA_KEY = 'linkdca.v1.dca.';
+let dcaClosing = null;
+function dcaPlan() {
+  const hi = parseNum($('dcaHi').value, true), lo = parseNum($('dcaLo').value, true),
+    n = Math.floor(parseNum($('dcaN').value)), cost = parseNum($('dcaCost').value, true),
+    custom = $('dcaStep').value.trim() ? parseNum($('dcaStep').value, true) : 0;
+  if (![hi, lo, n, cost].every(v => v > 0)) return { empty: true };
+  if (hi <= lo) return { error: 'Giá cao phải lớn hơn giá thấp.' };
+  if (n > 500) return { error: 'Tối đa 500 lệnh.' };
+  const raw = (hi - lo) / n;
+  // làm tròn lên tới 2 chữ số có nghĩa: 1.333 → 1.400, 0,1333 → 0,14
+  const unit = Math.pow(10, Math.floor(Math.log10(raw)) - 1);
+  const auto = Math.ceil(raw / unit - 1e-9) * unit, step = custom > 0 ? custom : +auto.toPrecision(12);
+  const rows = [];
+  let q = 0, spent = 0;
+  for (let k = 0; k < n; k++) {
+    const price = +(hi - k * step).toPrecision(12);
+    if (!(price > 0)) break;
+    const qty = cost / price;
+    q += qty; spent += cost;
+    rows.push({ k: k + 1, price, qty, avg: spent / q });
+  }
+  return { hi, lo, n, cost, raw, step, custom: custom > 0, rows, qty: q, spent, avg: spent / q };
+}
+const dcaPf = n => n >= 100 ? fmt(n, 2) : n >= 1 ? fmt(n, 4) : n.toLocaleString('vi-VN', { maximumSignificantDigits: 6 });
+let dcaAnim = false;
+const NS = 'http://www.w3.org/2000/svg';
+function dcaDraw(p) {
+  const W = 340, H = 150, L = 8, R = 8, T = 14, B = 22, rows = p.rows;
+  const hi = p.hi, lo = Math.min(p.rows[rows.length - 1].price, p.lo), pad = (hi - lo) * .08 || hi * .02;
+  const top = hi + pad, bot = lo - pad;
+  const x = i => L + (rows.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (rows.length - 1));
+  const y = v => T + (top - v) / (top - bot) * (H - T - B);
+  const path = f => rows.map((r, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(f(r)).toFixed(1)).join(' ');
+  const svg = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ giá mua và giá trung bình dồn">`];
+  for (let k = 0; k <= 3; k++) svg.push(`<line class="gl" x1="${L}" x2="${W - R}" y1="${(T + k * (H - T - B) / 3).toFixed(1)}" y2="${(T + k * (H - T - B) / 3).toFixed(1)}"/>`);
+  svg.push(`<path class="ar" d="${path(r => r.price)} L${x(rows.length - 1).toFixed(1)} ${H - B} L${x(0).toFixed(1)} ${H - B}Z"/>`);
+  if (livePrice && livePrice >= bot && livePrice <= top) svg.push(`<line class="lv" x1="${L}" x2="${W - R}" y1="${y(livePrice).toFixed(1)}" y2="${y(livePrice).toFixed(1)}"/><text x="${W - R}" y="${(y(livePrice) - 4).toFixed(1)}" text-anchor="end" style="fill:#0B7A43">Giá Binance ${dcaPf(livePrice)}</text>`);
+  const hi2 = rows.findIndex(r => r.price <= p.lo + p.step * 1e-6);
+  if (hi2 >= 0 && hi2 < rows.length - 1) svg.push(`<line class="lv" style="stroke:#E0457B" x1="${x(hi2).toFixed(1)}" x2="${x(hi2).toFixed(1)}" y1="${T}" y2="${H - B}"/><text x="${x(hi2).toFixed(1)}" y="${T - 3}" text-anchor="middle" style="fill:#E0457B;font-weight:800">Chạm giá thấp · lệnh ${hi2 + 1}</text>`);
+  svg.push(`<path class="lp" pathLength="1" d="${path(r => r.price)}"/><path class="la" pathLength="1" d="${path(r => r.avg)}"/>`);
+  if (rows.length <= 40) rows.forEach((r, i) => svg.push(`<circle class="pt" style="--k:${i}" cx="${x(i).toFixed(1)}" cy="${y(r.price).toFixed(1)}" r="3.2"/>`));
+  svg.push(`<text class="ta" x="${W - R}" y="${(y(rows[rows.length - 1].avg) + (rows[rows.length - 1].avg > (top + bot) / 2 ? -7 : 14)).toFixed(1)}" text-anchor="end">TB ${dcaPf(p.avg)}</text>`);
+  svg.push(`<text x="${L}" y="${H - 6}">Lệnh 1 · ${dcaPf(rows[0].price)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">Lệnh ${rows.length} · ${dcaPf(rows[rows.length - 1].price)}</text></svg>`);
+  const box = $('dcaChart');
+  box.innerHTML = svg.join('');
+  box.classList.remove('go');
+  if (dcaAnim && !calm()) { void box.offsetWidth; box.classList.add('go'); }
+  // thanh khoảng giá: vị trí giá trung bình và giá hiện tại giữa giá cao và giá thấp
+  const pos = v => Math.max(0, Math.min(100, (p.hi - v) / (p.hi - rows[rows.length - 1].price || 1) * 100));
+  const rg = $('dcaRange');
+  rg.replaceChildren();
+  const bar = el('div', 'bar'), ends = el('div', 'ends');
+  ends.append(el('span', '', 'Cao ' + dcaPf(p.hi)), el('span', '', 'Thấp ' + dcaPf(rows[rows.length - 1].price)));
+  const mk = (v, cls, label) => { const m = el('div', 'mk ' + cls), t = el('i', '', label); m.style.left = pos(v) + '%'; m.append(t); return m; };
+  rg.append(bar, mk(p.avg, 'avg', 'TB'), ends);
+  if (p.lo > rows[rows.length - 1].price) { const m = mk(p.lo, 'lo', 'Giá thấp'); rg.append(m); }
+  if (livePrice && livePrice <= p.hi && livePrice >= rows[rows.length - 1].price) rg.append(mk(livePrice, 'live', 'Binance'));
+}
+function dcaRender() {
+  const p = dcaPlan(), out = $('dcaOut');
+  $('dcaErr').textContent = p.error || '';
+  out.hidden = !!(p.empty || p.error);
+  $('dcaStepNote').textContent = p.empty || p.error ? '' : p.custom ? `Bước giảm bạn nhập: ${dcaPf(p.step)}` : `${dcaPf(p.hi - p.lo)} ÷ ${p.n} = ${fmt(p.raw, 4)} → làm tròn lên ${dcaPf(p.step)}`;
+  try { localStorage.setItem(DCA_KEY + coin, JSON.stringify(['dcaHi', 'dcaLo', 'dcaN', 'dcaCost', 'dcaStep'].map(i => $(i).value))); } catch (e) {}
+  if (p.empty || p.error) return;
+  const last = p.rows[p.rows.length - 1], cut = p.rows.length < p.n;
+  const cell = (label, value, cls) => { const d = el('div'), b = el('b', cls || '', value); d.append(el('small', '', label), b); return d; };
+  const big = el('div', 'big'), bl = el('span'), bb = el('b', '', dcaPf(p.avg));
+  bl.append(el('small', '', 'Giá trung bình dự kiến'), el('small', '', `Thấp hơn giá cao ${fmt((1 - p.avg / p.hi) * 100, 1)}%`));
+  big.append(bl, bb);
+  const kids = [big,
+    cell('Tổng vốn', fmt(p.spent) + ' USDT'), cell('Tổng ' + coin, fmtQty(p.qty)),
+    cell('Lệnh đầu', dcaPf(p.rows[0].price)), cell('Lệnh cuối', dcaPf(last.price))];
+  if (livePrice && livePrice > p.lo / 3 && livePrice < p.hi * 3) {
+    const g = p.qty * livePrice - p.spent;
+    kids.push(cell('Giá Binance', dcaPf(livePrice)), cell('Lời / lỗ nếu mua đủ', signed(g) + pct(g, p.spent), tone(g) === 'up' ? 'up' : tone(g) === 'down' ? 'down' : ''));
+  }
+  const hit = p.rows.findIndex(r => r.price <= p.lo + p.step * 1e-6);
+  if (hit >= 0 && hit < p.rows.length - 1) {
+    const h = p.rows[hit], d = el('div', 'hitnote');
+    d.append(el('b', '', `Lệnh ${h.k} chạm giá thấp ${dcaPf(p.lo)}`), el('span', '', `Mua tới đây: vốn ${fmt(h.k * p.cost)} USDT · TB ${dcaPf(h.avg)}. ${p.rows.length - h.k} lệnh còn lại mua dưới khoảng bạn nhập.`));
+    kids.push(d);
+  }
+  if (cut) { const d = el('div', 'big'); d.append(el('small', '', `Chỉ mua được ${p.rows.length}/${p.n} lệnh vì giá chạm 0 (bước giảm quá lớn).`)); kids.push(d); }
+  $('dcaSum').replaceChildren(...kids);
+  const minP = p.rows[p.rows.length - 1].price;
+  $('dcaRows').replaceChildren(...p.rows.map((r, i) => {
+    const row = el('div', 'dr' + (hit >= 0 && i === hit ? ' hit' : hit >= 0 && i > hit ? ' below' : '')), badge = el('span', 'no', String(r.k));
+    row.style.setProperty('--d', Math.min(i, 20) * 25 + 'ms');
+    const pr = el('div', 'pr'), bar = el('i', 'bar'), fill = el('i');
+    fill.style.width = Math.max(4, (p.hi - r.price) / ((p.hi - minP) || 1) * 100) + '%';
+    bar.append(fill);
+    pr.append(el('b', '', dcaPf(r.price)), bar);
+    const co = el('div', 'co');
+    co.append(el('b', '', fmtQty(r.qty)), el('small', '', 'Vốn ' + fmt(r.k * p.cost)));
+    const av = el('div', 'av'), prev = i ? p.rows[i - 1].avg : null;
+    av.append(el('b', '', dcaPf(r.avg)));
+    if (prev !== null) av.append(el('small', '', '▼ ' + dcaPf(+(prev - r.avg).toPrecision(3))));
+    row.append(badge, pr, co, av);
+    row.tabIndex = 0; row.setAttribute('role', 'button');
+    row.onclick = () => openDcaPop(p, i);
+    row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDcaPop(p, i); } };
+    return row;
+  }));
+  dcaDraw(p);
+  const big$ = $('dcaSum').querySelector('.big > b');
+  if (dcaAnim && big$ && !calm()) {
+    const t0 = performance.now(), to = p.avg;
+    const tick2 = now => { const k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3); big$.textContent = dcaPf(to * (.6 + .4 * e)); if (k < 1) requestAnimationFrame(tick2); else big$.textContent = dcaPf(to); };
+    requestAnimationFrame(tick2);
+  }
+  dcaAnim = false;
+}
+
+let dcaPopClosing = null;
+function openDcaPop(p, i) {
+  const r = p.rows[i], box = $('dcaPop'), look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  const spent = r.k * p.cost, qty = spent / r.avg;
+  $('dcaPopTitle').textContent = `Gộp đến lệnh ${r.k}/${p.rows.length}`;
+  const big = $('dcaPopBig');
+  big.replaceChildren(el('small', '', 'Giá trung bình sau ' + r.k + ' lệnh'), el('b', '', dcaPf(r.avg)));
+  const cell = (label, value, cls) => { const d = el('div'), b = el('b', cls || '', value); d.append(el('small', '', label), b); return d; };
+  const kids = [cell('Tổng ' + coin + ' gộp', fmtQty(qty)), cell('Tổng vốn', fmt(spent) + ' USDT'),
+    cell('Giá lệnh này', dcaPf(r.price)), cell('Thấp hơn giá cao', fmt((1 - r.avg / p.hi) * 100, 1) + '%')];
+  if (livePrice && livePrice > p.lo / 3 && livePrice < p.hi * 3) {
+    const g = qty * livePrice - spent;
+    kids.push(cell('Giá Binance', dcaPf(livePrice)), cell('Lời / lỗ tạm tính', signed(g) + pct(g, spent), tone(g) === 'up' ? 'up' : tone(g) === 'down' ? 'down' : ''));
+  }
+  kids.forEach((k, n) => k.style.setProperty('--n', n));
+  $('dcaPopSum').replaceChildren(...kids);
+  clearTimeout(dcaPopClosing); dcaPopClosing = null;
+  box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+function closeDcaPop() {
+  const box = $('dcaPop');
+  if (!box.open || dcaPopClosing) return;
+  box.classList.add('closing');
+  dcaPopClosing = setTimeout(() => { dcaPopClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 200);
+}
+$('dcaPopX').onclick = closeDcaPop;
+$('dcaPop').addEventListener('cancel', e => { e.preventDefault(); closeDcaPop(); });
+$('dcaPop').addEventListener('click', e => { if (e.target === $('dcaPop')) closeDcaPop(); });
+function openDca() {
+  const box = $('dcaDlg'), look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(DCA_KEY + coin)); } catch (e) {}
+  ['dcaHi', 'dcaLo', 'dcaN', 'dcaCost', 'dcaStep'].forEach((i, k) => $(i).value = saved?.[k] || '');
+  if (!$('dcaHi').value && livePrice) $('dcaHi').value = asInput(livePrice);
+  if (!$('dcaCost').value) $('dcaCost').value = String(data.lastUsdt || '').replace('.', ',');
+  clearTimeout(dcaClosing); dcaClosing = null;
+  box.classList.remove('closing');
+  dcaAnim = true;
+  dcaRender();
+  if (!box.open) box.showModal();
+  $('dcaOut').scrollTop = 0;
+}
+function closeDca() {
+  const box = $('dcaDlg');
+  if (!box.open || dcaClosing) return;
+  box.classList.add('closing');
+  dcaClosing = setTimeout(() => { dcaClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+}
+$('dcaOpen').onclick = openDca;
+$('dcaClose').onclick = closeDca;
+$('dcaDlg').addEventListener('cancel', e => { e.preventDefault(); closeDca(); });
+['dcaHi', 'dcaLo', 'dcaN', 'dcaCost', 'dcaStep'].forEach(i => $(i).addEventListener('input', dcaRender));
 $('newAdd').onclick = openBuy;
 $('buyDlgClose').onclick = closeBuy;
 $('buyDlg').addEventListener('cancel', e => { e.preventDefault(); closeBuy(); });
@@ -3194,7 +3499,7 @@ const oldShot = () => makeShot(oldBlocks(), 'Sổ Lệnh Coin · SỔ CŨ', 'so-
 const dayShot = (a, b = a) => makeShot(dayBlocks(daySummary(a, b)), 'Sổ Lệnh Coin · ' + (a === b ? 'Ngày ' : '') + rangeName(a, b), 'ngay-' + a + (a === b ? '' : '-den-' + b));
 
 // ảnh 5: đồ thị đường giá vốn trung bình qua từng lệnh mua đang giữ
-function drawCostChart(r) {
+function drawCostChart(r, series = {}) {
   const W = 540, PAD = 22, CH = 330, font = (size, weight) => `${weight} ${size}px "Be Vietnam Pro", system-ui, -apple-system, sans-serif`;
   const pf = n => n >= 1 ? fmt(n, 4) : n.toLocaleString('vi-VN', { maximumSignificantDigits: 6 });
   const pairs = r.pairs.filter(p => p.lots.length);
@@ -3233,67 +3538,85 @@ function drawCostChart(r) {
     text('Giá vốn TB ' + pf(p.held.cost / p.held.qty), R, y + 28, 16, 800, '#1E4FBF', 'right', 250);
     const sub = p.price ? `Giá hiện tại ${pf(p.price)} · ` + (p.unrealized >= 0 ? 'Lời ' : 'Lỗ ') + fmt(Math.abs(p.unrealized)) + ' USDT' : 'Chưa có giá hiện tại';
     text(sub, L, y + 52, 13.5, 600, p.price ? (p.unrealized >= 0 ? '#0B7A43' : '#C0262D') : '#55627D', 'left', R - L);
-    // dữ liệu: giá vốn lũy kế theo thứ tự mua
+    // dữ liệu: giá vốn lũy kế theo thứ tự mua, vẽ theo trục thời gian thật
     const lots = [...p.lots].sort((a, b) => a.time.localeCompare(b.time));
     let q = 0, c = 0;
-    const pts = lots.map(l => { q += l.qty; c += l.cost; return { buy: l.price, avg: c / q, time: l.time }; });
-    const vals = pts.flatMap(t => [t.buy, t.avg]).concat(p.price ? [p.price] : []);
+    const pts = lots.map(l => { q += l.qty; c += l.cost; return { buy: l.price, avg: c / q, t: new Date(l.time).getTime() }; });
+    const now = Date.now(), ser = (series[p.coin] || []).filter(k => k[0] >= pts[0].t - 864e5 * 2);
+    const tMin = Math.min(pts[0].t, ser.length ? ser[0][0] : Infinity), tMax = Math.max(now, pts[pts.length - 1].t + 1);
+    const span = Math.max(tMax - tMin, 36e5);
+    const vals = pts.flatMap(t => [t.buy, t.avg]).concat(p.price ? [p.price] : [], ser.map(k => k[1]));
     let lo = Math.min(...vals), hi = Math.max(...vals);
-    const padv = (hi - lo || hi * .02 || 1) * .18;
+    const padv = (hi - lo || hi * .02 || 1) * .14;
     lo -= padv; hi += padv;
     const cx0 = L + 46, cx1 = R - 6, cy0 = y + 78, cy1 = y + CH - 50;
     const yy = v => cy1 - (v - lo) / (hi - lo) * (cy1 - cy0);
-    const xx = i => pts.length === 1 ? (cx0 + cx1) / 2 : cx0 + 14 + i * (cx1 - cx0 - 28) / (pts.length - 1);
+    const xx = t => cx0 + 8 + (t - tMin) / span * (cx1 - cx0 - 16);
     for (let k = 0; k <= 4; k++) {
       const v = lo + (hi - lo) * k / 4, gy = yy(v);
       g.fillStyle = '#E8EDF6'; g.fillRect(cx0, gy, cx1 - cx0, 1);
       text(pf(+v.toPrecision(4)), cx0 - 6, gy, 11, 500, '#7A86A0', 'right', 44);
     }
-    // vùng dưới đường giá vốn
-    const stepPath = () => {
-      g.beginPath();
-      pts.forEach((t, i) => { const x = xx(i), v = yy(t.avg); i ? g.lineTo(x, v) : g.moveTo(x, v); });
-    };
-    stepPath(); g.lineTo(xx(pts.length - 1), cy1); g.lineTo(xx(0), cy1); g.closePath();
-    const grad = g.createLinearGradient(0, cy0, 0, cy1); grad.addColorStop(0, 'rgba(30,79,191,.22)'); grad.addColorStop(1, 'rgba(30,79,191,0)');
-    g.fillStyle = grad; g.fill();
-    // giá hiện tại
+    // đường giá thị trường (nến đóng) và giá hiện tại ở cuối
+    const live = p.price ? [...ser.filter(k => k[0] < now), [now, p.price]] : ser;
+    const col = p.price && p.price < p.held.cost / p.held.qty ? '#C0262D' : '#0B7A43';
+    if (live.length > 1) {
+      g.beginPath(); live.forEach((k, i) => { const x = xx(k[0]), v = yy(k[1]); i ? g.lineTo(x, v) : g.moveTo(x, v); });
+      g.strokeStyle = '#12A594'; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+    }
+    // đường giá vốn: đi ngang giữa các lệnh, nhảy bậc khi mua thêm, kéo tới hiện tại
+    g.beginPath();
+    pts.forEach((t, i) => { const x = xx(t.t), v = yy(t.avg); if (i) g.lineTo(x, yy(pts[i - 1].avg)); i ? g.lineTo(x, v) : g.moveTo(x, v); });
+    g.lineTo(xx(tMax), yy(pts[pts.length - 1].avg));
+    g.strokeStyle = '#1E4FBF'; g.lineWidth = 3; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke();
     if (p.price) {
-      const py = yy(p.price), col = p.price >= p.held.cost / p.held.qty ? '#0B7A43' : '#C0262D';
-      g.save(); g.setLineDash([6, 5]); g.strokeStyle = col; g.lineWidth = 1.6;
+      const py = yy(p.price);
+      g.save(); g.setLineDash([4, 5]); g.strokeStyle = col; g.lineWidth = 1.2; g.globalAlpha = .7;
       g.beginPath(); g.moveTo(cx0, py); g.lineTo(cx1, py); g.stroke(); g.restore();
       const tw = Math.min(80, 12 + String(pf(p.price)).length * 7.2);
       box(cx1 - tw, py - 11, tw, 22, 11, col);
       text(pf(p.price), cx1 - tw / 2, py, 12, 800, '#fff', 'center', tw - 6);
     }
-    // đường giá vốn
-    stepPath(); g.strokeStyle = '#1E4FBF'; g.lineWidth = 3; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke();
-    pts.forEach((t, i) => {
-      const x = xx(i);
+    pts.forEach(t => {
+      const x = xx(t.t);
       g.beginPath(); g.arc(x, yy(t.buy), 5, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2.4; g.strokeStyle = '#F2A516'; g.stroke();
       g.beginPath(); g.arc(x, yy(t.avg), 4.5, 0, 7); g.fillStyle = '#1E4FBF'; g.fill();
     });
     const end = pts[pts.length - 1];
-    text(pf(end.avg), xx(pts.length - 1), yy(end.avg) + (end.avg > (lo + hi) / 2 ? 18 : -16), 12.5, 800, '#1E4FBF', 'right', 90);
+    { const lx = xx(tMax) - 4, ly2 = yy(end.avg) + (end.avg > (lo + hi) / 2 ? -14 : 16);
+      g.font = font(12.5, 800); g.textAlign = 'right'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,.92)'; g.strokeText(pf(end.avg), lx, ly2); }
+    text(pf(end.avg), xx(tMax) - 4, yy(end.avg) + (end.avg > (lo + hi) / 2 ? -14 : 16), 12.5, 800, '#1E4FBF', 'right', 90);
     // trục thời gian
-    const day = t => { const d = new Date(t); return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }); };
-    text(day(pts[0].time), xx(0), cy1 + 16, 11.5, 600, '#7A86A0', pts.length === 1 ? 'center' : 'left');
-    if (pts.length > 1) text(day(end.time), xx(pts.length - 1), cy1 + 16, 11.5, 600, '#7A86A0', 'right');
+    const day = t => new Date(t).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+    text(day(tMin), cx0 + 2, cy1 + 16, 11.5, 600, '#7A86A0', 'left');
+    text(day(now), cx1 - 2, cy1 + 16, 11.5, 600, '#7A86A0', 'right');
     text(pts.length + ' lệnh mua', (cx0 + cx1) / 2, cy1 + 16, 11.5, 600, '#7A86A0', 'center');
     // chú giải
     const ly = y + CH - 14;
     g.fillStyle = '#1E4FBF'; g.fillRect(L, ly - 1.5, 18, 3); text('Giá vốn TB', L + 24, ly, 12, 600, '#55627D', 'left', 90);
     g.beginPath(); g.arc(L + 126, ly, 5, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2.4; g.strokeStyle = '#F2A516'; g.stroke();
     text('Giá mua từng lệnh', L + 136, ly, 12, 600, '#55627D', 'left', 120);
-    if (p.price) { g.save(); g.setLineDash([5, 4]); g.strokeStyle = '#55627D'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(L + 272, ly); g.lineTo(L + 290, ly); g.stroke(); g.restore(); text('Giá hiện tại', L + 296, ly, 12, 600, '#55627D', 'left', 90); }
+    g.fillStyle = '#12A594'; g.fillRect(L + 262, ly - 1.5, 18, 3); text('Giá thị trường', L + 286, ly, 12, 600, '#55627D', 'left', 100);
     y += CH + 14;
   }
-  text('Giá vốn TB tính dồn theo thứ tự mua của các lệnh đang giữ.', W / 2, y + 12, 12.5, 500, '#55627D', 'center', W - PAD * 2);
+  text('Giá vốn TB tính dồn theo thứ tự mua; đường xanh lục là giá Binance.', W / 2, y + 12, 12.5, 500, '#55627D', 'center', W - PAD * 2);
   return canvas;
 }
 const costShot = async () => {
   try { await document.fonts?.ready; } catch (e) {}
-  const blob = await new Promise(done => drawCostChart(summary()).toBlob(done, 'image/png'));
+  const r = summary(), series = {};
+  // lấy đường giá Binance từ lệnh mua đầu tiên tới nay; không lấy được thì vẫn vẽ phần còn lại
+  await Promise.all(r.pairs.map(async p => {
+    try {
+      const first = Math.min(...p.lots.map(l => new Date(l.time).getTime())) - 864e5, days = (Date.now() - first) / 864e5;
+      const iv = days <= 3 ? '15m' : days <= 30 ? '1h' : days <= 150 ? '4h' : '1d';
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+      const res = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${p.coin}USDT&interval=${iv}&startTime=${Math.max(0, Math.round(first))}&limit=1000`, { signal: ctl.signal, cache: 'no-store' });
+      clearTimeout(t);
+      if (res.ok) series[p.coin] = (await res.json()).map(k => [k[0], +k[4]]);
+    } catch (e) {}
+  }));
+  const blob = await new Promise(done => drawCostChart(r, series).toBlob(done, 'image/png'));
   if (!blob) throw new Error('png');
   const name = 'linkdca-gia-von-' + localTime().replace('T', '-').replace(':', '') + '.png';
   let file = null;
