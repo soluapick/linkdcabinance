@@ -593,18 +593,21 @@ x-coin{display:inline}
 #buyDlg h3{font-size:21px;margin-bottom:10px}
 #buyDlg #cancel{display:none}
 #buyDlg #form{border:0;padding:0;background:none;box-shadow:none;margin:0}
+#depBar,#oldBar{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#depBar:active,#oldBar:active{opacity:.82}
 #pickSum{position:sticky;top:6px;z-index:5;display:grid;grid-template-rows:0fr;margin-bottom:0;opacity:0;transform:translateY(-10px) scale(.97);pointer-events:none;transition:grid-template-rows .38s var(--ease),opacity .28s ease,transform .38s var(--ease),margin .38s var(--ease)}
 #pickSum.on{grid-template-rows:1fr;opacity:1;transform:none;margin-bottom:10px;pointer-events:auto}
 #pickSum .ps-in{overflow:hidden;min-height:0;display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:0 14px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#1b2a6b,#3a3aa8);box-shadow:0 10px 24px -8px rgba(20,30,80,.45),inset 0 1px 0 rgba(255,255,255,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:padding .38s var(--ease)}
 #pickSum.on .ps-in{padding:10px 14px}
 #pickSum span{min-width:0;display:flex;flex-direction:column;gap:1px}
 #pickSum small{font-size:11.5px;opacity:.72;letter-spacing:.02em;white-space:nowrap}
-#pickSum b{font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .3s ease;font-variant-numeric:tabular-nums}
+#pickSum b{font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .3s ease;font-variant-numeric:tabular-nums}
 #pickSum .ps-m{align-items:center;text-align:center}#pickSum .ps-r{align-items:flex-end;text-align:right}
+#pickSum #psCnt{color:#8fe3ff}#pickSum #psAvg{color:#ffd479}
 #pickSum b.up{color:#8dffbb!important}#pickSum b.down{color:#ffb0b0!important}
 #pickSum b.bump{animation:psBump .42s var(--ease)}
 @keyframes psBump{0%{transform:translateY(5px) scale(.94);opacity:.4}60%{transform:translateY(-1px) scale(1.05);opacity:1}100%{transform:none}}
-@media (max-width:359px){#pickSum .ps-in{gap:8px}#pickSum b{font-size:13.5px}}
+@media (max-width:359px){#pickSum .ps-in{gap:8px}#pickSum b{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){#pickSum,#pickSum .ps-in{transition:none}}
 #buyDlgClose{width:100%;margin-top:10px}
 .merge{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;margin-top:6px;padding:12px 2px 2px!important;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);cursor:pointer;font-size:15px;font-weight:700}
@@ -2327,8 +2330,7 @@ const oldestFirst = list => [...list].sort((a, b) => a.time.localeCompare(b.time
 let depOpen = false; // mặc định ẩn sổ và phần tổng cộng
 // chỉ vẽ lại khi danh sách đổi, không vẽ theo giá để nút không bị thay giữa lúc bấm
 function renderDeposits() {
-  $('depToggle').hidden = !deposits.length;
-  $('depBox').hidden = !deposits.length || !depOpen;
+  $('depBox').hidden = !depOpen;
   const priced = deposits.filter(x => x.rate > 0), missing = deposits.length - priced.length;
   const total = priced.reduce((sum, x) => sum + depositVnd(x), 0);
   $('depCount').textContent = `Tổng cộng ${deposits.length} lần nhập`;
@@ -2366,6 +2368,11 @@ function renderDeposits() {
   }));
 }
 // mở sổ thì bung chiều cao ra, đóng sổ thì xếp lại rồi mới ẩn
+// bấm bất kỳ chỗ nào trên thanh sổ đều mở/đóng, trừ nút Thêm lệnh
+[['depBar', 'depToggle'], ['oldBar', 'oldToggle']].forEach(([bar, tg]) => $(bar).addEventListener('click', e => {
+  if (e.target.closest('button') || $(tg).hidden) return;
+  $(tg).click();
+}));
 $('depToggle').onclick = () => {
   depOpen = !depOpen;
   const body = $('depBody');
