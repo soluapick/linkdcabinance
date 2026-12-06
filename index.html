@@ -713,6 +713,10 @@ x-coin{display:inline}
 .mkcmp .pc{font-weight:800}.pc.up{color:#0B7A43}.pc.down{color:#C0262D}
 :root[data-theme="dark"] .pc.up,:root[data-theme="dark"] .mchip.up{color:#5FE0A5}:root[data-theme="dark"] .pc.down,:root[data-theme="dark"] .mchip.down{color:#FF8F8F}
 :root[data-theme="dark"] .mchip.up{background:#12382A}:root[data-theme="dark"] .mchip.down{background:#40201F}
+.mkcmp.yd .mr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr)}
+.mkcmp.yd .nm{font-weight:800}.mkcmp.yd .nw{font-weight:800}
+.mkcmp.yd .mr:first-child span{white-space:nowrap}
+@media (max-width:359px){.mkcmp.yd .mr{font-size:11px;gap:3px;padding:7px 5px}}
 .mktver{margin:8px 2px 0;font-size:13.5px;line-height:1.4}
 .mktdays{padding:8px 4px 4px;border-radius:16px;background:var(--blue-soft)}
 .mktdays svg{display:block;width:100%;height:auto}
@@ -1926,7 +1930,7 @@ $('dcaPop').addEventListener('cancel', e => { e.preventDefault(); closeDcaPop();
 $('dcaPop').addEventListener('click', e => { if (e.target === $('dcaPop')) closeDcaPop(); });
 
 // ---------- Thị trường coin (CoinGecko, không cần khoá) ----------
-const MKT_KEY = 'linkdca.v1.market.vnd', MKT_TTL = 5 * 60 * 1000;
+const MKT_KEY = 'linkdca.v1.market.usd', MKT_TTL = 5 * 60 * 1000;
 let mktClosing = null, mktBusy = false;
 const mktPct = v => v == null || !Number.isFinite(v) ? '—' : (v > 0 ? '+' : '') + fmt(v, 2) + '%';
 const mktTone = v => v == null || Math.abs(v) < 0.005 ? 'flat' : v > 0 ? 'up' : 'down';
@@ -1935,7 +1939,7 @@ const mktBig = n => {
   const a = Math.abs(n);
   return a >= 1e12 ? fmt(n / 1e12, 2) + 'T' : a >= 1e9 ? fmt(n / 1e9, 2) + 'B' : a >= 1e6 ? fmt(n / 1e6, 2) + 'M' : fmt(n, 0);
 };
-const mktUsd = n => n == null ? '—' : n >= 1e6 ? mktBig(n) : n >= 1000 ? fmt(n, 0) : n >= 1 ? fmt(n, 2) : n.toLocaleString('vi-VN', { maximumSignificantDigits: 4 });
+const mktUsd = n => n == null ? '—' : n >= 1e6 ? mktBig(n) : n >= 1000 ? fmt(n, 2) : n >= 1 ? fmt(n, 4) : n.toLocaleString('vi-VN', { maximumSignificantDigits: 5 });
 function mktSymbols() {
   const list = [coin, 'BTC', 'ETH', 'BNB', 'SOL', ...reg.list.map(p => p.coin)];
   return [...new Set(list)].slice(0, 10);
@@ -1945,7 +1949,7 @@ async function mktLoad(force) {
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem(cacheKey)); } catch (e) {}
   if (!force && cached && Date.now() - cached.t < MKT_TTL) return { ...cached, fresh: true };
-  const url = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=vnd&symbols=' + syms.map(x => x.toLowerCase()).join(',') +
+  const url = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&symbols=' + syms.map(x => x.toLowerCase()).join(',') +
     '&include_tokens=top&order=market_cap_desc&per_page=50&sparkline=true&price_change_percentage=24h,7d,30d';
   try {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
@@ -1955,23 +1959,21 @@ async function mktLoad(force) {
     const rows = await res.json();
     if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
     const out = { t: Date.now(), rows };
+    const mineRow = rows.find(r => r.symbol === coin.toLowerCase());
+    if (mineRow?.id) {
+      try {
+        const c2 = new AbortController(), t2 = setTimeout(() => c2.abort(), 8000);
+        const r2 = await fetch(`https://api.coingecko.com/api/v3/coins/${mineRow.id}/market_chart?vs_currency=usd&days=2`, { signal: c2.signal, cache: 'no-store' });
+        clearTimeout(t2);
+        if (r2.ok) { const j = await r2.json(); out.chart = { sym: mineRow.symbol, prices: j.prices, caps: j.market_caps, vols: j.total_volumes }; }
+      } catch (e) {}
+    }
     try { localStorage.setItem(cacheKey, JSON.stringify(out)); } catch (e) {}
     return out;
   } catch (e) {
     if (cached) return { ...cached, stale: true };
     throw e;
   }
-}
-function mktDaily(row) {
-  const p = row.sparkline_in_7d?.price;
-  if (!Array.isArray(p) || p.length < 48) return null;
-  const end = p.length - 1, out = [];
-  for (let k = 6; k >= 0; k--) {
-    const b = end - 24 * k, a = Math.max(0, b - 24);
-    if (b <= 0 || !p[a]) continue;
-    out.push({ k, pct: (p[b] / p[a] - 1) * 100 });
-  }
-  return out;
 }
 function mktRender(data) {
   const me = coin.toLowerCase(), rows = data.rows;
@@ -1980,7 +1982,7 @@ function mktRender(data) {
   if (!mine) { body.replaceChildren(el('p', 'meta', `Chưa tìm thấy dữ liệu thị trường cho ${coin}.`)); return; }
   const kids = [];
   const head = el('div', 'mkthead'), hl = el('div'), c24 = mine.price_change_percentage_24h_in_currency ?? mine.price_change_percentage_24h;
-  hl.append(el('small', '', `${mine.name} · Hạng #${mine.market_cap_rank ?? '—'}`), el('b', '', mktUsd(mine.current_price) + ' ₫'));
+  hl.append(el('small', '', `${mine.name} · Hạng #${mine.market_cap_rank ?? '—'}`), el('b', '', '$' + mktUsd(mine.current_price)));
   head.append(hl, el('span', 'mchip ' + mktTone(c24), mktPct(c24) + ' 24h'));
   kids.push(head);
   const list = el('div', 'mktlist');
@@ -1993,10 +1995,10 @@ function mktRender(data) {
     list.append(r);
   };
   const vol = mine.total_volume, cap = mine.market_cap;
-  line('Vốn hóa thị trường', mktBig(cap) + ' ₫', mine.market_cap_change_percentage_24h, 0);
-  line('Khối lượng (24 giờ)', mktBig(vol) + ' ₫', undefined, 1);
+  line('Vốn hóa thị trường', '$' + mktBig(cap), mine.market_cap_change_percentage_24h, 0);
+  line('Khối lượng (24 giờ)', '$' + mktBig(vol), undefined, 1);
   line('Khối lượng/Vốn hóa (24h)', cap ? fmt(vol / cap * 100, 2) + '%' : '—', undefined, 2);
-  line('Giá trị pha loãng hoàn toàn (FDV)', mktBig(mine.fully_diluted_valuation) + ' ₫', undefined, 3);
+  line('Giá trị pha loãng hoàn toàn (FDV)', '$' + mktBig(mine.fully_diluted_valuation), undefined, 3);
   line('Lượng cung lưu hành', mktBig(mine.circulating_supply) + ' ' + coin, undefined, 4);
   line('Tổng cung', mktBig(mine.total_supply) + ' ' + coin, undefined, 5);
   line('Nguồn cung tối đa', mine.max_supply ? mktBig(mine.max_supply) + ' ' + coin : 'Không giới hạn', undefined, 6);
@@ -2019,7 +2021,7 @@ function mktRender(data) {
   cmp.append(hdr);
   order.forEach(r => {
     const row = el('div', 'mr' + (r === mine ? ' me' : '')), nm = el('span');
-    nm.append(el('b', '', r.symbol.toUpperCase()), el('small', '', mktUsd(r.current_price) + ' ₫'));
+    nm.append(el('b', '', r.symbol.toUpperCase()), el('small', '', '$' + mktUsd(r.current_price)));
     row.append(nm);
     [r.price_change_percentage_24h_in_currency ?? r.price_change_percentage_24h, r.price_change_percentage_7d_in_currency, r.price_change_percentage_30d_in_currency]
       .forEach(v => row.append(el('span', 'pc ' + mktTone(v), mktPct(v))));
@@ -2033,31 +2035,36 @@ function mktRender(data) {
     const w = d => `${d >= 0 ? 'mạnh hơn' : 'yếu hơn'} BTC ${fmt(Math.abs(d), 2)} điểm %`;
     kids.push(el('p', 'mktver', `24h: ${coin} ${w(d1)}. 7 ngày: ${coin} ${w(d7)}.`));
   }
-  // từng ngày
-  const dm = mktDaily(mine), db = btc && me !== 'btc' ? mktDaily(btc) : null;
-  if (dm && dm.length) {
-    const W = 340, H = 150, T = 14, B = 22, L = 6, R = 6, n = dm.length;
-    const all = dm.map(x => x.pct).concat(db ? db.map(x => x.pct) : []);
-    const mx = Math.max(1, ...all.map(Math.abs)), mid = T + (H - T - B) / 2, half = (H - T - B) / 2 - 8, gw = (W - L - R) / n;
-    const svg = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biến động từng ngày"><line class="zl" x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}"/>`];
-    dm.forEach((x, i) => {
-      const cx = L + gw * i + gw / 2, bw = db ? 13 : 20;
-      const bar = (pct, cls, dx) => { const h = Math.abs(pct) / mx * half, y = pct >= 0 ? mid - h : mid; return `<rect class="${cls}" x="${(cx + dx).toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${Math.max(1.5, h).toFixed(1)}" rx="3"/>`; };
-      svg.push(bar(x.pct, 'b1', db ? -bw - 1 : -bw / 2));
-      const y2 = db?.find(q => q.k === x.k);
-      if (y2) svg.push(bar(y2.pct, 'b2', 1));
-      const d = new Date(Date.now() - x.k * 864e5);
-      svg.push(`<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle">${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}</text>`);
-      const ty = x.pct >= 0 ? mid - Math.abs(x.pct) / mx * half - 3 : mid + Math.abs(x.pct) / mx * half + 10;
-      svg.push(`<text x="${(cx + (db ? -bw / 2 - .5 : 0)).toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" style="fill:${x.pct >= 0 ? '#0B7A43' : '#C0262D'}">${fmt(x.pct, 1)}</text>`);
-    });
-    svg.push('</svg>');
-    const box = el('div', 'mktdays');
-    box.innerHTML = svg.join('');
-    const leg = el('div', 'mktleg');
-    leg.innerHTML = `<span><i class="b1" style="background:var(--blue)"></i>${coin}</span>` + (db ? '<span><i style="background:#F2A516"></i>BTC</span>' : '') + '<span>% thay đổi mỗi ngày</span>';
-    kids.push(el('h4', '', 'Biến động từng ngày (7 ngày gần nhất)'), box, leg);
-  }
+  // so với chính nó hôm qua (cùng giờ cách đây 24 giờ)
+  const ch = data.chart && data.chart.sym === me ? data.chart : null;
+  const at = (arr, back) => {
+    if (!Array.isArray(arr) || arr.length < 3) return null;
+    const last = arr[arr.length - 1], target = last[0] - back * 36e5;
+    let best = arr[0];
+    for (const q of arr) if (Math.abs(q[0] - target) < Math.abs(best[0] - target)) best = q;
+    return Math.abs(best[0] - target) < 4 * 36e5 ? best[1] : null;
+  };
+  const spark = mine.sparkline_in_7d?.price;
+  const cmpRows = [
+    ['Giá', mine.current_price, ch ? at(ch.prices, 24) : spark && spark.length > 25 ? spark[spark.length - 25] : null, v => '$' + mktUsd(v)],
+    ['Vốn hóa', mine.market_cap, ch ? at(ch.caps, 24) : null, v => '$' + mktBig(v)],
+    ['KL 24h', mine.total_volume, ch ? at(ch.vols, 24) : null, v => '$' + mktBig(v)],
+    ['Cung lưu hành', mine.circulating_supply, ch && at(ch.caps, 24) && at(ch.prices, 24) ? at(ch.caps, 24) / at(ch.prices, 24) : null, v => mktBig(v) + ' ' + coin, 3]
+  ];
+  const yd = el('div', 'mkcmp yd'), yh = el('div', 'mr');
+  ['', 'Hôm qua', 'Hôm nay', 'Thay đổi'].forEach(t => yh.append(el('span', '', t)));
+  yd.append(yh);
+  cmpRows.forEach(([name, now, before, f, dg]) => {
+    const row = el('div', 'mr'), ch$ = before ? (now / before - 1) * 100 : null;
+    const txt = ch$ == null ? '—' : dg && Math.abs(ch$) < 0.0005 ? '0%' : (ch$ > 0 ? '+' : '') + fmt(ch$, dg || 2) + '%';
+    row.append(el('span', 'nm', name), el('span', '', before ? f(before) : '—'), el('span', 'nw', f(now)), el('span', 'pc ' + mktTone(dg && Math.abs(ch$) < 0.0005 ? 0 : ch$), txt));
+    yd.append(row);
+  });
+  const supY = cmpRows[3][2], supD = supY ? cmpRows[3][1] - supY : null;
+  if (supD != null) kids.push(el('p', 'mktver', Math.abs(supD) < mine.circulating_supply * 5e-6 ? 'Cung lưu hành gần như không đổi so với hôm qua.' : `Cung lưu hành ${supD > 0 ? 'tăng' : 'giảm'} ${mktBig(Math.abs(supD))} ${coin} so với hôm qua.`));
+  const hi24 = mine.high_24h, lo24 = mine.low_24h;
+  kids.push(el('h4', '', `${coin} hôm nay so với hôm qua`), yd);
+  if (hi24 && lo24) kids.push(el('p', 'mktver', `Biên độ 24h: thấp $${mktUsd(lo24)} · cao $${mktUsd(hi24)} (${fmt((hi24 / lo24 - 1) * 100, 1)}%).`));
   body.replaceChildren(...kids);
   const when = new Date(data.t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
   $('mktNote').textContent = (data.stale ? 'Mất mạng, dữ liệu cũ lúc ' : 'Dữ liệu CoinGecko lúc ') + when;
