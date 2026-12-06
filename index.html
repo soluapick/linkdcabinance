@@ -41,7 +41,7 @@ h2{font-size:20px;font-weight:700;margin:26px 0 12px}
 .hero{background:linear-gradient(140deg,var(--blue),var(--blue-deep));color:#fff;border-radius:22px;padding:22px}
 .hero .label{font-weight:500;opacity:.85}
 .hero .value{font-size:42px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:4px 0 12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.chip{border:0;font-family:inherit;cursor:pointer;display:inline-block;background:var(--amber);color:#2B1B00;font-weight:700;font-size:15px;border-radius:99px;padding:5px 14px}
+.mchip{border:0;font-family:inherit;cursor:pointer;display:inline-block;background:var(--amber);color:#2B1B00;font-weight:700;font-size:15px;border-radius:99px;padding:5px 14px}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
@@ -292,7 +292,7 @@ input::placeholder{font-weight:400;color:#8A95AD}
 #priceHint{margin-top:6px;text-align:center;white-space:nowrap;overflow:hidden;font-size:14px;visibility:hidden}
 /* ---- Bảng màu Đại dương: điểm nhấn theo màu tab, xanh lá/đỏ chỉ dành cho lời lỗ ---- */
 .panel,dialog{--amber:var(--blue);--amber-soft:var(--blue-soft);--amber-ink:var(--blue-deep)}
-.chip{background:rgba(255,255,255,.18);color:#fff}
+.mchip{background:rgba(255,255,255,.18);color:#fff}
 .btn.amber{background:var(--blue);color:#fff}
 #rsFileBtn{background:var(--blue-soft);color:var(--blue)}
 .card.accent,.ref{border-color:color-mix(in srgb,var(--blue) 24%,transparent)}
@@ -612,7 +612,7 @@ x-coin{display:inline}
 @keyframes psBump{0%{transform:translateY(5px) scale(.94);opacity:.4}60%{transform:translateY(-1px) scale(1.05);opacity:1}100%{transform:none}}
 @media (max-width:359px){#pickSum .ps-in{gap:8px}#pickSum b{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){#pickSum,#pickSum .ps-in{transition:none}}
-.tools .toolgrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tools .toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .tool{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px 8px 8px;border:1.5px solid color-mix(in srgb,var(--blue) 22%,transparent);border-radius:18px;background:linear-gradient(160deg,var(--blue-soft),var(--card));color:var(--ink);font:inherit;cursor:pointer;transition:transform .18s var(--ease),box-shadow .25s ease}
 .tool:active{transform:scale(.96)}
 .tool .ti{width:34px;height:34px;border-radius:11px;background:var(--blue);display:grid;place-items:center;flex:none;box-shadow:0 6px 14px -4px color-mix(in srgb,var(--blue) 60%,transparent)}
@@ -663,7 +663,7 @@ x-coin{display:inline}
 #dcaPop.closing{animation:dcaPopOut .2s ease-in forwards}
 @keyframes dcaPopIn{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes dcaPopOut{to{opacity:0;transform:translateY(10px) scale(.96)}}
-#dcaPop .poph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#dcaPop .poph,#mktDlg .poph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 #dcaPop h3{font-size:20px;margin:0}
 .popx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--blue-soft);color:var(--blue);font-size:17px;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0}
 .popx:active{transform:scale(.9)}
@@ -676,6 +676,54 @@ x-coin{display:inline}
 .dcahint{margin:0 0 6px;font-size:13px}
 .dr{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .dr:not(.dh):active{background:var(--blue-soft)!important}
+#mktDlg{margin:max(3vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:480px;border-radius:24px;padding:16px 16px calc(24px + env(safe-area-inset-bottom));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+#mktDlg::before{display:none}
+#mktDlg[open]{animation:rise .3s var(--ease)}
+#mktDlg.closing{animation:sheetDown .22s ease-in forwards}
+#mktDlg h3{font-size:21px;margin:0}
+#mktDlg .poph{margin-bottom:12px}
+.mkthead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:18px;padding:12px 14px;margin-bottom:10px;background:linear-gradient(135deg,#1b2a6b,#3a3aa8);color:#fff}
+.mkthead small{display:block;font-size:12.5px;opacity:.75}
+.mkthead b{font-size:24px;color:#FFD479;font-variant-numeric:tabular-nums}
+.mchip{display:inline-block;padding:3px 9px;border-radius:99px;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.mchip.up{background:#D5F5E3;color:#0B7A43}.mchip.down{background:#FADBD8;color:#B3261E}.mchip.flat{background:var(--blue-soft);color:var(--muted)}
+.mkth h4,.mkt h4{margin:14px 0 8px;font-size:15px}
+.mktgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mktgrid>div{background:var(--blue-soft);border-left:4px solid var(--c,var(--blue));border-radius:6px 14px 14px 6px;padding:8px 12px;min-width:0;animation:dcaPop .4s var(--ease) both;animation-delay:calc(var(--n,0)*40ms)}
+.mktgrid small{display:block;font-size:12.5px;color:var(--muted)}
+.mktgrid b{font-size:15.5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.mktlist{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.ml{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-top:1px solid var(--line);animation:dcaRow .4s var(--ease) both;animation-delay:calc(var(--n,0)*40ms)}
+.ml:first-child{border-top:0}
+.ml .mlab{font-size:13.5px;color:var(--muted);font-weight:600;min-width:0}
+.ml .mv{display:flex;align-items:baseline;gap:7px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.ml .mv b{font-size:15.5px}
+.ml .mv em{font-style:normal;font-size:12.5px;font-weight:800}
+@media (max-width:359px){.tool{padding:6px 8px 6px 6px;gap:7px}.tool .ti{width:30px;height:30px}.tool b{font-size:14px}.ml{padding:10px 9px}.ml .mlab{font-size:12.5px}.ml .mv b{font-size:14px}}
+.mktsup{margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:var(--blue-soft)}
+.mktsup .bar{height:12px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin:6px 0 4px}
+.mktsup .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#1E4FBF,#12A594);transition:width 1s var(--ease)}
+.mktsup .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-weight:600}
+.mkcmp{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mkcmp .mr{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,.8fr));gap:6px;align-items:center;padding:8px 10px;border-top:1px solid var(--line);font-size:13.5px;font-variant-numeric:tabular-nums}
+.mkcmp .mr:first-child{border-top:0;background:var(--blue-soft);font-size:12px;font-weight:800;color:var(--muted)}
+.mkcmp .mr>span:not(:first-child){text-align:right}
+.mkcmp .mr.me{background:color-mix(in srgb,var(--blue) 12%,transparent);font-weight:800}
+.mkcmp .mr b{display:block}.mkcmp .mr small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.mkcmp .pc{font-weight:800}.pc.up{color:#0B7A43}.pc.down{color:#C0262D}
+:root[data-theme="dark"] .pc.up,:root[data-theme="dark"] .mchip.up{color:#5FE0A5}:root[data-theme="dark"] .pc.down,:root[data-theme="dark"] .mchip.down{color:#FF8F8F}
+:root[data-theme="dark"] .mchip.up{background:#12382A}:root[data-theme="dark"] .mchip.down{background:#40201F}
+.mktver{margin:8px 2px 0;font-size:13.5px;line-height:1.4}
+.mktdays{padding:8px 4px 4px;border-radius:16px;background:var(--blue-soft)}
+.mktdays svg{display:block;width:100%;height:auto}
+.mktdays text{stroke:none;font-size:9.5px;fill:var(--muted);font-weight:700}
+.mktdays .b1{fill:var(--blue)}.mktdays .b2{fill:#F2A516}
+.mktdays .zl{stroke:color-mix(in srgb,var(--ink) 25%,transparent);stroke-width:1}
+.mktleg{display:flex;gap:14px;font-size:12.5px;color:var(--muted);font-weight:700;margin:6px 4px 0}
+.mktleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.mktfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.mktfoot .btn{min-height:40px;padding:0 16px;font-size:14px}
+@media (max-width:359px){.mkcmp .mr{font-size:12px;gap:4px;padding:7px 6px}.mkthead b{font-size:20px}}
 .hitnote{grid-column:1/-1;border-left:4px solid #E0457B;border-radius:6px 14px 14px 6px;background:color-mix(in srgb,#E0457B 11%,transparent);padding:9px 12px;font-size:13.5px;line-height:1.35}
 .hitnote b{display:block;font-size:14.5px;color:#C2185B;margin-bottom:2px}
 :root[data-theme="dark"] .hitnote b{color:#FF8FB8}
@@ -891,7 +939,8 @@ x-coin{display:inline}
         <section class="ledgers tools" id="tools" aria-labelledby="toolsTitle">
           <div class="whead lrow"><h3 id="toolsTitle">TIỆN ÍCH</h3></div>
           <div class="toolgrid">
-            <button type="button" class="tool" id="dcaOpen"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h4M4 12h8M4 18h12"/><path d="M17 5v10m0 0-3-3m3 3 3-3"/></svg></span><b>Kế hoạch DCA</b></button>
+            <button type="button" class="tool" id="dcaOpen"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h4M4 12h8M4 18h12"/><path d="M17 5v10m0 0-3-3m3 3 3-3"/></svg></span><b>DCA</b></button>
+            <button type="button" class="tool" id="mktOpen"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><path d="m4 8 6-4 6 6 5-4"/></svg></span><b>Thông tin</b></button>
           </div>
         </section>
 
@@ -1128,6 +1177,12 @@ x-coin{display:inline}
       <button class="btn ghost" type="button" id="repClose">Đóng</button>
       <button class="btn" type="button" id="repShare">Chia sẻ ảnh 1</button>
     </div>
+  </dialog>
+
+  <dialog id="mktDlg" aria-labelledby="mktTitle">
+    <div class="poph"><h3 id="mktTitle">Thị trường</h3><button type="button" class="popx" id="mktX" aria-label="Đóng">✕</button></div>
+    <div id="mktBody"><p class="meta">Đang tải…</p></div>
+    <div class="mktfoot"><span id="mktNote"></span><button type="button" class="btn ghost" id="mktReload">Làm mới</button></div>
   </dialog>
 
   <dialog id="dcaPop" aria-labelledby="dcaPopTitle">
@@ -1869,6 +1924,171 @@ function closeDcaPop() {
 $('dcaPopX').onclick = closeDcaPop;
 $('dcaPop').addEventListener('cancel', e => { e.preventDefault(); closeDcaPop(); });
 $('dcaPop').addEventListener('click', e => { if (e.target === $('dcaPop')) closeDcaPop(); });
+
+// ---------- Thị trường coin (CoinGecko, không cần khoá) ----------
+const MKT_KEY = 'linkdca.v1.market.vnd', MKT_TTL = 5 * 60 * 1000;
+let mktClosing = null, mktBusy = false;
+const mktPct = v => v == null || !Number.isFinite(v) ? '—' : (v > 0 ? '+' : '') + fmt(v, 2) + '%';
+const mktTone = v => v == null || Math.abs(v) < 0.005 ? 'flat' : v > 0 ? 'up' : 'down';
+const mktBig = n => {
+  if (n == null || !Number.isFinite(n)) return '—';
+  const a = Math.abs(n);
+  return a >= 1e12 ? fmt(n / 1e12, 2) + 'T' : a >= 1e9 ? fmt(n / 1e9, 2) + 'B' : a >= 1e6 ? fmt(n / 1e6, 2) + 'M' : fmt(n, 0);
+};
+const mktUsd = n => n == null ? '—' : n >= 1e6 ? mktBig(n) : n >= 1000 ? fmt(n, 0) : n >= 1 ? fmt(n, 2) : n.toLocaleString('vi-VN', { maximumSignificantDigits: 4 });
+function mktSymbols() {
+  const list = [coin, 'BTC', 'ETH', 'BNB', 'SOL', ...reg.list.map(p => p.coin)];
+  return [...new Set(list)].slice(0, 10);
+}
+async function mktLoad(force) {
+  const syms = mktSymbols(), cacheKey = MKT_KEY + '.' + syms.join(',');
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(cacheKey)); } catch (e) {}
+  if (!force && cached && Date.now() - cached.t < MKT_TTL) return { ...cached, fresh: true };
+  const url = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=vnd&symbols=' + syms.map(x => x.toLowerCase()).join(',') +
+    '&include_tokens=top&order=market_cap_desc&per_page=50&sparkline=true&price_change_percentage=24h,7d,30d';
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+    const res = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+    clearTimeout(t);
+    if (!res.ok) throw new Error(res.status);
+    const rows = await res.json();
+    if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
+    const out = { t: Date.now(), rows };
+    try { localStorage.setItem(cacheKey, JSON.stringify(out)); } catch (e) {}
+    return out;
+  } catch (e) {
+    if (cached) return { ...cached, stale: true };
+    throw e;
+  }
+}
+function mktDaily(row) {
+  const p = row.sparkline_in_7d?.price;
+  if (!Array.isArray(p) || p.length < 48) return null;
+  const end = p.length - 1, out = [];
+  for (let k = 6; k >= 0; k--) {
+    const b = end - 24 * k, a = Math.max(0, b - 24);
+    if (b <= 0 || !p[a]) continue;
+    out.push({ k, pct: (p[b] / p[a] - 1) * 100 });
+  }
+  return out;
+}
+function mktRender(data) {
+  const me = coin.toLowerCase(), rows = data.rows;
+  const mine = rows.find(r => r.symbol === me);
+  const body = $('mktBody');
+  if (!mine) { body.replaceChildren(el('p', 'meta', `Chưa tìm thấy dữ liệu thị trường cho ${coin}.`)); return; }
+  const kids = [];
+  const head = el('div', 'mkthead'), hl = el('div'), c24 = mine.price_change_percentage_24h_in_currency ?? mine.price_change_percentage_24h;
+  hl.append(el('small', '', `${mine.name} · Hạng #${mine.market_cap_rank ?? '—'}`), el('b', '', mktUsd(mine.current_price) + ' ₫'));
+  head.append(hl, el('span', 'mchip ' + mktTone(c24), mktPct(c24) + ' 24h'));
+  kids.push(head);
+  const list = el('div', 'mktlist');
+  const line = (label, value, chg, n) => {
+    const r = el('div', 'ml'), v = el('span', 'mv');
+    r.style.setProperty('--n', n);
+    v.append(el('b', '', value));
+    if (chg !== undefined) v.append(el('em', 'pc ' + mktTone(chg), mktPct(chg)));
+    r.append(el('span', 'mlab', label), v);
+    list.append(r);
+  };
+  const vol = mine.total_volume, cap = mine.market_cap;
+  line('Vốn hóa thị trường', mktBig(cap) + ' ₫', mine.market_cap_change_percentage_24h, 0);
+  line('Khối lượng (24 giờ)', mktBig(vol) + ' ₫', undefined, 1);
+  line('Khối lượng/Vốn hóa (24h)', cap ? fmt(vol / cap * 100, 2) + '%' : '—', undefined, 2);
+  line('Giá trị pha loãng hoàn toàn (FDV)', mktBig(mine.fully_diluted_valuation) + ' ₫', undefined, 3);
+  line('Lượng cung lưu hành', mktBig(mine.circulating_supply) + ' ' + coin, undefined, 4);
+  line('Tổng cung', mktBig(mine.total_supply) + ' ' + coin, undefined, 5);
+  line('Nguồn cung tối đa', mine.max_supply ? mktBig(mine.max_supply) + ' ' + coin : 'Không giới hạn', undefined, 6);
+  kids.push(list);
+  const maxS = mine.max_supply || mine.total_supply;
+  if (mine.circulating_supply && maxS) {
+    const share = Math.min(100, mine.circulating_supply / maxS * 100), box = el('div', 'mktsup'), bar = el('div', 'bar'), fill = el('i');
+    bar.append(fill);
+    const r1 = el('div', 'row');
+    r1.append(el('span', '', `Đã lưu hành ${fmt(share, 1)}%`), el('span', '', `Còn ${fmt(100 - share, 1)}% chưa mở`));
+    box.append(el('b', '', 'Nguồn cung đã lưu hành'), bar, r1);
+    kids.push(box);
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = share + '%'; }));
+  }
+  // so sánh với coin khác
+  const order = [mine, ...rows.filter(r => r.symbol !== me)];
+  const cmp = el('div', 'mkcmp');
+  const hdr = el('div', 'mr');
+  ['Coin', '24h', '7 ngày', '30 ngày'].forEach(t => hdr.append(el('span', '', t)));
+  cmp.append(hdr);
+  order.forEach(r => {
+    const row = el('div', 'mr' + (r === mine ? ' me' : '')), nm = el('span');
+    nm.append(el('b', '', r.symbol.toUpperCase()), el('small', '', mktUsd(r.current_price) + ' ₫'));
+    row.append(nm);
+    [r.price_change_percentage_24h_in_currency ?? r.price_change_percentage_24h, r.price_change_percentage_7d_in_currency, r.price_change_percentage_30d_in_currency]
+      .forEach(v => row.append(el('span', 'pc ' + mktTone(v), mktPct(v))));
+    cmp.append(row);
+  });
+  kids.push(el('h4', '', 'So sánh biến động với coin khác'), cmp);
+  const btc = rows.find(r => r.symbol === 'btc');
+  if (btc && me !== 'btc') {
+    const d1 = c24 - (btc.price_change_percentage_24h_in_currency ?? btc.price_change_percentage_24h);
+    const d7 = (mine.price_change_percentage_7d_in_currency ?? 0) - (btc.price_change_percentage_7d_in_currency ?? 0);
+    const w = d => `${d >= 0 ? 'mạnh hơn' : 'yếu hơn'} BTC ${fmt(Math.abs(d), 2)} điểm %`;
+    kids.push(el('p', 'mktver', `24h: ${coin} ${w(d1)}. 7 ngày: ${coin} ${w(d7)}.`));
+  }
+  // từng ngày
+  const dm = mktDaily(mine), db = btc && me !== 'btc' ? mktDaily(btc) : null;
+  if (dm && dm.length) {
+    const W = 340, H = 150, T = 14, B = 22, L = 6, R = 6, n = dm.length;
+    const all = dm.map(x => x.pct).concat(db ? db.map(x => x.pct) : []);
+    const mx = Math.max(1, ...all.map(Math.abs)), mid = T + (H - T - B) / 2, half = (H - T - B) / 2 - 8, gw = (W - L - R) / n;
+    const svg = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biến động từng ngày"><line class="zl" x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}"/>`];
+    dm.forEach((x, i) => {
+      const cx = L + gw * i + gw / 2, bw = db ? 13 : 20;
+      const bar = (pct, cls, dx) => { const h = Math.abs(pct) / mx * half, y = pct >= 0 ? mid - h : mid; return `<rect class="${cls}" x="${(cx + dx).toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${Math.max(1.5, h).toFixed(1)}" rx="3"/>`; };
+      svg.push(bar(x.pct, 'b1', db ? -bw - 1 : -bw / 2));
+      const y2 = db?.find(q => q.k === x.k);
+      if (y2) svg.push(bar(y2.pct, 'b2', 1));
+      const d = new Date(Date.now() - x.k * 864e5);
+      svg.push(`<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle">${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}</text>`);
+      const ty = x.pct >= 0 ? mid - Math.abs(x.pct) / mx * half - 3 : mid + Math.abs(x.pct) / mx * half + 10;
+      svg.push(`<text x="${(cx + (db ? -bw / 2 - .5 : 0)).toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" style="fill:${x.pct >= 0 ? '#0B7A43' : '#C0262D'}">${fmt(x.pct, 1)}</text>`);
+    });
+    svg.push('</svg>');
+    const box = el('div', 'mktdays');
+    box.innerHTML = svg.join('');
+    const leg = el('div', 'mktleg');
+    leg.innerHTML = `<span><i class="b1" style="background:var(--blue)"></i>${coin}</span>` + (db ? '<span><i style="background:#F2A516"></i>BTC</span>' : '') + '<span>% thay đổi mỗi ngày</span>';
+    kids.push(el('h4', '', 'Biến động từng ngày (7 ngày gần nhất)'), box, leg);
+  }
+  body.replaceChildren(...kids);
+  const when = new Date(data.t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  $('mktNote').textContent = (data.stale ? 'Mất mạng, dữ liệu cũ lúc ' : 'Dữ liệu CoinGecko lúc ') + when;
+}
+async function mktOpen(force) {
+  if (mktBusy) return;
+  mktBusy = true;
+  const box = $('mktDlg');
+  if (!box.open) {
+    const look = getComputedStyle(panels[current]);
+    ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+    clearTimeout(mktClosing); mktClosing = null; box.classList.remove('closing');
+    $('mktTitle').textContent = 'Thị trường ' + coin;
+    $('mktBody').replaceChildren(el('p', 'meta', 'Đang tải dữ liệu…'));
+    $('mktNote').textContent = '';
+    box.showModal();
+  }
+  try { mktRender(await mktLoad(force)); }
+  catch (e) { $('mktBody').replaceChildren(el('p', 'error', 'Không tải được dữ liệu thị trường (mạng chậm hoặc nguồn đang giới hạn). Bấm Làm mới để thử lại.')); $('mktNote').textContent = ''; }
+  mktBusy = false;
+}
+function mktClose() {
+  const box = $('mktDlg');
+  if (!box.open || mktClosing) return;
+  box.classList.add('closing');
+  mktClosing = setTimeout(() => { mktClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+}
+$('mktOpen').onclick = () => mktOpen(false);
+$('mktReload').onclick = () => mktOpen(true);
+$('mktX').onclick = mktClose;
+$('mktDlg').addEventListener('cancel', e => { e.preventDefault(); mktClose(); });
 function openDca() {
   const box = $('dcaDlg'), look = getComputedStyle(panels[current]);
   ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
