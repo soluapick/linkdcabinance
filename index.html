@@ -729,6 +729,33 @@ x-coin{display:inline}
 .sigbar u{position:absolute;top:-2px;width:2px;height:14px;background:rgba(255,255,255,.85);text-decoration:none;transform:translateX(-50%)}
 .sigscale{display:flex;justify-content:space-between;margin-top:6px;font-size:11.5px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
 .sigscale span:nth-child(2){color:var(--ink)}
+.sigrow{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s,background-color .2s}
+.sigrow:active{background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.sigrow.open{border-color:var(--blue)}
+.sigtop b::after{content:"›";display:inline-block;margin-left:7px;color:var(--blue);font-weight:800;transition:transform .25s var(--ease)}
+.sigrow.open .sigtop b::after{transform:rotate(90deg)}
+.sigdet{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);animation:rise .3s var(--ease)}
+.sigdet[hidden]{display:none}
+.sigchart{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}
+.sigchart:active{cursor:grabbing}
+.sigchart svg{display:block;width:100%;height:auto}
+.sigback{display:block;margin:2px auto 6px;border:0;border-radius:99px;padding:6px 14px;font:700 12.5px inherit;font-family:inherit;color:var(--blue-deep);background:var(--blue-soft);cursor:pointer}
+.sighint{margin:0 0 8px;font-size:11.5px;color:var(--muted);font-weight:600}
+.sigchart rect{stroke:none}
+.sigchart .gl{stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:1}
+.sigchart text{stroke:none;font-size:9px;fill:var(--muted);font-weight:600}
+.sigchart .bu,.sigchart .bm,.sigchart .bd{fill:none;stroke-width:1.6;stroke-linejoin:round}
+.sigchart .bu{stroke:#8B7CF6}.sigchart .bm{stroke:#F2A516}.sigchart .bd{stroke:#3BA7D9}
+.sigchart .lv{stroke:#0B7A43;stroke-width:1.2;stroke-dasharray:4 3}
+.sigleg{display:flex;gap:14px;font-size:11.5px;font-weight:700;color:var(--muted);margin:2px 0 8px}
+.sigleg span{display:inline-flex;align-items:center;gap:5px}
+.sigleg i{width:14px;height:3px;border-radius:2px}
+.siggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px}
+.siggrid small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.siggrid b{display:block;font-size:13.5px;font-variant-numeric:tabular-nums}
+.siggrid b.up{color:#0B7A43}.siggrid b.down{color:#C0262D}
+:root[data-theme="dark"] .siggrid b.up{color:#5EE0A8}:root[data-theme="dark"] .siggrid b.down{color:#FF8F95}
+.sigadv{margin:10px 0 0;font-size:13px;line-height:1.4;font-weight:600}
 #mktDlg::before{display:none}
 #mktDlg[open]{animation:rise .3s var(--ease)}
 #mktDlg.closing{animation:sheetDown .22s ease-in forwards}
@@ -2309,9 +2336,9 @@ async function sigLoad() {
   const get = async iv => {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
     try {
-      const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${coin}USDT&interval=${iv}&limit=40`, { signal: ctl.signal, cache: 'no-store' });
+      const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${coin}USDT&interval=${iv}&limit=240`, { signal: ctl.signal, cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
-      return (await r.json()).map(k => ({ t: +k[0], c: +k[4] }));
+      return (await r.json()).map(k => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] }));
     } finally { clearTimeout(t); }
   };
   const all = await Promise.all(SIG_TFS.map(([iv]) => get(iv)));
@@ -2319,8 +2346,9 @@ async function sigLoad() {
   return SIG_TFS.map(([iv, name], i) => {
     const rows = all[i].slice();
     if (rows.length < PERIOD) return { iv, name, none: true };
-    rows[rows.length - 1] = { ...rows[rows.length - 1], c: now };
-    const b = bollinger(rows)[rows.length - 1];
+    const lastR = rows[rows.length - 1];
+    rows[rows.length - 1] = { ...lastR, c: now, h: Math.max(lastR.h, now), l: Math.min(lastR.l, now) };
+    const series = bollinger(rows), b = series[rows.length - 1];
     const half = b.up - b.mid, pb = (now - b.dn) / ((b.up - b.dn) || 1);
     let zone;
     if (now < b.dn) zone = 'below';
@@ -2328,8 +2356,74 @@ async function sigLoad() {
     else if (now <= b.mid + half * 0.2) zone = 'nearmid';
     else if (now <= b.up) zone = 'high';
     else zone = 'above';
-    return { iv, name, now, ...b, pb, zone };
+    return { iv, name, now, ...b, pb, zone, rows, series };
   });
+}
+function sigDetail(r) {
+  const W = 340, H = 190, L = 6, Rr = 46, T = 10, B = 18, MINN = 10, MAXN = Math.min(120, r.rows.length);
+  const st = { n: Math.min(40, MAXN), off: 0 };
+  const total = r.rows.length;
+  const f = t => { const d = new Date(t); return r.iv === '1d' ? `${two(d.getDate())}/${two(d.getMonth() + 1)}` : r.iv === '4h' ? `${two(d.getDate())}/${two(d.getMonth() + 1)} ${two(d.getHours())}h` : `${two(d.getHours())}:${two(d.getMinutes())}`; };
+  const svgOf = () => {
+    const n = Math.round(st.n), end = total - Math.round(st.off), start = Math.max(0, end - n);
+    const rows = r.rows.slice(start, end), ser = r.series.slice(start, end), N = rows.length;
+    let hi = -Infinity, lo = Infinity;
+    rows.forEach((k, i) => { hi = Math.max(hi, k.h, ser[i]?.up ?? -Infinity); lo = Math.min(lo, k.l, ser[i]?.dn ?? Infinity); });
+    const pad = (hi - lo) * .06 || hi * .01; hi += pad; lo -= pad;
+    const cw = (W - L - Rr) / n, y = v => T + (hi - v) / (hi - lo) * (H - T - B), x = i => L + cw * (i + .5 + (n - N));
+    const line = key => ser.map((b, i) => b ? (i && ser[i - 1] ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(b[key]).toFixed(1) : '').join('');
+    const g = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Nến và BOLL khung ${r.name}">`];
+    for (let q = 0; q <= 3; q++) { const yy = T + q * (H - T - B) / 3; g.push(`<line class="gl" x1="${L}" x2="${W - Rr}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}"/><text x="${W - Rr + 4}" y="${(yy + 3).toFixed(1)}">${fmtPrice(hi - q * (hi - lo) / 3)}</text>`); }
+    g.push(`<path class="bu" d="${line('up')}"/><path class="bm" d="${line('mid')}"/><path class="bd" d="${line('dn')}"/>`);
+    const bw = Math.max(1, cw * .64);
+    rows.forEach((k, i) => {
+      const up = k.c >= k.o, c = up ? '#12A594' : '#E5484D', top = y(Math.max(k.o, k.c)), bh = Math.max(1.2, Math.abs(y(k.o) - y(k.c)));
+      g.push(`<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${y(k.h).toFixed(1)}" y2="${y(k.l).toFixed(1)}" stroke="${c}" stroke-width="${cw > 5 ? 1.2 : .8}"/><rect x="${(x(i) - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="${cw > 5 ? 1 : 0}" fill="${c}"/>`);
+    });
+    if (r.now >= lo && r.now <= hi) {
+      const py = y(r.now);
+      g.push(`<line class="lv" x1="${L}" x2="${W - Rr}" y1="${py.toFixed(1)}" y2="${py.toFixed(1)}"/><rect x="${W - Rr}" y="${(py - 8).toFixed(1)}" width="${Rr - 2}" height="16" rx="4" fill="#0B7A43"/><text x="${W - Rr + 4}" y="${(py + 3.5).toFixed(1)}" style="fill:#fff;font-weight:800">${fmtPrice(r.now)}</text>`);
+    }
+    g.push(`<text x="${L}" y="${H - 4}">${f(rows[0].t)}</text><text x="${W - Rr}" y="${H - 4}" text-anchor="end">${f(rows[rows.length - 1].t)}</text></svg>`);
+    return g.join('');
+  };
+  const d = el('div', 'sigdet'), ch = el('div', 'sigchart');
+  const back = el('button', 'sigback', 'Về nến mới nhất'); back.type = 'button'; back.hidden = true;
+  const draw = () => { ch.innerHTML = svgOf(); back.hidden = Math.round(st.off) === 0; };
+  const clamp = () => { st.n = Math.max(MINN, Math.min(MAXN, st.n)); st.off = Math.max(0, Math.min(total - Math.round(st.n), st.off)); };
+  draw();
+  const pts = new Map(); let lastX = 0, pinch = 0;
+  const width = () => ch.getBoundingClientRect().width || 1;
+  const cwPx = () => width() * (W - L - Rr) / W / st.n;
+  ch.addEventListener('pointerdown', e => { pts.set(e.pointerId, e); try { ch.setPointerCapture(e.pointerId); } catch (x) {} lastX = e.clientX; if (pts.size === 2) { const [p, q] = [...pts.values()]; pinch = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY); } });
+  ch.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, e);
+    if (pts.size >= 2) {
+      const [p, q] = [...pts.values()], dist = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY);
+      if (pinch > 0 && dist > 0) { st.n = st.n * pinch / dist; pinch = dist; }
+    } else {
+      st.off += (e.clientX - lastX) / cwPx(); lastX = e.clientX;
+    }
+    clamp(); draw();
+  });
+  const up = e => { pts.delete(e.pointerId); pinch = 0; const rest = [...pts.values()][0]; if (rest) lastX = rest.clientX; };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => ch.addEventListener(n, up));
+  ch.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) st.off += e.deltaX / cwPx(); else st.n *= e.deltaY > 0 ? 1.12 : 1 / 1.12; clamp(); draw(); }, { passive: false });
+  ch.addEventListener('dblclick', () => { st.n = Math.min(40, MAXN); st.off = 0; draw(); });
+  back.onclick = e => { e.stopPropagation(); st.off = 0; draw(); };
+  ch.addEventListener('click', e => e.stopPropagation());
+  const leg = el('div', 'sigleg');
+  leg.innerHTML = '<span><i style="background:#8B7CF6"></i>Trên</span><span><i style="background:#F2A516"></i>Giữa</span><span><i style="background:#3BA7D9"></i>Dưới</span>';
+  const pc = v => (v >= 0 ? '+' : '') + fmt(v, 2) + '%';
+  const dm = (r.now / r.mid - 1) * 100, dd = (r.now / r.dn - 1) * 100, du = (r.now / r.up - 1) * 100, bw = (r.up - r.dn) / r.mid * 100;
+  const cell = (a, b, cls) => { const c = el('div'); c.append(el('small', '', a), el('b', cls || '', b)); return c; };
+  const grid = el('div', 'siggrid');
+  grid.append(cell('Giá hiện tại', fmtPrice(r.now)), cell('Cách boll giữa', pc(dm), dm <= 0 ? 'up' : 'down'), cell('Cách boll dưới', pc(dd)), cell('Cách boll trên', pc(du)), cell('Độ rộng band', fmt(bw, 2) + '%'), cell('Vị trí %B', fmt(r.pb * 100, 0) + '%'));
+  const adv = { below: 'Giá nằm dưới boll dưới: vùng mua sâu, nhưng giá có thể còn rơi nhanh.', low: 'Giá giữa boll giữa và dưới: đúng vùng bạn hay mua.', nearmid: 'Giá vừa trên boll giữa: nếu giảm xuống boll giữa là vào vùng mua.', high: 'Giá giữa boll giữa và trên: vùng bạn hay bán.', above: 'Giá vượt boll trên: vùng bán, dễ bị kéo ngược về boll giữa.' }[r.zone];
+  const hint = el('p', 'sighint', 'Kéo để di chuyển · hai ngón để phóng to, thu nhỏ');
+  d.append(ch, back, leg, hint, grid, el('p', 'sigadv', adv));
+  return d;
 }
 function sigRender(res) {
   const ok = res.filter(r => !r.none);
@@ -2358,9 +2452,13 @@ function sigRender(res) {
     const sc = el('div', 'sigscale');
     sc.append(el('span', '', 'Dưới ' + fmtPrice(r.dn)), el('span', '', 'Giữa ' + fmtPrice(r.mid)), el('span', '', 'Trên ' + fmtPrice(r.up)));
     row.append(top, bar, sc);
+    const det = sigDetail(r); det.hidden = true; det.addEventListener('click', e => e.stopPropagation()); row.append(det);
+    row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-expanded', 'false');
+    const flip = () => { const o = det.hidden; det.hidden = !o; row.classList.toggle('open', o); row.setAttribute('aria-expanded', String(o)); if (o) setTimeout(() => row.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }), 50); };
+    row.onclick = flip; row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } };
     kids.push(row);
   });
-  kids.push(el('p', 'meta', 'Gợi ý chỉ dựa trên BOLL(20, 2) của 4 khung, theo thói quen mua dưới boll giữa, bán trên boll giữa. Không phải lời khuyên đầu tư.'));
+  kids.push(el('p', 'meta', 'Bấm vào từng khung để xem biểu đồ và chi tiết. Gợi ý chỉ dựa trên BOLL(20, 2) của 4 khung, theo thói quen mua dưới boll giữa, bán trên boll giữa. Không phải lời khuyên đầu tư.'));
   $('sigBody').replaceChildren(...kids);
   $('sigNote').textContent = 'Binance lúc ' + new Date().toLocaleTimeString('vi-VN');
 }
