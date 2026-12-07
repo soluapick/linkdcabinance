@@ -2594,9 +2594,9 @@ $('sigX').onclick = sigClose;
 $('scX').onclick = sigChartClose;
 $('sigChartDlg').addEventListener('cancel', e => { e.preventDefault(); sigChartClose(); });
 $('sigDlg').addEventListener('cancel', e => { e.preventDefault(); sigClose(); });
-/* ===== Gợi ý mua/bán theo BOLL 15p · 1h · 4h · 1 ngày ===== */
+/* ===== Gợi ý mua/bán theo BOLL 15p · 1h · 4h · 1 ngày · 1 tuần ===== */
 let sigBusy = false, sigClosing = null;
-const SIG_TFS = [['15m', '15 phút'], ['1h', '1 giờ'], ['4h', '4 giờ'], ['1d', '1 ngày']];
+const SIG_TFS = [['15m', '15 phút'], ['1h', '1 giờ'], ['4h', '4 giờ'], ['1d', '1 ngày'], ['1w', '1 tuần']];
 async function sigLoad() {
   const get = async iv => {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
@@ -2673,10 +2673,10 @@ function sigRender(res) {
   const near = ok.filter(r => r.zone === 'nearmid').length;
   const now = ok[0]?.now, kids = [];
   let cls = 'wait', title = 'Chưa rõ vùng', txt = 'Các khung đang lệch nhau, nên chờ giá rõ hơn.';
-  if (buy >= 3) { cls = 'buy'; title = 'Vùng mua'; txt = `${buy}/4 khung có giá từ boll giữa trở xuống. Hợp vùng bạn hay vào lệnh.`; }
-  else if (buy === 2 && sell <= 1) { cls = 'buy'; title = 'Có thể cân nhắc mua'; txt = `${buy}/4 khung đang ở nửa dưới boll. Khung còn lại chưa xác nhận.`; }
-  else if (sell >= 3) { cls = 'sell'; title = 'Vùng bán'; txt = `${sell}/4 khung có giá trên boll giữa. Hợp vùng bạn hay chốt lời.`; }
-  else if (sell === 2 && buy <= 1) { cls = 'sell'; title = 'Có thể cân nhắc bán'; txt = `${sell}/4 khung đang ở nửa trên boll. Khung còn lại chưa xác nhận.`; }
+  if (buy >= 3) { cls = 'buy'; title = 'Vùng mua'; txt = `${buy}/${ok.length} khung có giá từ boll giữa trở xuống. Hợp vùng bạn hay vào lệnh.`; }
+  else if (buy === 2 && sell <= 1) { cls = 'buy'; title = 'Có thể cân nhắc mua'; txt = `${buy}/${ok.length} khung đang ở nửa dưới boll. Khung còn lại chưa xác nhận.`; }
+  else if (sell >= 3) { cls = 'sell'; title = 'Vùng bán'; txt = `${sell}/${ok.length} khung có giá trên boll giữa. Hợp vùng bạn hay chốt lời.`; }
+  else if (sell === 2 && buy <= 1) { cls = 'sell'; title = 'Có thể cân nhắc bán'; txt = `${sell}/${ok.length} khung đang ở nửa trên boll. Khung còn lại chưa xác nhận.`; }
   if (near && cls !== 'sell' && buy + near >= 3 && buy < 3) txt += ` ${near} khung đang sát boll giữa, sắp vào vùng mua.`;
   const v = el('div', 'sigv ' + cls);
   v.append(el('small', '', `${coin}/USDT · ${now ? '$' + fmtPrice(now) : '—'}`), el('b', '', title), el('p', '', txt));
@@ -2697,7 +2697,7 @@ function sigRender(res) {
     row.onclick = () => sigChartOpen(r); row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sigChartOpen(r); } };
     kids.push(row);
   });
-  kids.push(el('p', 'meta', 'Bấm vào từng khung để mở biểu đồ. Gợi ý chỉ dựa trên BOLL(20, 2) của 4 khung, theo thói quen mua dưới boll giữa, bán trên boll giữa. Không phải lời khuyên đầu tư.'));
+  kids.push(el('p', 'meta', 'Bấm vào từng khung để mở biểu đồ. Gợi ý chỉ dựa trên BOLL(20, 2) của 5 khung (15 phút, 1 giờ, 4 giờ, ngày, tuần), theo thói quen mua dưới boll giữa, bán trên boll giữa. Không phải lời khuyên đầu tư.'));
   $('sigBody').replaceChildren(...kids);
   $('sigNote').textContent = 'Binance lúc ' + new Date().toLocaleTimeString('vi-VN');
 }
@@ -2710,7 +2710,7 @@ async function sigOpen() {
     ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
     clearTimeout(sigClosing); sigClosing = null; box.classList.remove('closing');
     $('sigTitle').textContent = 'Gợi ý ' + coin;
-    $('sigBody').replaceChildren(el('p', 'meta', 'Đang xem BOLL 4 khung…'));
+    $('sigBody').replaceChildren(el('p', 'meta', 'Đang xem BOLL 5 khung…'));
     $('sigNote').textContent = '';
     box.showModal();
   }
