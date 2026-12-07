@@ -553,6 +553,10 @@ x-coin{display:inline}
 .wtotal{font-size:clamp(27px,8.4vw,36px);font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .wpnl{display:inline-block;margin:4px 0 10px;padding:5px 11px;border-radius:99px;background:var(--blue-soft);font-size:15px;font-weight:800;color:var(--muted)}
 .wpnl.gain{background:#DDF5E8;color:#0A6B35}
+.order .bal{display:flex;align-items:center;gap:9px;margin-top:9px;padding:9px 11px;border-radius:12px;background:var(--blue-soft);color:var(--blue-deep);font-size:14px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s}
+.order .bal input{width:20px;height:20px;flex:none;accent-color:var(--blue);margin:0}
+.order .bal.on{background:color-mix(in srgb,var(--blue) 20%,transparent)}
+.order .balnote{margin-top:6px;font-size:13px;font-weight:600;color:var(--blue-deep)}
 .order .pl strong{font-size:15px}.order .pl .up{color:#0A6B35}.order .pl .dn{color:#A91F16}
 :root[data-theme="dark"] .order .pl .up{color:#6FE3A5}:root[data-theme="dark"] .order .pl .dn{color:#FF8A80}
 .wpnl.loss{background:#FDE4E2;color:#A91F16}
@@ -1820,6 +1824,31 @@ function el(tag, cls, text) {
   return e;
 }
 
+/* ===== Cân đối: lấy lời đã chốt gỡ lỗ cho từng lệnh đang giữ (chỉ để xem, không ghi vào sổ) ===== */
+const BAL_KEY = 'linkdca.v1.balance.';
+const balIds = () => { try { const a = JSON.parse(localStorage.getItem(BAL_KEY + coin)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const balSave = a => { try { localStorage.setItem(BAL_KEY + coin, JSON.stringify(a)); } catch (e) {} };
+function balCalc() {
+  const rp = replay(data), pool = Math.max(0, rp.sales.reduce((a, x) => a + x.pnl, 0) - usedProfit(data));
+  const open = openLots(rp.lots), map = new Map();
+  let left = pool;
+  for (const id of balIds()) {
+    const l = open.find(x => x.id === id);
+    if (!l || !livePrice) continue;
+    const g = l.qty * livePrice - l.cost, use = g < 0 ? Math.min(-g, left) : 0;
+    map.set(id, use); left -= use;
+  }
+  return { map, left, pool, used: pool - left };
+}
+function balToggle(id, on) {
+  const a = balIds().filter(x => x !== id);
+  if (on) a.push(id);
+  balSave(a);
+  const sc = $('heldList').scrollTop;
+  ovShown = null; render();
+  if ($('held').open) { renderHeld(); $('heldList').scrollTop = sc; }
+}
+
 function card(lot, withActions) {
   const c = el('article', isSold(lot) ? 'order sold' : 'order');
   c.dataset.id = lot.id;
@@ -1831,9 +1860,21 @@ function card(lot, withActions) {
   mid.append(el('span', '', fmtQty(lot.qty) + ' ' + coin), el('span', '', showTime(lot.time)));
   c.append(top, mid);
   if (!withActions && !isSold(lot) && livePrice) {
-    const g = lot.qty * livePrice - lot.cost, pl = el('div', 'row meta pl');
-    pl.append(el('span', '', 'Lời / lỗ tạm tính'), el('strong', g > .005 ? 'up' : g < -.005 ? 'dn' : '', signed(g)));
+    const g0 = lot.qty * livePrice - lot.cost, bal = balCalc(), ticked = bal.map.has(lot.id), use = bal.map.get(lot.id) || 0, g = g0 + use, pl = el('div', 'row meta pl');
+    pl.append(el('span', '', ticked && use > 0 ? 'Lời / lỗ sau cân đối' : 'Lời / lỗ tạm tính'), el('strong', g > .005 ? 'up' : g < -.005 ? 'dn' : '', signed(g)));
     c.append(pl);
+    if (g0 < -0.005 || ticked) {
+      if (ticked || bal.left > 0.005) {
+        const lab = el('label', 'bal' + (ticked ? ' on' : '')), cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.checked = ticked;
+        cb.onchange = () => balToggle(lot.id, cb.checked);
+        lab.append(cb, el('span', '', 'Cân đối bằng lời đã chốt'));
+        c.append(lab);
+        if (ticked) c.append(el('div', 'meta balnote', use > 0.005 ? `Gỡ ${fmt(use)} USDT từ lời · lời đã chốt còn ${fmt(bal.left)} USDT` : `Lệnh này không lỗ · lời đã chốt còn ${fmt(bal.left)} USDT`));
+      } else if (bal.pool <= 0.005) {
+        // chưa có lời đã chốt thì không hiện tuỳ chọn
+      }
+    }
   }
   if (lot.fromProfit) c.append(el('div', 'meta', `Trích lời ${fmt(lot.fromProfit)} USDT`));
   if (lot.note) c.append(el('div', 'meta', lot.note));
@@ -1857,8 +1898,8 @@ let chartReady = false, ovShown = null;
 let heldClosing = null;
 function renderHeld() {
   const open = openLots([...replay(data).lots].reverse().sort((a, b) => b.time.localeCompare(a.time))), t = totals(open);
-  const g = livePrice ? t.qty * livePrice - t.cost : null;
-  $('heldSum').textContent = `${open.length} lệnh · ${fmtQty(t.qty)} ${coin} · Vốn ${fmt(t.cost)} USDT` + (g === null ? '' : ' · Lời/lỗ ' + signed(g));
+  const bal = balCalc(), g = livePrice ? t.qty * livePrice - t.cost + bal.used : null;
+  $('heldSum').textContent = `${open.length} lệnh · ${fmtQty(t.qty)} ${coin} · Vốn ${fmt(t.cost)} USDT` + (g === null ? '' : ' · Lời/lỗ ' + signed(g) + (bal.used > 0.005 ? ' (đã cân đối)' : ''));
   $('heldList').replaceChildren(...(open.length ? open.map(l => card(l, false)) : [el('p', 'meta', 'Không có lệnh đang giữ.')]));
 }
 function openHeld() {
