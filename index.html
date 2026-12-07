@@ -553,6 +553,14 @@ x-coin{display:inline}
 .wtotal{font-size:clamp(27px,8.4vw,36px);font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .wpnl{display:inline-block;margin:4px 0 10px;padding:5px 11px;border-radius:99px;background:var(--blue-soft);font-size:15px;font-weight:800;color:var(--muted)}
 .wpnl.gain{background:#DDF5E8;color:#0A6B35}
+.ovbal{margin:10px 0 0;font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border-radius:10px;padding:6px 10px;display:inline-block}
+.order.rec{opacity:.82;border-style:dashed}
+.balsum{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;margin-bottom:12px;padding:12px 14px;border-radius:16px;background:var(--blue-soft);border-left:4px solid var(--blue)}
+.balsum h4{grid-column:1/-1;margin:0;font-size:15px;color:var(--blue-deep)}
+.balsum small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.balsum strong{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.balsum .up{color:#0A6B35}.balsum .dn{color:#A91F16}
+:root[data-theme="dark"] .balsum .up{color:#6FE3A5}:root[data-theme="dark"] .balsum .dn{color:#FF8A80}
 .order .bal{display:flex;align-items:center;gap:9px;margin-top:9px;padding:9px 11px;border-radius:12px;background:var(--blue-soft);color:var(--blue-deep);font-size:14px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s}
 .order .bal input{width:20px;height:20px;flex:none;accent-color:var(--blue);margin:0}
 .order .bal.on{background:color-mix(in srgb,var(--blue) 20%,transparent)}
@@ -1069,6 +1077,7 @@ x-coin{display:inline}
           <div class="label">Vốn đang giữ <x-coin>LINK</x-coin></div>
           <div class="value" id="ovCost">0 USDT</div>
           <button type="button" class="chip" id="ovCount" aria-haspopup="dialog">0 lệnh đang giữ</button>
+          <p class="ovbal" id="ovBal" hidden></p>
         </div>
         <div class="grid">
           <div class="card"><div class="label"><x-coin>LINK</x-coin> đang giữ</div><div class="value" id="ovQty">0</div></div>
@@ -1831,14 +1840,14 @@ const balSave = a => { try { localStorage.setItem(BAL_KEY + coin, JSON.stringify
 function balCalc() {
   const rp = replay(data), pool = Math.max(0, rp.sales.reduce((a, x) => a + x.pnl, 0) - usedProfit(data));
   const open = openLots(rp.lots), map = new Map();
-  let left = pool;
+  let left = pool, rec = 0, qty = 0, cost = 0;
   for (const id of balIds()) {
     const l = open.find(x => x.id === id);
     if (!l || !livePrice) continue;
-    const g = l.qty * livePrice - l.cost, use = g < 0 ? Math.min(-g, left) : 0;
-    map.set(id, use); left -= use;
+    const value = l.qty * livePrice, g = value - l.cost, use = g < 0 ? Math.min(-g, left) : 0;
+    map.set(id, { use, value, loss: g < 0 ? -g : 0 }); left -= use; rec += value + use; qty += l.qty; cost += l.cost;
   }
-  return { map, left, pool, used: pool - left };
+  return { map, left, pool, used: pool - left, rec, qty, cost };
 }
 function balToggle(id, on) {
   const a = balIds().filter(x => x !== id);
@@ -1860,19 +1869,23 @@ function card(lot, withActions) {
   mid.append(el('span', '', fmtQty(lot.qty) + ' ' + coin), el('span', '', showTime(lot.time)));
   c.append(top, mid);
   if (!withActions && !isSold(lot) && livePrice) {
-    const g0 = lot.qty * livePrice - lot.cost, bal = balCalc(), ticked = bal.map.has(lot.id), use = bal.map.get(lot.id) || 0, g = g0 + use, pl = el('div', 'row meta pl');
-    pl.append(el('span', '', ticked && use > 0 ? 'Lời / lỗ sau cân đối' : 'Lời / lỗ tạm tính'), el('strong', g > .005 ? 'up' : g < -.005 ? 'dn' : '', signed(g)));
+    const g = lot.qty * livePrice - lot.cost, bal = balCalc(), rec = bal.map.get(lot.id), pl = el('div', 'row meta pl');
+    if (rec) {
+      c.classList.add('rec');
+      pl.append(el('span', '', 'Đã thu hồi vốn'), el('strong', 'up', '+' + fmt(rec.value + rec.use) + ' USDT'));
+    } else pl.append(el('span', '', 'Lời / lỗ tạm tính'), el('strong', g > .005 ? 'up' : g < -.005 ? 'dn' : '', signed(g)));
     c.append(pl);
-    if (g0 < -0.005 || ticked) {
-      if (ticked || bal.left > 0.005) {
-        const lab = el('label', 'bal' + (ticked ? ' on' : '')), cb = document.createElement('input');
-        cb.type = 'checkbox'; cb.checked = ticked;
+    if (g < -0.005 || rec) {
+      if (rec || bal.left > 0.005) {
+        const lab = el('label', 'bal' + (rec ? ' on' : '')), cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.checked = !!rec;
         cb.onchange = () => balToggle(lot.id, cb.checked);
-        lab.append(cb, el('span', '', 'Cân đối bằng lời đã chốt'));
+        lab.append(cb, el('span', '', 'Thu hồi lệnh bằng lời đã chốt'));
         c.append(lab);
-        if (ticked) c.append(el('div', 'meta balnote', use > 0.005 ? `Gỡ ${fmt(use)} USDT từ lời · lời đã chốt còn ${fmt(bal.left)} USDT` : `Lệnh này không lỗ · lời đã chốt còn ${fmt(bal.left)} USDT`));
-      } else if (bal.pool <= 0.005) {
-        // chưa có lời đã chốt thì không hiện tuỳ chọn
+        if (rec) {
+          c.append(el('div', 'meta balnote', `Bán theo giá thị trường ${fmt(rec.value)} + lời ${fmt(rec.use)} · lời đã chốt còn ${fmt(bal.left)} USDT`));
+          if (rec.loss - rec.use > 0.005) c.append(el('div', 'meta balnote', `Lời chưa đủ: còn thiếu ${fmt(rec.loss - rec.use)} USDT để hoàn đủ vốn`));
+        }
       }
     }
   }
@@ -1897,10 +1910,20 @@ let chartReady = false, ovShown = null;
 // giá đổi thì lời/lỗ ở Lệnh gần đây đổi theo
 let heldClosing = null;
 function renderHeld() {
-  const open = openLots([...replay(data).lots].reverse().sort((a, b) => b.time.localeCompare(a.time))), t = totals(open);
-  const bal = balCalc(), g = livePrice ? t.qty * livePrice - t.cost + bal.used : null;
-  $('heldSum').textContent = `${open.length} lệnh · ${fmtQty(t.qty)} ${coin} · Vốn ${fmt(t.cost)} USDT` + (g === null ? '' : ' · Lời/lỗ ' + signed(g) + (bal.used > 0.005 ? ' (đã cân đối)' : ''));
-  $('heldList').replaceChildren(...(open.length ? open.map(l => card(l, false)) : [el('p', 'meta', 'Không có lệnh đang giữ.')]));
+  const open = openLots([...replay(data).lots].reverse().sort((a, b) => b.time.localeCompare(a.time))), bal = balCalc();
+  const eff = open.filter(l => !bal.map.has(l.id)), t = totals(eff);
+  const g = livePrice ? t.qty * livePrice - t.cost : null;
+  $('heldSum').textContent = `${eff.length} lệnh · ${fmtQty(t.qty)} ${coin} · Vốn ${fmt(t.cost)} USDT` + (g === null ? '' : ' · Lời/lỗ ' + signed(g)) + (bal.map.size ? ` · đã thu hồi ${bal.map.size} lệnh` : '');
+  const kids = open.length ? open.map(l => card(l, false)) : [el('p', 'meta', 'Không có lệnh đang giữ.')];
+  if (bal.map.size && livePrice) {
+    const b = el('div', 'balsum'), row = (k, v, cls) => { const d = el('div'); d.append(el('small', '', k), el('strong', cls || '', v)); return d; };
+    b.append(el('h4', '', `Sau khi thu hồi ${bal.map.size} lệnh`),
+      row('Vốn hoàn về', fmt(bal.rec) + ' USDT', 'up'), row('Coin còn lại', fmtQty(t.qty) + ' ' + coin),
+      row('Giá TB còn lại', t.qty > 0 ? fmtPrice(t.avg) : '—'), row('Lời/lỗ so với giá thị trường', g === null ? '—' : signed(g) + (t.cost > 0 ? pct(g, t.cost) : ''), g > .005 ? 'up' : g < -.005 ? 'dn' : ''),
+      row('Lời đã chốt còn', fmt(bal.left) + ' USDT'));
+    kids.unshift(b);
+  }
+  $('heldList').replaceChildren(...kids);
 }
 function openHeld() {
   renderHeld();
@@ -2563,10 +2586,13 @@ function render() {
   const all = [...state.lots].reverse().sort((a, b) => b.time.localeCompare(a.time));
   const sorted = openLots(all);
   const shown = showHistory ? all : sorted;
-  show('ovCost', t.cost, n => fmt(n) + ' USDT');
+  const balv = balCalc(), te = balv.map.size ? totals(sorted.filter(l => !balv.map.has(l.id))) : t;
+  show('ovCost', te.cost, n => fmt(n) + ' USDT');
+  $('ovBal').hidden = !balv.map.size;
+  $('ovBal').textContent = balv.map.size ? `Đã thu hồi ${balv.map.size} lệnh bằng lời đã chốt (hoàn ${fmt(balv.rec)} USDT)` : '';
   $('ovCount').textContent = sorted.length + ' lệnh đang giữ';
-  ['ovQty', 'buyQty'].forEach(id => show(id, t.qty, fmtQty));
-  ['ovAvg', 'buyAvg'].forEach(id => show(id, t.avg, fmtPrice));
+  show('ovQty', te.qty, fmtQty); show('buyQty', t.qty, fmtQty);
+  show('ovAvg', te.avg, fmtPrice); show('buyAvg', t.avg, fmtPrice);
   $('segOpen').textContent = 'Đang giữ (' + sorted.length + ')';
   $('segAll').textContent = 'Lịch sử (' + all.length + ')';
   $('ovEmpty').hidden = sorted.length > 0;
