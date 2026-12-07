@@ -2034,7 +2034,7 @@ function balToggle(id, on) {
   if ($('held').open) { renderHeld(); $('heldList').scrollTop = sc; }
 }
 
-function card(lot, withActions) {
+function card(lot, withActions, tickable) {
   const c = el('article', isSold(lot) ? 'order sold' : 'order');
   c.dataset.id = lot.id;
   const badge = lot.status === 'sold' ? '✓ Đã bán' : lot.status === 'merged' ? 'Đã gộp khi bán' : lot.fromSale ? 'Lệnh gộp' : 'Đang giữ';
@@ -2051,7 +2051,7 @@ function card(lot, withActions) {
       pl.append(el('span', '', 'Đã thu hồi vốn'), el('strong', 'up', '+' + fmt(rec.value + rec.use) + ' USDT'));
     } else pl.append(el('span', '', 'Lời / lỗ tạm tính'), el('strong', g > .005 ? 'up' : g < -.005 ? 'dn' : '', signed(g)));
     c.append(pl);
-    if (g < -0.005 || rec) {
+    if (tickable && (g < -0.005 || rec)) {
       if (rec || bal.left > 0.005) {
         const lab = el('label', 'bal' + (rec ? ' on' : '')), cb = document.createElement('input');
         cb.type = 'checkbox'; cb.checked = !!rec;
@@ -2097,7 +2097,7 @@ function renderHeld() {
     tile('Tổng vốn', fmt(t.cost) + ' USDT', 'c'),
     tile('Giá trung bình', t.qty > 0 ? fmtPrice(t.avg) : '—', 'a'),
     tile('Lời / lỗ so với giá thị trường', g === null ? '—' : signed(g), 'g wide ' + gc, g !== null && t.cost > 0 ? pct(g, t.cost).replace(/^[ ·]+/, '') : ''));
-  const kids = open.length ? open.map(l => card(l, false)) : [el('p', 'meta', 'Không có lệnh đang giữ.')];
+  const kids = open.length ? open.map(l => card(l, false, true)) : [el('p', 'meta', 'Không có lệnh đang giữ.')];
   if (bal.map.size && livePrice) {
     const b = el('div', 'balsum'), row = (k, v, cls) => { const d = el('div'); d.append(el('small', '', k), el('strong', cls || '', v)); return d; };
     const am = ammoCalc(bal), box = el('div', 'ammo');
