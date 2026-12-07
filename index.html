@@ -756,6 +756,14 @@ x-coin{display:inline}
 .siggrid b.up{color:#0B7A43}.siggrid b.down{color:#C0262D}
 :root[data-theme="dark"] .siggrid b.up{color:#5EE0A8}:root[data-theme="dark"] .siggrid b.down{color:#FF8F95}
 .sigadv{margin:10px 0 0;font-size:13px;line-height:1.4;font-weight:600}
+#sigChartDlg{margin:max(2vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 16px);max-width:520px;border-radius:24px;padding:14px 10px calc(20px + env(safe-area-inset-bottom));max-height:calc(100dvh - 70px);overflow-y:auto;overscroll-behavior:contain}
+#sigChartDlg::before{display:none}
+#sigChartDlg[open]{animation:rise .3s var(--ease)}
+#sigChartDlg.closing{animation:sheetDown .22s ease-in forwards}
+#sigChartDlg h3{font-size:21px;margin:0}
+#sigChartDlg .poph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 6px 10px}
+#sigChartDlg .chartbox{margin-top:0}
+#scInfo{padding:12px 8px 0}
 #mktDlg::before{display:none}
 #mktDlg[open]{animation:rise .3s var(--ease)}
 #mktDlg.closing{animation:sheetDown .22s ease-in forwards}
@@ -1284,6 +1292,12 @@ x-coin{display:inline}
     <div class="poph"><h3 id="sigTitle">Gợi ý</h3><button type="button" class="popx" id="sigX" aria-label="Đóng">✕</button></div>
     <div id="sigBody"><p class="meta">Đang tải…</p></div>
     <div class="mktfoot"><span id="sigNote"></span><button type="button" class="btn ghost" id="sigReload">Làm mới</button></div>
+  </dialog>
+
+  <dialog id="sigChartDlg" aria-labelledby="scTitle">
+    <div class="poph"><h3 id="scTitle">Biểu đồ</h3><button type="button" class="popx" id="scX" aria-label="Đóng">✕</button></div>
+    <div id="scHost"></div>
+    <div id="scInfo"></div>
   </dialog>
 
   <dialog id="newsDlg" aria-labelledby="newsTitle">
@@ -2328,6 +2342,8 @@ $('newsDlg').addEventListener('cancel', e => { e.preventDefault(); newsClose(); 
 $('sigOpen').onclick = () => sigOpen();
 $('sigReload').onclick = () => sigOpen();
 $('sigX').onclick = sigClose;
+$('scX').onclick = sigChartClose;
+$('sigChartDlg').addEventListener('cancel', e => { e.preventDefault(); sigChartClose(); });
 $('sigDlg').addEventListener('cancel', e => { e.preventDefault(); sigClose(); });
 /* ===== Gợi ý mua/bán theo BOLL 15p · 1h · 4h · 1 ngày ===== */
 let sigBusy = false, sigClosing = null;
@@ -2336,7 +2352,7 @@ async function sigLoad() {
   const get = async iv => {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
     try {
-      const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${coin}USDT&interval=${iv}&limit=240`, { signal: ctl.signal, cache: 'no-store' });
+      const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${coin}USDT&interval=${iv}&limit=60`, { signal: ctl.signal, cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
       return (await r.json()).map(k => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] }));
     } finally { clearTimeout(t); }
@@ -2359,71 +2375,47 @@ async function sigLoad() {
     return { iv, name, now, ...b, pb, zone, rows, series };
   });
 }
-function sigDetail(r) {
-  const W = 340, H = 190, L = 6, Rr = 46, T = 10, B = 18, MINN = 10, MAXN = Math.min(120, r.rows.length);
-  const st = { n: Math.min(40, MAXN), off: 0 };
-  const total = r.rows.length;
-  const f = t => { const d = new Date(t); return r.iv === '1d' ? `${two(d.getDate())}/${two(d.getMonth() + 1)}` : r.iv === '4h' ? `${two(d.getDate())}/${two(d.getMonth() + 1)} ${two(d.getHours())}h` : `${two(d.getHours())}:${two(d.getMinutes())}`; };
-  const svgOf = () => {
-    const n = Math.round(st.n), end = total - Math.round(st.off), start = Math.max(0, end - n);
-    const rows = r.rows.slice(start, end), ser = r.series.slice(start, end), N = rows.length;
-    let hi = -Infinity, lo = Infinity;
-    rows.forEach((k, i) => { hi = Math.max(hi, k.h, ser[i]?.up ?? -Infinity); lo = Math.min(lo, k.l, ser[i]?.dn ?? Infinity); });
-    const pad = (hi - lo) * .06 || hi * .01; hi += pad; lo -= pad;
-    const cw = (W - L - Rr) / n, y = v => T + (hi - v) / (hi - lo) * (H - T - B), x = i => L + cw * (i + .5 + (n - N));
-    const line = key => ser.map((b, i) => b ? (i && ser[i - 1] ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(b[key]).toFixed(1) : '').join('');
-    const g = [`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Nến và BOLL khung ${r.name}">`];
-    for (let q = 0; q <= 3; q++) { const yy = T + q * (H - T - B) / 3; g.push(`<line class="gl" x1="${L}" x2="${W - Rr}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}"/><text x="${W - Rr + 4}" y="${(yy + 3).toFixed(1)}">${fmtPrice(hi - q * (hi - lo) / 3)}</text>`); }
-    g.push(`<path class="bu" d="${line('up')}"/><path class="bm" d="${line('mid')}"/><path class="bd" d="${line('dn')}"/>`);
-    const bw = Math.max(1, cw * .64);
-    rows.forEach((k, i) => {
-      const up = k.c >= k.o, c = up ? '#12A594' : '#E5484D', top = y(Math.max(k.o, k.c)), bh = Math.max(1.2, Math.abs(y(k.o) - y(k.c)));
-      g.push(`<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${y(k.h).toFixed(1)}" y2="${y(k.l).toFixed(1)}" stroke="${c}" stroke-width="${cw > 5 ? 1.2 : .8}"/><rect x="${(x(i) - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="${cw > 5 ? 1 : 0}" fill="${c}"/>`);
-    });
-    if (r.now >= lo && r.now <= hi) {
-      const py = y(r.now);
-      g.push(`<line class="lv" x1="${L}" x2="${W - Rr}" y1="${py.toFixed(1)}" y2="${py.toFixed(1)}"/><rect x="${W - Rr}" y="${(py - 8).toFixed(1)}" width="${Rr - 2}" height="16" rx="4" fill="#0B7A43"/><text x="${W - Rr + 4}" y="${(py + 3.5).toFixed(1)}" style="fill:#fff;font-weight:800">${fmtPrice(r.now)}</text>`);
-    }
-    g.push(`<text x="${L}" y="${H - 4}">${f(rows[0].t)}</text><text x="${W - Rr}" y="${H - 4}" text-anchor="end">${f(rows[rows.length - 1].t)}</text></svg>`);
-    return g.join('');
-  };
-  const d = el('div', 'sigdet'), ch = el('div', 'sigchart');
-  const back = el('button', 'sigback', 'Về nến mới nhất'); back.type = 'button'; back.hidden = true;
-  const draw = () => { ch.innerHTML = svgOf(); back.hidden = Math.round(st.off) === 0; };
-  const clamp = () => { st.n = Math.max(MINN, Math.min(MAXN, st.n)); st.off = Math.max(0, Math.min(total - Math.round(st.n), st.off)); };
-  draw();
-  const pts = new Map(); let lastX = 0, pinch = 0;
-  const width = () => ch.getBoundingClientRect().width || 1;
-  const cwPx = () => width() * (W - L - Rr) / W / st.n;
-  ch.addEventListener('pointerdown', e => { pts.set(e.pointerId, e); try { ch.setPointerCapture(e.pointerId); } catch (x) {} lastX = e.clientX; if (pts.size === 2) { const [p, q] = [...pts.values()]; pinch = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY); } });
-  ch.addEventListener('pointermove', e => {
-    if (!pts.has(e.pointerId)) return;
-    pts.set(e.pointerId, e);
-    if (pts.size >= 2) {
-      const [p, q] = [...pts.values()], dist = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY);
-      if (pinch > 0 && dist > 0) { st.n = st.n * pinch / dist; pinch = dist; }
-    } else {
-      st.off += (e.clientX - lastX) / cwPx(); lastX = e.clientX;
-    }
-    clamp(); draw();
-  });
-  const up = e => { pts.delete(e.pointerId); pinch = 0; const rest = [...pts.values()][0]; if (rest) lastX = rest.clientX; };
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => ch.addEventListener(n, up));
-  ch.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) st.off += e.deltaX / cwPx(); else st.n *= e.deltaY > 0 ? 1.12 : 1 / 1.12; clamp(); draw(); }, { passive: false });
-  ch.addEventListener('dblclick', () => { st.n = Math.min(40, MAXN); st.off = 0; draw(); });
-  back.onclick = e => { e.stopPropagation(); st.off = 0; draw(); };
-  ch.addEventListener('click', e => e.stopPropagation());
-  const leg = el('div', 'sigleg');
-  leg.innerHTML = '<span><i style="background:#8B7CF6"></i>Trên</span><span><i style="background:#F2A516"></i>Giữa</span><span><i style="background:#3BA7D9"></i>Dưới</span>';
+function sigInfo(r) {
+  const d = el('div', 'sigdet');
   const pc = v => (v >= 0 ? '+' : '') + fmt(v, 2) + '%';
   const dm = (r.now / r.mid - 1) * 100, dd = (r.now / r.dn - 1) * 100, du = (r.now / r.up - 1) * 100, bw = (r.up - r.dn) / r.mid * 100;
   const cell = (a, b, cls) => { const c = el('div'); c.append(el('small', '', a), el('b', cls || '', b)); return c; };
   const grid = el('div', 'siggrid');
   grid.append(cell('Giá hiện tại', fmtPrice(r.now)), cell('Cách boll giữa', pc(dm), dm <= 0 ? 'up' : 'down'), cell('Cách boll dưới', pc(dd)), cell('Cách boll trên', pc(du)), cell('Độ rộng band', fmt(bw, 2) + '%'), cell('Vị trí %B', fmt(r.pb * 100, 0) + '%'));
   const adv = { below: 'Giá nằm dưới boll dưới: vùng mua sâu, nhưng giá có thể còn rơi nhanh.', low: 'Giá giữa boll giữa và dưới: đúng vùng bạn hay mua.', nearmid: 'Giá vừa trên boll giữa: nếu giảm xuống boll giữa là vào vùng mua.', high: 'Giá giữa boll giữa và trên: vùng bạn hay bán.', above: 'Giá vượt boll trên: vùng bán, dễ bị kéo ngược về boll giữa.' }[r.zone];
-  const hint = el('p', 'sighint', 'Kéo để di chuyển · hai ngón để phóng to, thu nhỏ');
-  d.append(ch, back, leg, hint, grid, el('p', 'sigadv', adv));
+  d.append(grid, el('p', 'sigadv', adv));
   return d;
+}
+/* mở đúng biểu đồ ở tab Tổng quan trong popup, chọn sẵn khung giờ */
+let scHome = null, scPrevTf = null, scClosing = null;
+function sigChartOpen(r) {
+  const box = $('sigChartDlg'), cb = document.querySelector('.chartbox');
+  if (!cb || box.open) return;
+  const look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(scClosing); scClosing = null; box.classList.remove('closing');
+  scHome = { parent: cb.parentNode, next: cb.nextSibling };
+  scPrevTf = chart.tf;
+  $('scTitle').textContent = `${coin} · ${r.name}`;
+  $('scHost').replaceChildren(cb);
+  $('scInfo').replaceChildren(sigInfo(r));
+  box.showModal();
+  const btn = $('tfs').querySelector(`[data-tf="${r.iv}"]`);
+  if (btn && r.iv !== chart.tf) btn.click(); else { drawChart(); fetchChart(); }
+  requestAnimationFrame(() => drawChart());
+}
+function sigChartClose() {
+  const box = $('sigChartDlg');
+  if (!box.open || scClosing) return;
+  box.classList.add('closing');
+  scClosing = setTimeout(() => {
+    scClosing = null; box.close(); box.classList.remove('closing');
+    const cb = $('scHost').firstElementChild;
+    if (cb && scHome) scHome.parent.insertBefore(cb, scHome.next && scHome.next.parentNode === scHome.parent ? scHome.next : null);
+    const back = scPrevTf && scPrevTf !== chart.tf ? $('tfs').querySelector(`[data-tf="${scPrevTf}"]`) : null;
+    if (back) back.click(); else drawChart();
+    requestAnimationFrame(() => drawChart());
+  }, calm() ? 0 : 220);
 }
 function sigRender(res) {
   const ok = res.filter(r => !r.none);
@@ -2452,13 +2444,11 @@ function sigRender(res) {
     const sc = el('div', 'sigscale');
     sc.append(el('span', '', 'Dưới ' + fmtPrice(r.dn)), el('span', '', 'Giữa ' + fmtPrice(r.mid)), el('span', '', 'Trên ' + fmtPrice(r.up)));
     row.append(top, bar, sc);
-    const det = sigDetail(r); det.hidden = true; det.addEventListener('click', e => e.stopPropagation()); row.append(det);
-    row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-expanded', 'false');
-    const flip = () => { const o = det.hidden; det.hidden = !o; row.classList.toggle('open', o); row.setAttribute('aria-expanded', String(o)); if (o) setTimeout(() => row.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }), 50); };
-    row.onclick = flip; row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } };
+    row.tabIndex = 0; row.setAttribute('role', 'button');
+    row.onclick = () => sigChartOpen(r); row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sigChartOpen(r); } };
     kids.push(row);
   });
-  kids.push(el('p', 'meta', 'Bấm vào từng khung để xem biểu đồ và chi tiết. Gợi ý chỉ dựa trên BOLL(20, 2) của 4 khung, theo thói quen mua dưới boll giữa, bán trên boll giữa. Không phải lời khuyên đầu tư.'));
+  kids.push(el('p', 'meta', 'Bấm vào từng khung để mở biểu đồ. Gợi ý chỉ dựa trên BOLL(20, 2) của 4 khung, theo thói quen mua dưới boll giữa, bán trên boll giữa. Không phải lời khuyên đầu tư.'));
   $('sigBody').replaceChildren(...kids);
   $('sigNote').textContent = 'Binance lúc ' + new Date().toLocaleTimeString('vi-VN');
 }
