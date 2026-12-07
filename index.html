@@ -556,6 +556,10 @@ x-coin{display:inline}
 .ovbal{margin:10px 0 0;font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border-radius:10px;padding:6px 10px;display:inline-block}
 .order.rec{opacity:.82;border-style:dashed}
 .balsum{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;margin-bottom:12px;padding:12px 14px;border-radius:16px;background:var(--blue-soft);border-left:4px solid var(--blue)}
+.balsum .ammo{grid-column:1/-1;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#F2A516,#E07B00);color:#2B1B00}
+.balsum .ammo small{display:block;font-size:12.5px;font-weight:800;opacity:.8;color:#2B1B00}
+.balsum .ammo strong{font-size:26px;color:#2B1B00}
+.balsum .ammo span{display:block;font-size:12.5px;font-weight:700;margin-top:2px}
 .balsum h4{grid-column:1/-1;margin:0;font-size:15px;color:var(--blue-deep)}
 .balsum small{display:block;font-size:12px;color:var(--muted);font-weight:600}
 .balsum strong{display:block;font-size:15px;font-variant-numeric:tabular-nums}
@@ -1068,6 +1072,7 @@ x-coin{display:inline}
             <div class="wpnl" id="wPnl"></div>
             <div class="wrow"><span>Vốn gốc</span><b id="wStart"></b></div>
             <div class="wrow"><span>Tiền còn lại</span><b id="wCash"></b></div>
+            <div class="wrow" id="wAmmoRow" hidden><span>Giỏ đạn (gồm lệnh thu hồi)</span><b id="wAmmo"></b></div>
             <div class="wrow"><span>Giá trị coin</span><b id="wWorth"></b></div>
             <div id="wCoins"></div>
             <p class="wnote" id="wNote"></p>
@@ -1849,6 +1854,11 @@ function balCalc() {
   }
   return { map, left, pool, used: pool - left, rec, qty, cost };
 }
+/* giỏ đạn = tiền thu hồi + vốn và lời còn lại (tiền còn lại trừ phần lời đã dùng gỡ lệnh) */
+function ammoCalc(bal = balCalc()) {
+  const rest = capital > 0 ? wallet().cash - bal.used : bal.left;
+  return { rec: bal.rec, rest, total: bal.rec + rest, hasCap: capital > 0 };
+}
 function balToggle(id, on) {
   const a = balIds().filter(x => x !== id);
   if (on) a.push(id);
@@ -1917,7 +1927,9 @@ function renderHeld() {
   const kids = open.length ? open.map(l => card(l, false)) : [el('p', 'meta', 'Không có lệnh đang giữ.')];
   if (bal.map.size && livePrice) {
     const b = el('div', 'balsum'), row = (k, v, cls) => { const d = el('div'); d.append(el('small', '', k), el('strong', cls || '', v)); return d; };
-    b.append(el('h4', '', `Sau khi thu hồi ${bal.map.size} lệnh`),
+    const am = ammoCalc(bal), box = el('div', 'ammo');
+    box.append(el('small', '', 'Giỏ đạn'), el('strong', '', fmt(am.total) + ' USDT'), el('span', '', `Thu hồi ${fmt(am.rec)} + ${am.hasCap ? 'vốn và lời còn lại' : 'lời còn lại'} ${fmt(am.rest)}`));
+    b.append(box, el('h4', '', `Sau khi thu hồi ${bal.map.size} lệnh`),
       row('Vốn hoàn về', fmt(bal.rec) + ' USDT', 'up'), row('Coin còn lại', fmtQty(t.qty) + ' ' + coin),
       row('Giá TB còn lại', t.qty > 0 ? fmtPrice(t.avg) : '—'), row('Lời/lỗ so với giá thị trường', g === null ? '—' : signed(g) + (t.cost > 0 ? pct(g, t.cost) : ''), g > .005 ? 'up' : g < -.005 ? 'dn' : ''),
       row('Lời đã chốt còn', fmt(bal.left) + ' USDT'));
@@ -2589,7 +2601,7 @@ function render() {
   const balv = balCalc(), te = balv.map.size ? totals(sorted.filter(l => !balv.map.has(l.id))) : t;
   show('ovCost', te.cost, n => fmt(n) + ' USDT');
   $('ovBal').hidden = !balv.map.size;
-  $('ovBal').textContent = balv.map.size ? `Đã thu hồi ${balv.map.size} lệnh bằng lời đã chốt (hoàn ${fmt(balv.rec)} USDT)` : '';
+  $('ovBal').textContent = balv.map.size ? `Đã thu hồi ${balv.map.size} lệnh (hoàn ${fmt(balv.rec)} USDT) · Giỏ đạn ${fmt(ammoCalc(balv).total)} USDT` : '';
   $('ovCount').textContent = sorted.length + ' lệnh đang giữ';
   show('ovQty', te.qty, fmtQty); show('buyQty', t.qty, fmtQty);
   show('ovAvg', te.avg, fmtPrice); show('buyAvg', t.avg, fmtPrice);
@@ -3278,6 +3290,9 @@ function renderCapital() {
   $('wCash').textContent = money(w.cash);
   $('wCash').style.color = w.cash < 0 ? 'var(--down)' : '';
   $('wWorth').textContent = w.worth === null ? '—' : money(w.worth);
+  const bl = balCalc();
+  $('wAmmoRow').hidden = !bl.map.size;
+  if (bl.map.size) $('wAmmo').textContent = money(ammoCalc(bl).total);
   $('wCoins').replaceChildren(...w.held.map(h => {
     const row = el('div', 'wrow coin'), right = el('b', '', h.worth === null ? '—' : money(h.worth));
     if (h.worth !== null) {
