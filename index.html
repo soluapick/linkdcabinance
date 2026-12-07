@@ -621,6 +621,17 @@ x-coin{display:inline}
 .tool b{font-size:15px;line-height:1.2;white-space:nowrap}
 .tool small{font-size:12.5px;color:var(--muted);line-height:1.3}
 .dcachart{margin:2px 0 12px;padding:10px 8px 8px;border-radius:16px;background:linear-gradient(180deg,var(--blue-soft),transparent)}
+.dcachart{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:crosshair}
+.dcachart .xh{stroke:var(--ink);stroke-width:1.3;stroke-dasharray:3 3;pointer-events:none}
+.dcachart .xp{fill:var(--card);stroke:var(--blue);stroke-width:3;pointer-events:none}
+.dcachart .xa{fill:#F2A516;stroke:var(--card);stroke-width:1.5;pointer-events:none}
+.dcachart .xtip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 4px;align-items:flex-end;min-height:50px;margin:0 2px 6px;padding:6px 8px;border-radius:12px;background:color-mix(in srgb,var(--blue) 9%,transparent);pointer-events:none;transition:background .2s}
+.dcachart .xtip.on{background:color-mix(in srgb,var(--blue) 16%,transparent)}
+.dcachart .xtip p{flex:1 0 100%;margin:0;align-self:center;font-size:12.5px;color:var(--muted);font-weight:600}
+.dcachart .xtip h5{flex:1 0 100%;margin:0;font-size:13.5px;color:var(--blue-deep)}
+.dcachart .xtip div{display:block;min-width:0}
+.dcachart .xtip small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+.dcachart .xtip b{display:block;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dcachart svg{display:block;width:100%;height:auto;overflow:visible}
 .dcachart .gl{stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:1}
 .dcachart .lp{fill:none;stroke:var(--blue);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -690,6 +701,34 @@ x-coin{display:inline}
 .xbox{min-height:120px;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:10px}
 .xlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .xlinks a{border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:13.5px;font-weight:600;color:var(--blue-deep);text-decoration:none}
+#sigDlg{margin:max(3vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:480px;border-radius:24px;padding:16px 16px calc(24px + env(safe-area-inset-bottom));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+#sigDlg::before{display:none}
+#sigDlg[open]{animation:rise .3s var(--ease)}
+#sigDlg.closing{animation:sheetDown .22s ease-in forwards}
+#sigDlg h3{font-size:21px;margin:0}
+#sigDlg .poph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sigv{border-radius:18px;padding:13px 15px;margin-bottom:10px;color:#fff;background:linear-gradient(135deg,#475569,#334155)}
+.sigv.buy{background:linear-gradient(135deg,#0E9F6E,#0B6B52)}
+.sigv.sell{background:linear-gradient(135deg,#E5484D,#A52A3A)}
+.sigv.wait{background:linear-gradient(135deg,#E59E0B,#B16A00)}
+.sigv small{display:block;font-size:12.5px;opacity:.85}
+.sigv b{display:block;font-size:22px;margin:2px 0 4px}
+.sigv p{margin:0;font-size:13.5px;line-height:1.4;opacity:.95}
+.sigrow{border:1px solid var(--line);border-radius:16px;padding:11px 12px;margin-bottom:8px;animation:dcaRow .4s var(--ease) both;animation-delay:calc(var(--n,0)*50ms)}
+.sigtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.sigtop b{font-size:16px}
+.sigtag{font-size:12.5px;font-weight:800;border-radius:99px;padding:3px 10px}
+.sigtag.buy{color:#0B7A43;background:rgba(18,165,148,.16)}
+.sigtag.sell{color:#C0262D;background:rgba(224,69,77,.14)}
+.sigtag.near{color:#A35F00;background:rgba(242,165,22,.22)}
+:root[data-theme="dark"] .sigtag.buy{color:#5EE0A8}
+:root[data-theme="dark"] .sigtag.sell{color:#FF8F95}
+:root[data-theme="dark"] .sigtag.near{color:#FFD479}
+.sigbar{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#12A594 0%,#12A594 14.3%,#7BC96F 50%,#F2A516 57%,#E5484D 85.7%,#E5484D 100%)}
+.sigbar i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-50%);transition:left .6s var(--ease);box-shadow:0 0 0 2px var(--card)}
+.sigbar u{position:absolute;top:-2px;width:2px;height:14px;background:rgba(255,255,255,.85);text-decoration:none;transform:translateX(-50%)}
+.sigscale{display:flex;justify-content:space-between;margin-top:6px;font-size:11.5px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.sigscale span:nth-child(2){color:var(--ink)}
 #mktDlg::before{display:none}
 #mktDlg[open]{animation:rise .3s var(--ease)}
 #mktDlg.closing{animation:sheetDown .22s ease-in forwards}
@@ -835,8 +874,13 @@ x-coin{display:inline}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* ---- Gợi ý cài ứng dụng ---- */
 .install{margin-bottom:14px;padding:14px;border:1.5px solid color-mix(in srgb,var(--blue) 40%,transparent);border-radius:20px;background:var(--card);box-shadow:0 8px 22px rgba(6,20,55,.16);animation:rise .35s var(--ease)}
-.chip::after{content:" ›";font-weight:800}
-#ovCount:active{transform:scale(.97)}
+#ovCount{position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:46px;padding:0 20px 0 16px;border:0;border-radius:16px;font-family:inherit;font-size:16px;font-weight:800;letter-spacing:.1px;cursor:pointer;color:#1F2A44;background:linear-gradient(180deg,#FFFFFF 0%,#E6EEFF 100%);box-shadow:0 5px 0 rgba(8,25,80,.38),0 10px 20px rgba(4,14,50,.35),inset 0 1px 0 #fff;transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
+#ovCount::before{content:"";width:22px;height:22px;flex:none;border-radius:50%;background:var(--blue,#1E4FBF) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7h14M5 12h14M5 17h9'/%3E%3C/svg%3E") center/13px no-repeat}
+#ovCount::after{content:"›";font-size:22px;line-height:1;font-weight:800;color:var(--blue,#1E4FBF);margin-left:2px}
+#ovCount:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(8,25,80,.38),0 3px 8px rgba(4,14,50,.3),inset 0 1px 0 #fff}
+:root[data-theme="dark"] #ovCount{color:#E8EDF7;background:linear-gradient(180deg,#2D3C5F 0%,#1B2745 100%);box-shadow:0 5px 0 rgba(0,0,0,.5),0 10px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+:root[data-theme="dark"] #ovCount:active{box-shadow:0 1px 0 rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18)}
+@media (prefers-reduced-motion:reduce){#ovCount{transition:none}}
 #held .list{max-height:52vh;overflow-y:auto;margin-bottom:14px;padding:2px}
 #held .dlg-actions{grid-template-columns:1fr}
 .install[hidden],#installBox[hidden],#howto [hidden]{display:none}
@@ -964,6 +1008,7 @@ x-coin{display:inline}
             <button type="button" class="tool" id="dcaOpen"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h4M4 12h8M4 18h12"/><path d="M17 5v10m0 0-3-3m3 3 3-3"/></svg></span><b>DCA</b></button>
             <button type="button" class="tool" id="mktOpen"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><path d="m4 8 6-4 6 6 5-4"/></svg></span><b>Thông tin</b></button>
             <button type="button" class="tool" id="newsOpen"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2z"/><path d="M18 9h2a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg></span><b>Tin tức</b></button>
+            <button type="button" class="tool" id="sigOpen"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 15c3-6 5-6 9-3s6 0 9-6"/><path d="M3 20h18"/><circle cx="12" cy="12" r="1.6"/></svg></span><b>Gợi ý</b></button>
           </div>
         </section>
 
@@ -1206,6 +1251,12 @@ x-coin{display:inline}
     <div class="poph"><h3 id="mktTitle">Thị trường</h3><button type="button" class="popx" id="mktX" aria-label="Đóng">✕</button></div>
     <div id="mktBody"><p class="meta">Đang tải…</p></div>
     <div class="mktfoot"><span id="mktNote"></span><button type="button" class="btn ghost" id="mktReload">Làm mới</button></div>
+  </dialog>
+
+  <dialog id="sigDlg" aria-labelledby="sigTitle">
+    <div class="poph"><h3 id="sigTitle">Gợi ý</h3><button type="button" class="popx" id="sigX" aria-label="Đóng">✕</button></div>
+    <div id="sigBody"><p class="meta">Đang tải…</p></div>
+    <div class="mktfoot"><span id="sigNote"></span><button type="button" class="btn ghost" id="sigReload">Làm mới</button></div>
   </dialog>
 
   <dialog id="newsDlg" aria-labelledby="newsTitle">
@@ -1851,9 +1902,11 @@ function dcaDraw(p) {
   svg.push(`<path class="lp" pathLength="1" d="${path(r => r.price)}"/><path class="la" pathLength="1" d="${path(r => r.avg)}"/>`);
   if (rows.length <= 40) rows.forEach((r, i) => svg.push(`<circle class="pt" style="--k:${i}" cx="${x(i).toFixed(1)}" cy="${y(r.price).toFixed(1)}" r="3.2"/>`));
   svg.push(`<text class="ta" x="${W - R}" y="${(y(rows[rows.length - 1].avg) + (rows[rows.length - 1].avg > (top + bot) / 2 ? -7 : 14)).toFixed(1)}" text-anchor="end">TB ${dcaPf(p.avg)}</text>`);
-  svg.push(`<text x="${L}" y="${H - 6}">Lệnh 1 · ${dcaPf(rows[0].price)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">Lệnh ${rows.length} · ${dcaPf(rows[rows.length - 1].price)}</text></svg>`);
+  svg.push(`<text x="${L}" y="${H - 6}">Lệnh 1 · ${dcaPf(rows[0].price)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">Lệnh ${rows.length} · ${dcaPf(rows[rows.length - 1].price)}</text>`);
+  svg.push(`<line class="xh" x1="0" x2="0" y1="${T - 6}" y2="${H - B}" opacity="0"/><circle class="xp" r="5.2" cx="0" cy="0" opacity="0"/><circle class="xa" r="4" cx="0" cy="0" opacity="0"/></svg>`);
   const box = $('dcaChart');
-  box.innerHTML = svg.join('');
+  box.innerHTML = '<div class="xtip"><p>Chạm hoặc rê ngón tay trên biểu đồ để xem từng lệnh</p></div>' + svg.join('');
+  dcaCur = { p, W, L, R, T, x, y };
   box.classList.remove('go');
   if (dcaAnim && !calm()) { void box.offsetWidth; box.classList.add('go'); }
   // thanh khoảng giá: vị trí giá trung bình và giá hiện tại giữa giá cao và giá thấp
@@ -1867,6 +1920,39 @@ function dcaDraw(p) {
   if (p.lo > rows[rows.length - 1].price) { const m = mk(p.lo, 'lo', 'Giá thấp'); rg.append(m); }
   if (livePrice && livePrice <= p.hi && livePrice >= rows[rows.length - 1].price) rg.append(mk(livePrice, 'now', 'Binance'));
 }
+let dcaCur = null, dcaXHide = null;
+(function () {
+  const box = $('dcaChart');
+  const show = ev => {
+    if (!dcaCur) return;
+    const svg = box.querySelector('svg'), tip = box.querySelector('.xtip');
+    if (!svg || !tip) return;
+    const { p, W, L, R, x, y } = dcaCur, rows = p.rows, r = svg.getBoundingClientRect();
+    const vx = (ev.clientX - r.left) / r.width * W;
+    let i = rows.length === 1 ? 0 : Math.round((vx - L) / ((W - L - R) / (rows.length - 1)));
+    i = Math.max(0, Math.min(rows.length - 1, i));
+    const row = rows[i], cx = x(i);
+    const xh = svg.querySelector('.xh'), xp = svg.querySelector('.xp'), xa = svg.querySelector('.xa');
+    xh.setAttribute('x1', cx); xh.setAttribute('x2', cx); xh.setAttribute('opacity', 1);
+    xp.setAttribute('cx', cx); xp.setAttribute('cy', y(row.price)); xp.setAttribute('opacity', 1);
+    xa.setAttribute('cx', cx); xa.setAttribute('cy', y(row.avg)); xa.setAttribute('opacity', 1);
+    const small = (a, b) => { const d = el('div'); d.append(el('small', '', a), el('b', '', b)); return d; };
+    tip.replaceChildren(el('h5', '', `Lệnh ${row.k}`), small('Giá mua', dcaPf(row.price)), small(coin, fmtQty(row.qty)), small('Vốn dồn', fmt(row.k * p.cost)), small('TB dồn', dcaPf(row.avg)));
+    tip.classList.add('on');
+    clearTimeout(dcaXHide);
+  };
+  const hideLater = () => {
+    clearTimeout(dcaXHide);
+    dcaXHide = setTimeout(() => {
+      const t = box.querySelector('.xtip'); if (t) { t.classList.remove('on'); t.replaceChildren(el('p', '', 'Chạm hoặc rê ngón tay trên biểu đồ để xem từng lệnh')); }
+      box.querySelectorAll('.xh,.xp,.xa').forEach(n => n.setAttribute('opacity', 0));
+    }, 2600);
+  };
+  let down = false;
+  box.addEventListener('pointerdown', e => { down = true; try { box.setPointerCapture(e.pointerId); } catch (x) {} show(e); });
+  box.addEventListener('pointermove', e => { if (down) show(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => box.addEventListener(n, () => { if (down) { down = false; hideLater(); } }));
+})();
 function dcaRender() {
   const p = dcaPlan(), out = $('dcaOut');
   $('dcaErr').textContent = p.error || '';
@@ -2212,6 +2298,95 @@ $('newsOpen').onclick = () => newsOpen(false);
 $('newsReload').onclick = () => newsOpen(true);
 $('newsX').onclick = newsClose;
 $('newsDlg').addEventListener('cancel', e => { e.preventDefault(); newsClose(); });
+$('sigOpen').onclick = () => sigOpen();
+$('sigReload').onclick = () => sigOpen();
+$('sigX').onclick = sigClose;
+$('sigDlg').addEventListener('cancel', e => { e.preventDefault(); sigClose(); });
+/* ===== Gợi ý mua/bán theo BOLL 15p · 1h · 4h · 1 ngày ===== */
+let sigBusy = false, sigClosing = null;
+const SIG_TFS = [['15m', '15 phút'], ['1h', '1 giờ'], ['4h', '4 giờ'], ['1d', '1 ngày']];
+async function sigLoad() {
+  const get = async iv => {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+    try {
+      const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${coin}USDT&interval=${iv}&limit=40`, { signal: ctl.signal, cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      return (await r.json()).map(k => ({ t: +k[0], c: +k[4] }));
+    } finally { clearTimeout(t); }
+  };
+  const all = await Promise.all(SIG_TFS.map(([iv]) => get(iv)));
+  const now = livePrice || all[0][all[0].length - 1].c;
+  return SIG_TFS.map(([iv, name], i) => {
+    const rows = all[i].slice();
+    if (rows.length < PERIOD) return { iv, name, none: true };
+    rows[rows.length - 1] = { ...rows[rows.length - 1], c: now };
+    const b = bollinger(rows)[rows.length - 1];
+    const half = b.up - b.mid, pb = (now - b.dn) / ((b.up - b.dn) || 1);
+    let zone;
+    if (now < b.dn) zone = 'below';
+    else if (now <= b.mid) zone = 'low';
+    else if (now <= b.mid + half * 0.2) zone = 'nearmid';
+    else if (now <= b.up) zone = 'high';
+    else zone = 'above';
+    return { iv, name, now, ...b, pb, zone };
+  });
+}
+function sigRender(res) {
+  const ok = res.filter(r => !r.none);
+  const buy = ok.filter(r => r.zone === 'below' || r.zone === 'low').length;
+  const sell = ok.filter(r => r.zone === 'high' || r.zone === 'above').length;
+  const near = ok.filter(r => r.zone === 'nearmid').length;
+  const now = ok[0]?.now, kids = [];
+  let cls = 'wait', title = 'Chưa rõ vùng', txt = 'Các khung đang lệch nhau, nên chờ giá rõ hơn.';
+  if (buy >= 3) { cls = 'buy'; title = 'Vùng mua'; txt = `${buy}/4 khung có giá từ boll giữa trở xuống. Hợp vùng bạn hay vào lệnh.`; }
+  else if (buy === 2 && sell <= 1) { cls = 'buy'; title = 'Có thể cân nhắc mua'; txt = `${buy}/4 khung đang ở nửa dưới boll. Khung còn lại chưa xác nhận.`; }
+  else if (sell >= 3) { cls = 'sell'; title = 'Vùng bán'; txt = `${sell}/4 khung có giá trên boll giữa. Hợp vùng bạn hay chốt lời.`; }
+  else if (sell === 2 && buy <= 1) { cls = 'sell'; title = 'Có thể cân nhắc bán'; txt = `${sell}/4 khung đang ở nửa trên boll. Khung còn lại chưa xác nhận.`; }
+  if (near && cls !== 'sell' && buy + near >= 3 && buy < 3) txt += ` ${near} khung đang sát boll giữa, sắp vào vùng mua.`;
+  const v = el('div', 'sigv ' + cls);
+  v.append(el('small', '', `${coin}/USDT · ${now ? '$' + fmtPrice(now) : '—'}`), el('b', '', title), el('p', '', txt));
+  kids.push(v);
+  const tagOf = z => ({ below: ['buy', 'Dưới boll dưới'], low: ['buy', 'Giữa → dưới: vùng mua'], nearmid: ['near', 'Sát boll giữa'], high: ['sell', 'Giữa → trên: vùng bán'], above: ['sell', 'Trên boll trên'] })[z];
+  ok.forEach((r, i) => {
+    const row = el('div', 'sigrow'), top = el('div', 'sigtop'), [tc, tl] = tagOf(r.zone);
+    row.style.setProperty('--n', i);
+    top.append(el('b', '', r.name), el('span', 'sigtag ' + tc, tl));
+    const bar = el('div', 'sigbar'), mk = el('i'), pos = Math.max(0, Math.min(1, (r.pb + 0.2) / 1.4)) * 100;
+    mk.style.left = pos + '%';
+    [0.2, 0.7, 1.2].forEach(q => { const u = el('u'); u.style.left = q / 1.4 * 100 + '%'; bar.append(u); });
+    bar.append(mk);
+    const sc = el('div', 'sigscale');
+    sc.append(el('span', '', 'Dưới ' + fmtPrice(r.dn)), el('span', '', 'Giữa ' + fmtPrice(r.mid)), el('span', '', 'Trên ' + fmtPrice(r.up)));
+    row.append(top, bar, sc);
+    kids.push(row);
+  });
+  kids.push(el('p', 'meta', 'Gợi ý chỉ dựa trên BOLL(20, 2) của 4 khung, theo thói quen mua dưới boll giữa, bán trên boll giữa. Không phải lời khuyên đầu tư.'));
+  $('sigBody').replaceChildren(...kids);
+  $('sigNote').textContent = 'Binance lúc ' + new Date().toLocaleTimeString('vi-VN');
+}
+async function sigOpen() {
+  if (sigBusy) return;
+  sigBusy = true;
+  const box = $('sigDlg');
+  if (!box.open) {
+    const look = getComputedStyle(panels[current]);
+    ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+    clearTimeout(sigClosing); sigClosing = null; box.classList.remove('closing');
+    $('sigTitle').textContent = 'Gợi ý ' + coin;
+    $('sigBody').replaceChildren(el('p', 'meta', 'Đang xem BOLL 4 khung…'));
+    $('sigNote').textContent = '';
+    box.showModal();
+  }
+  try { sigRender(await sigLoad()); }
+  catch (e) { $('sigBody').replaceChildren(el('p', 'error', 'Không tải được dữ liệu Binance. Bấm Làm mới để thử lại.')); $('sigNote').textContent = ''; }
+  sigBusy = false;
+}
+function sigClose() {
+  const box = $('sigDlg');
+  if (!box.open || sigClosing) return;
+  box.classList.add('closing');
+  sigClosing = setTimeout(() => { sigClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+}
 function openDca() {
   const box = $('dcaDlg'), look = getComputedStyle(panels[current]);
   ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
