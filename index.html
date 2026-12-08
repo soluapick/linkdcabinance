@@ -4208,13 +4208,14 @@ function summary() {
   for (const { coin: c, d, state } of pairData()) {
     const spent = usedProfit(d);
     used += spent;
-    realized += add(state.sales, x => x.pnl) - spent; // giống mục Tất cả ở tab Lời/Lỗ
+    const doneHere = add(state.sales, x => x.pnl) - spent; // giống mục Tất cả ở tab Lời/Lỗ
+    realized += doneHere;
     const lots = openLots(state.lots), held = totals(lots);
     if (!(held.qty > 1e-9 && held.qty >= qtyEps(held.qty, c))) continue;
     const price = (c === coin ? livePrice : quotes[c]) || null;
     const gain = l => price ? l.qty * price - l.cost : null;
     pairs.push({
-      coin: c, price, held, worth: price ? held.qty * price : null, unrealized: gain(held),
+      coin: c, price, held, worth: price ? held.qty * price : null, unrealized: gain(held), realized: doneHere,
       lots: lots.sort((a, b) => b.time.localeCompare(a.time)).map(l => ({ ...l, gain: gain(l) })),
     });
   }
@@ -4248,6 +4249,8 @@ function overviewBlocks(r) {
       { label: 'Giá vốn trung bình', value: priceFor(x.held.avg, c) },
       { label: 'Vốn / giá trị', value: `${fmt(x.held.cost)} / ${x.worth === null ? '—' : fmt(x.worth)} USDT` },
       resultRow('Lời / lỗ tạm tính', x.unrealized),
+      resultRow('Lời / lỗ đang có (đã chốt)', x.realized),
+      (() => { const real = x.unrealized === null ? null : x.unrealized + x.realized; return { ...resultRow(real !== null && real < -.005 ? 'Lỗ thật' : 'Lời thật', real), big: true }; })(),
       { head: `Lệnh mua còn giữ (${x.lots.length})` },
       ...x.lots.map(l => ({ order: true,
         left: `Giá ${priceFor(l.price, c)} · ${amountFor(l.qty, c)}`,
