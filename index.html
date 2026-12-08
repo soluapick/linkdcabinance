@@ -965,6 +965,8 @@ x-coin{display:inline}
 :root[data-theme="dark"] #ovCount{color:#E8EDF7;background:linear-gradient(180deg,#2D3C5F 0%,#1B2745 100%);box-shadow:0 5px 0 rgba(0,0,0,.5),0 10px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
 :root[data-theme="dark"] #ovCount:active{box-shadow:0 1px 0 rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18)}
 @media (prefers-reduced-motion:reduce){#ovCount{transition:none}}
+#held .poph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#held .poph h3{margin:0}
 #held .list{max-height:52vh;overflow-y:auto;margin-bottom:14px;padding:2px}
 #held .dlg-actions{grid-template-columns:1fr}
 .install[hidden],#installBox[hidden],#howto [hidden]{display:none}
@@ -1514,7 +1516,7 @@ x-coin{display:inline}
   </dialog>
 
   <dialog id="held" aria-labelledby="heldTitle">
-    <h3 id="heldTitle">Lệnh đang giữ</h3>
+    <div class="poph"><h3 id="heldTitle">Lệnh đang giữ</h3><button type="button" class="popx" id="heldX" aria-label="Đóng">✕</button></div>
     <div class="hstats" id="heldSum"></div>
     <div class="list" id="heldList"></div>
     <div class="dlg-actions"><button class="btn ghost" type="button" id="heldClose">Đóng</button></div>
@@ -2777,6 +2779,12 @@ $('newAdd').onclick = openBuy;
 $('buyDlgClose').onclick = closeBuy;
 $('buyDlg').addEventListener('cancel', e => { e.preventDefault(); closeBuy(); });
 $('heldClose').onclick = closeHeld;
+$('heldX').onclick = closeHeld;
+// chạm vào vùng tối phía trên popup thì đóng; vuốt cuộn thì không
+let heldOut = false;
+const heldAbove = e => e.target === $('held') && e.clientY < $('held').getBoundingClientRect().top;
+$('held').addEventListener('pointerdown', e => heldOut = heldAbove(e));
+$('held').addEventListener('click', e => { if (heldOut && heldAbove(e)) closeHeld(); heldOut = false; });
 $('held').addEventListener('cancel', e => { e.preventDefault(); closeHeld(); });
 function refreshRecent() {
   if (oldOpen && oldShown !== livePrice) renderOld();
