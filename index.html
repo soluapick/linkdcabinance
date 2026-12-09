@@ -750,6 +750,61 @@ x-coin{display:inline}
 .xbox{min-height:120px;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:10px}
 .xlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .xlinks a{border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:13.5px;font-weight:600;color:var(--blue-deep);text-decoration:none}
+
+#simDlg{margin:max(3vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:480px;border-radius:24px;padding:16px 16px calc(24px + env(safe-area-inset-bottom));max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
+#simDlg::before{display:none}
+#simDlg[open]{animation:rise .3s var(--ease)}
+#simDlg.closing{animation:sheetDown .22s ease-in forwards}
+#simDlg h3{font-size:21px;margin:0}
+#simDlg .poph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.simbtn{width:100%;margin-top:10px}
+.simrule{margin:0 0 12px;font-size:13px;line-height:1.45;color:var(--muted);font-weight:600}
+.simset{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.simset label{display:block;min-width:0}
+.simset span{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.simset input{width:100%;box-sizing:border-box;font-size:16px;font-weight:700}
+.simlab{font-size:12px;font-weight:700;color:var(--muted);margin:2px 0 6px}
+.simchips{display:flex;gap:8px;margin-bottom:12px}
+.simchips button{flex:1;border:1.5px solid color-mix(in srgb,var(--blue) 30%,transparent);border-radius:14px;padding:9px 4px;background:transparent;color:var(--blue-deep);font:800 14px inherit;font-family:inherit;cursor:pointer}
+.simchips button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme="dark"] .simchips button{color:var(--blue)}
+:root[data-theme="dark"] .simchips button[aria-pressed="true"]{color:var(--on,#0B101A)}
+#simRun{width:100%}
+#simRun[disabled]{opacity:.6}
+.simsum{margin:16px 0 10px;border-radius:20px;padding:15px 16px;color:#fff;background:linear-gradient(135deg,#475569,#334155)}
+.simsum.win{background:linear-gradient(135deg,#0E9F6E,#0B6B52)}
+.simsum.lose{background:linear-gradient(135deg,#E5484D,#A52A3A)}
+.simsum small{display:block;font-size:12.5px;opacity:.88}
+.simsum b{display:block;font-size:28px;margin:2px 0 8px;letter-spacing:-.01em}
+.simsum .sg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px}
+.simsum .sg span{opacity:.85}
+.simsum .sg strong{display:block;font-size:15px}
+.simday{border:1px solid var(--line);border-radius:16px;padding:11px 13px;margin-bottom:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:dcaRow .4s var(--ease) both;animation-delay:calc(var(--n,0)*30ms)}
+.simday:active{background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.simday.open{border-color:var(--blue)}
+.simdh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.simdh b{font-size:14.5px;white-space:nowrap}
+.simdh em{font-style:normal;font-size:17px;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
+.simd2{margin-top:3px;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.45}
+.simz{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.simz i{font-style:normal;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 8px}
+.simz i.buy{color:#0B7A43;background:rgba(18,165,148,.16)}
+.simz i.sell{color:#C0262D;background:rgba(224,69,77,.14)}
+.simz i.near{color:#A35F00;background:rgba(242,165,22,.22)}
+:root[data-theme="dark"] .simz i.buy{color:#5EE0A8}
+:root[data-theme="dark"] .simz i.sell{color:#FF8F95}
+:root[data-theme="dark"] .simz i.near{color:#FFD479}
+.simtr{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);display:grid;gap:5px;animation:rise .3s var(--ease)}
+.simtr[hidden]{display:none}
+.simtr div{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.simtr .tb{color:var(--c-usd)}
+.simtr .ts{color:#C0262D}
+:root[data-theme="dark"] .simtr .ts{color:#FF8F95}
+.sup{color:var(--c-usd)}
+.sdn{color:#C0262D}
+:root[data-theme="dark"] .sdn{color:#FF8F95}
+.simsum .sup,.simsum .sdn{color:#fff}
+.simnote{margin:6px 2px 0;font-size:12px;color:var(--muted);line-height:1.45}
 #sigDlg{margin:max(3vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:480px;border-radius:24px;padding:16px 16px calc(24px + env(safe-area-inset-bottom));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
 #sigDlg::before{display:none}
 #sigDlg[open]{animation:rise .3s var(--ease)}
@@ -1467,7 +1522,25 @@ x-coin{display:inline}
   <dialog id="sigDlg" aria-labelledby="sigTitle">
     <div class="poph"><h3 id="sigTitle">Gợi ý</h3><button type="button" class="popx" id="sigX" aria-label="Đóng">✕</button></div>
     <div id="sigBody"><p class="meta">Đang tải…</p></div>
+    <button type="button" class="btn simbtn" id="simOpen">Giả lập mua bán theo gợi ý ›</button>
     <div class="mktfoot"><span id="sigNote"></span><button type="button" class="btn ghost" id="sigReload">Làm mới</button></div>
+  </dialog>
+
+  <dialog id="simDlg" aria-labelledby="simTitle">
+    <div class="poph"><h3 id="simTitle">Giả lập theo gợi ý</h3><button type="button" class="popx" id="simX" aria-label="Đóng">✕</button></div>
+    <p class="simrule" id="simRule"></p>
+    <div class="simset">
+      <label><span>Vốn mỗi lệnh (USDT)</span><input id="simSize" inputmode="decimal" autocomplete="off"></label>
+      <label><span>Mua thêm khi giá giảm</span><input id="simStep" inputmode="decimal" autocomplete="off"></label>
+      <label><span>Tối đa số lệnh</span><input id="simMax" inputmode="numeric" autocomplete="off"></label>
+      <label><span>Phí mỗi chiều (%)</span><input id="simFee" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <div class="simlab">Số ngày giả lập</div>
+    <div class="simchips" id="simDays" role="group"></div>
+    <div class="simlab">Bán khi giá chạm boll trên ở</div>
+    <div class="simchips" id="simSellN" role="group"></div>
+    <button type="button" class="btn" id="simRun">Chạy giả lập</button>
+    <div id="simOut" aria-live="polite"></div>
   </dialog>
 
   <dialog id="sigChartDlg" aria-labelledby="scTitle">
@@ -2661,6 +2734,193 @@ function sigInfo(r) {
   d.append(grid, el('p', 'sigadv', adv));
   return d;
 }
+// ---------- Giả lập mua bán theo gợi ý BOLL ----------
+const SIM_LIM = [1000, 500, 300, 120, 40], SIM_MS = [9e5, 36e5, 144e5, 864e5, 6048e5], SIM_SHORT = ['15p', '1h', '4h', '1n', '1t'];
+const simKey = () => 'linkdca.v1.sim.' + coin;
+function simDefaults() {
+  const px = livePrice || 0;
+  let step = coin === 'LINK' ? 0.3 : px ? Number((px * 0.04).toPrecision(2)) : 0.3;
+  return { size: 1000, step, max: 10, fee: 0.1, days: 7, sellN: 2 };
+}
+function simLoadP() {
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem(simKey()) || '{}') || {}; } catch (e) { }
+  return { ...simDefaults(), ...p };
+}
+let simP = null, simClosing = null, simBusy = false;
+function simZone(p, b) {
+  const half = b.up - b.mid;
+  return p < b.dn ? 'below' : p <= b.mid ? 'low' : p <= b.mid + half * 0.2 ? 'nearmid' : p <= b.up ? 'high' : 'above';
+}
+// chạy lại từng nến 15 phút: mỗi nến tính BOLL 5 khung như màn Gợi ý, rồi mua/bán theo quy tắc
+function simRun(all, P) {
+  const k = all[0], fee = P.fee / 100, ptr = [0, 0, 0, 0, 0];
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); d0.setDate(d0.getDate() - (P.days - 1));
+  const start = d0.getTime();
+  const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); };
+  const days = new Map();
+  let lots = [], lastBuy = 0, maxHeld = 0, maxCost = 0;
+  const sells = [];
+  for (let i = 0; i < k.length; i++) {
+    const t = k[i].t, p = k[i].c, zs = [];
+    let ok = true, upHit = 0, buy = 0, sell = 0;
+    for (let f = 0; f < 5; f++) {
+      const rows = all[f];
+      while (ptr[f] + 1 < rows.length && rows[ptr[f] + 1].t <= t) ptr[f]++;
+      const j = ptr[f];
+      if (!rows.length || rows[j].t > t || j < PERIOD - 1) { ok = false; continue; }
+      let sum = 0;
+      for (let q = j - PERIOD + 1; q <= j; q++) sum += q === j ? p : rows[q].c;
+      const mid = sum / PERIOD;
+      let dv = 0;
+      for (let q = j - PERIOD + 1; q <= j; q++) dv += ((q === j ? p : rows[q].c) - mid) ** 2;
+      dv = Math.sqrt(dv / PERIOD);
+      const b = { up: mid + 2 * dv, mid, dn: mid - 2 * dv }, z = simZone(p, b);
+      zs.push(z);
+      if (z === 'below' || z === 'low') buy++;
+      if (z === 'high' || z === 'above') sell++;
+      if (p >= b.up) upHit++;
+    }
+    if (!ok || t < start) continue;
+    const key = dayKey(t);
+    if (!days.has(key)) days.set(key, { key, t, trades: [], realized: 0, buys: 0, buyUsd: 0, sells: 0, sellUsd: 0, n: 0, buyZone: 0, sellZone: 0 });
+    const dd = days.get(key);
+    dd.n++; if (buy >= 3) dd.buyZone++; if (sell >= 3) dd.sellZone++;
+    let acted = false;
+    if (lots.length && upHit >= P.sellN) {
+      const qty = lots.reduce((a, l) => a + l.qty, 0), cost = lots.reduce((a, l) => a + l.cost, 0), got = qty * p * (1 - fee), pnl = got - cost;
+      dd.realized += pnl; dd.sells++; dd.sellUsd += got;
+      dd.trades.push({ t, side: 'sell', p, qty, usd: got, pnl, orders: lots.length });
+      sells.push(pnl); lots = []; acted = true;
+    }
+    if (!acted && ((!lots.length && buy >= 3) || (lots.length && lots.length < P.max && p <= lastBuy - P.step))) {
+      const qty = P.size * (1 - fee) / p;
+      lots.push({ p, qty, cost: P.size }); lastBuy = p;
+      dd.buys++; dd.buyUsd += P.size;
+      dd.trades.push({ t, side: 'buy', p, qty, usd: P.size, n: lots.length });
+      maxHeld = Math.max(maxHeld, lots.length); maxCost = Math.max(maxCost, lots.length * P.size);
+    }
+    dd.end = { t, p, zones: zs.slice(), n: lots.length, qty: lots.reduce((a, l) => a + l.qty, 0), cost: lots.reduce((a, l) => a + l.cost, 0) };
+  }
+  let prevUnreal = 0, cum = 0, realized = 0;
+  const list = [...days.values()].sort((a, b) => a.key.localeCompare(b.key));
+  list.forEach(d => {
+    const e = d.end, unreal = e && e.n ? e.qty * e.p - e.cost : 0;
+    d.unreal = unreal; d.pl = d.realized + unreal - prevUnreal; cum += d.pl; d.cum = cum;
+    prevUnreal = unreal; realized += d.realized;
+  });
+  const last = list[list.length - 1];
+  return { days: list, realized, unreal: last ? last.unreal : 0, total: cum, last: last && last.end, trades: sells.length,
+    wins: sells.filter(x => x > 0).length, maxHeld, maxCost };
+}
+async function simFetch() {
+  const get = async (iv, lim) => {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${coin}USDT&interval=${iv}&limit=${lim}`, { signal: ctl.signal, cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      return (await r.json()).map(x => ({ t: +x[0], c: +x[4] }));
+    } finally { clearTimeout(t); }
+  };
+  return Promise.all(SIG_TFS.map(([iv], i) => get(iv, SIM_LIM[i])));
+}
+function simRule() {
+  const P = simP;
+  $('simRule').textContent = `Giả định: khi có ≥ 3/5 khung giá từ boll giữa trở xuống (đúng "Vùng mua" ở màn Gợi ý) thì mua ${fmt(P.size, 0)} USDT. Giá giảm thêm ${fmt(P.step, 2)} so với lệnh mua gần nhất thì mua tiếp (tối đa ${P.max} lệnh). Khi giá chạm boll trên ở ≥ ${P.sellN} khung thì bán hết.`;
+}
+function simReadForm() {
+  const n = (id, d) => { const v = parseNum($(id).value, true); return Number.isFinite(v) && v > 0 ? v : d; };
+  const D = simDefaults();
+  simP = { ...simP, size: n('simSize', D.size), step: n('simStep', D.step), max: Math.min(50, Math.round(n('simMax', D.max))), fee: (() => { const v = parseNum($('simFee').value, true); return Number.isFinite(v) && v >= 0 && v < 5 ? v : D.fee; })() };
+  try { localStorage.setItem(simKey(), JSON.stringify(simP)); } catch (e) { }
+  simRule();
+}
+function simFillForm() {
+  const P = simP, f = x => String(x).replace('.', ',');
+  $('simSize').value = f(P.size); $('simStep').value = f(P.step); $('simMax').value = String(P.max); $('simFee').value = f(P.fee);
+  const chips = (box, vals, cur, label, key) => box.replaceChildren(...vals.map(v => {
+    const b = el('button', '', label(v)); b.type = 'button'; b.setAttribute('aria-pressed', String(v === cur));
+    b.onclick = () => { simP[key] = v; [...box.children].forEach(c => c.setAttribute('aria-pressed', String(c === b))); simReadForm(); };
+    return b;
+  }));
+  chips($('simDays'), [3, 7, 10], P.days, v => v + ' ngày', 'days');
+  chips($('simSellN'), [1, 2, 3], P.sellN, v => v + ' khung', 'sellN');
+  simRule();
+}
+const simDayName = key => { const [y, m, d] = key.split('-').map(Number), w = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(y, m - 1, d).getDay()]; return `${w} ${two(d)}/${two(m)}`; };
+const simCls = n => n > .005 ? 'sup' : n < -.005 ? 'sdn' : '';
+function simRender(r) {
+  const P = simP, out = [];
+  const sum = el('div', 'simsum ' + (r.total > .005 ? 'win' : r.total < -.005 ? 'lose' : ''));
+  sum.append(el('small', '', `${coin}/USDT · ${P.days} ngày gần nhất · nến 15 phút`), el('b', '', signed(r.total)));
+  const g = el('div', 'sg'), cell = (a, b) => { const c = el('div'); c.append(el('span', '', a), el('strong', '', b)); g.append(c); };
+  cell('Đã chốt', signed(r.realized)); cell('Đang giữ cuối kỳ', r.last && r.last.n ? `${r.last.n} lệnh · ${signed(r.unreal)}` : 'Không giữ lệnh nào');
+  cell('Số lần bán', `${r.trades}${r.trades ? ` (lời ${r.wins})` : ''}`); cell('Vốn tối đa đã dùng', `${fmt(r.maxCost, 0)} USDT`);
+  sum.append(g); out.push(sum);
+  if (!r.days.length) out.push(el('p', 'meta', 'Chưa đủ dữ liệu nến để giả lập.'));
+  [...r.days].reverse().forEach((d, i) => {
+    const card = el('div', 'simday'), head = el('div', 'simdh'), isToday = i === 0;
+    card.style.setProperty('--n', Math.min(i, 10));
+    head.append(el('b', '', simDayName(d.key) + (isToday ? ' · nay' : '')), el('em', simCls(d.pl), signed(d.pl)));
+    const e = d.end, pct = d.n ? Math.round(d.buyZone / d.n * 100) : 0, ps = d.n ? Math.round(d.sellZone / d.n * 100) : 0;
+    const l2 = el('div', 'simd2', `Mua ${d.buys} lệnh${d.buys ? ` (${fmt(d.buyUsd, 0)})` : ''} · Bán ${d.sells} lần${d.sells ? ` · chốt ${signed(d.realized)}` : ''}`);
+    const l3 = el('div', 'simd2', (e && e.n ? `Cuối ngày giữ ${e.n} lệnh, giá TB ${fmtPrice(e.cost / e.qty)}, tạm tính ${signed(d.unreal)}` : 'Cuối ngày không giữ lệnh') + ` · Vùng mua ${pct}% thời gian, vùng bán ${ps}%`);
+    const z = el('div', 'simz');
+    (e ? e.zones : []).forEach((zn, k) => {
+      const [c, mark] = zn === 'below' || zn === 'low' ? ['buy', '▼'] : zn === 'nearmid' ? ['near', '≈'] : ['sell', '▲'];
+      z.append(el('i', c, `${SIM_SHORT[k]} ${mark}`));
+    });
+    const tr = el('div', 'simtr'); tr.hidden = true;
+    if (!d.trades.length) tr.append(el('div', '', 'Không có lệnh trong ngày.'));
+    d.trades.forEach(x => {
+      const row = el('div', x.side === 'buy' ? 'tb' : 'ts');
+      row.append(el('span', '', `${localClock(x.t)} ${x.side === 'buy' ? 'Mua' : 'Bán'} ${fmtPrice(x.p)}${x.side === 'sell' ? ` (${x.orders} lệnh)` : ''}`), el('span', '', x.side === 'buy' ? fmt(x.usd, 0) + ' USDT' : signed(x.pnl)));
+      tr.append(row);
+    });
+    card.append(head, l2, l3, z, tr);
+    card.tabIndex = 0; card.setAttribute('role', 'button');
+    const tg = () => { tr.hidden = !tr.hidden; card.classList.toggle('open', !tr.hidden); };
+    card.onclick = tg; card.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tg(); } };
+    out.push(card);
+  });
+  out.push(el('p', 'simnote', 'Đây chỉ là giả định trên giá đã qua, chưa tính trượt giá và độ trễ khi đặt lệnh, không phải lời khuyên. "Lời/lỗ ngày" gồm lời đã chốt trong ngày cộng thay đổi lời/lỗ tạm tính của lệnh đang giữ so với cuối ngày hôm trước.'));
+  $('simOut').replaceChildren(...out);
+}
+const localClock = t => { const d = new Date(t); return two(d.getHours()) + ':' + two(d.getMinutes()); };
+async function simGo() {
+  if (simBusy) return;
+  simBusy = true; simReadForm();
+  const btn = $('simRun'); btn.disabled = true; btn.textContent = 'Đang chạy…';
+  $('simOut').replaceChildren(el('p', 'meta', 'Đang tải nến 5 khung từ Binance…'));
+  try {
+    const all = await simFetch();
+    simRender(simRun(all, simP));
+    $('simOut').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
+  } catch (e) { $('simOut').replaceChildren(el('p', 'error', 'Không tải được dữ liệu Binance. Bấm Chạy giả lập để thử lại.')); }
+  btn.disabled = false; btn.textContent = 'Chạy giả lập'; simBusy = false;
+}
+function simOpen() {
+  const box = $('simDlg');
+  if (box.open) return;
+  const look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(simClosing); simClosing = null; box.classList.remove('closing');
+  simP = simLoadP();
+  $('simTitle').textContent = 'Giả lập ' + coin;
+  simFillForm(); $('simOut').replaceChildren();
+  box.showModal();
+}
+function simClose() {
+  const box = $('simDlg');
+  if (!box.open || simClosing) return;
+  box.classList.add('closing');
+  simClosing = setTimeout(() => { simClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+}
+$('simOpen').onclick = simOpen;
+$('simX').onclick = simClose;
+$('simRun').onclick = simGo;
+['simSize', 'simStep', 'simMax', 'simFee'].forEach(id => $(id).addEventListener('change', simReadForm));
+$('simDlg').addEventListener('cancel', e => { e.preventDefault(); simClose(); });
 /* mở đúng biểu đồ ở tab Tổng quan trong popup, chọn sẵn khung giờ */
 let scHome = null, scPrevTf = null, scClosing = null;
 function sigChartOpen(r) {
