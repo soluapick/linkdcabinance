@@ -1113,13 +1113,13 @@ x-coin{display:inline}
 .usmini .umr{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
 .usmini .umc{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--blue-deep);background:var(--blue-soft);border-radius:99px;padding:2px 7px}
 .usmini .umg{flex:0 0 auto;color:var(--muted);font-size:18px;line-height:1}
-#usView{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
-#usView::before{display:none}
-#usView[open]{animation:rise .3s var(--ease)}
-#usView.closing{animation:sheetDown .22s ease-in forwards}
-#usView .usitem{margin:0;border:0;padding:0;animation:none;background:transparent}
-#usView .usthumbs button{width:72px;height:72px}
-#usView .usclose{width:100%;margin-top:12px}
+#usView,#exView{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+#usView::before,#exView::before{display:none}
+#usView[open],#exView[open]{animation:rise .3s var(--ease)}
+#usView.closing,#exView.closing{animation:sheetDown .22s ease-in forwards}
+#usView .usitem,#exView .usitem{margin:0;border:0;padding:0;animation:none;background:transparent}
+#usView .usthumbs button,#exView .usthumbs button{width:72px;height:72px}
+#usView .usclose,#exView .usclose{width:100%;margin-top:12px}
 
 .ussum div{position:relative;overflow:hidden}
 .ussum div small{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.01em}
@@ -1174,6 +1174,71 @@ x-coin{display:inline}
 .ussum div.k3 b{color:var(--c-vnd)}
 .ussum div.k1 small i{background:var(--c-date);color:#fff}
 .ussum div.k4 small i{background:var(--c-pic);color:#fff}
+
+.exmini .exav{flex:0 0 auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:16px;font-weight:800;color:#fff;background:var(--c-date,#1D5FD0)}
+.exmini .exn{flex:1 1 auto;min-width:0;line-height:1.2}
+.exmini .exn b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exmini .exn small{display:block;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exmini .exb{flex:0 0 auto;text-align:right;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--c-usd)}
+.exmini .exb{display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:48%;min-width:0}
+.exmini .exc{display:block;max-width:100%;font-size:13px;font-weight:800;line-height:1.25;color:var(--c-pic);text-align:right;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.exmini .exu{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--c-usd)}
+#exFind{margin-top:12px}
+.exmini .exb small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.usfull .exhead{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
+.usfull .exhead .exav{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:21px;font-weight:800;color:#fff;flex:0 0 auto}
+.usfull .exhead b{font-size:22px;line-height:1.15;word-break:break-word}
+.usfull .exhead small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.usinfo .ac dt::before,.usinfo .co dt::before,.usinfo .bl dt::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--c-date)}
+.usinfo .bl dt::before{background:var(--c-usd)}
+.usinfo .bl dd{color:var(--c-usd);font-size:17px}
+.usinfo .co dt::before{background:var(--c-pic)}
+.usinfo .co dd{color:var(--c-pic)}
+.excoins+.ussum{margin-top:14px}
+.excoins{margin:12px 0 0}
+.excoins h4{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--c-pic)}
+.excoins h4 small{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:6px}
+.excgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.excgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid color-mix(in srgb,var(--c-pic) 35%,transparent);background:color-mix(in srgb,var(--c-pic) 9%,transparent);border-radius:14px;padding:9px 12px;cursor:pointer;font-family:inherit;color:var(--ink);min-width:0}
+.excgrid button:active{transform:scale(.97)}
+.excgrid b{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.excgrid span{font-size:17px;font-weight:800;color:var(--c-pic);font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.excgrid em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted)}
+.excpop .poph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.excpop .poph h3{margin:0;font-size:22px}
+.excpop .poph small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.excpop .ctot{font-size:34px;font-weight:800;color:var(--c-pic);margin:4px 0 12px;font-variant-numeric:tabular-nums;line-height:1.1;overflow-wrap:anywhere}
+.excpop .ctot em{font-style:normal;font-size:15px;margin-left:6px;color:var(--muted)}
+.excpop .crow{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:var(--card);font-family:inherit;color:var(--ink);cursor:pointer}
+.excpop .crow:active{transform:scale(.98)}
+.excpop .crow .top{display:flex;align-items:center;gap:10px}
+.excpop .crow .exav{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;flex:0 0 auto}
+.excpop .crow .nm{flex:1;min-width:0;line-height:1.2}
+.excpop .crow .nm b{display:block;font-size:15.5px}
+.excpop .crow .nm small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.excpop .crow .q{font-size:16px;font-weight:800;color:var(--c-pic);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere;max-width:48%}
+.excpop .crow .bar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--c-pic) 16%,transparent);margin-top:8px;overflow:hidden}
+.excpop .crow .bar i{display:block;height:100%;background:var(--c-pic);border-radius:9px}
+.excpop .crow .pc{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:3px}
+.exmini{position:relative;overflow:hidden;box-shadow:0 2px 10px color-mix(in srgb,var(--blue) 10%,transparent)}
+.exmini .exav{box-shadow:0 3px 8px rgba(0,0,0,.18);background-image:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%)}
+.exmini .exn b{font-size:16.5px;letter-spacing:-.005em}
+.exmini .exc{background:color-mix(in srgb,var(--c-pic) 13%,transparent);border-radius:9px;padding:2px 8px;text-align:right}
+.exmini .exu{padding:1px 2px}
+#exFind{border-radius:14px;background:color-mix(in srgb,var(--blue-soft) 45%,var(--card))}
+.excoins{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.excoins h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:15px}
+.excgrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.excgrid button{flex-direction:row;align-items:center;gap:8px;padding:9px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 8px color-mix(in srgb,var(--c-pic) 12%,transparent)}
+.excgrid .cb{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:10.5px;overflow:hidden;font-weight:800;color:#fff;letter-spacing:.02em;background-image:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%)}
+.excgrid .ct{min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.2}
+.excgrid .ct b{font-size:12px}
+.excgrid .ct span{font-size:16.5px}
+.excgrid .ct em{font-size:11px}
+.exquick{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.exquick button{border:1.5px solid color-mix(in srgb,var(--blue) 30%,transparent);border-radius:99px;padding:4px 11px;background:transparent;color:var(--blue-deep);font:700 12.5px inherit;font-family:inherit;cursor:pointer}
+:root[data-theme="dark"] .exquick button{color:var(--blue)}
+.exquick button:active{background:var(--blue-soft)}
 .usitem .usfoot{margin-top:7px;font-size:12.5px;color:var(--muted);font-weight:600}
 .ussum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .ussum div{border-radius:14px;padding:9px 12px;background:var(--blue-soft)}
@@ -1262,6 +1327,17 @@ x-coin{display:inline}
             <p class="wnote" id="usNote"></p>
             <div id="usList"></div>
             <div class="ussum" id="usSum" role="group" aria-label="Tổng hợp sổ USDT"></div>
+          </div>
+        </section>
+
+        <section class="ledgers" id="ledgerEx" aria-label="Sổ sàn">
+          <div class="whead lrow oldbar usbar" id="exBar"><h3 id="exTitle">SỔ SÀN</h3><button type="button" id="exToggle" aria-expanded="false" aria-controls="exBody">Mở sổ</button><button type="button" class="addbtn" id="exAdd"><span>+ Thêm</span><span class="long"> sàn</span></button></div>
+          <div id="exBody" hidden>
+            <input class="usfind" id="exFind" type="search" placeholder="Tìm tên sàn, tài khoản…" autocomplete="off" enterkeyhint="search">
+            <p class="wnote" id="exNote"></p>
+            <div id="exList"></div>
+            <div class="excoins" id="exCoinsBox" hidden><h4>Tổng coin ở các sàn <small>bấm để xem ở sàn nào</small></h4><div class="excgrid" id="exCoinsGrid"></div></div>
+            <div class="ussum" id="exSum" role="group" aria-label="Tổng hợp sổ sàn"></div>
           </div>
         </section>
 
@@ -1688,6 +1764,28 @@ x-coin{display:inline}
     <div class="dlg-actions">
       <button class="btn ghost" type="button" id="usNo">Quay lại</button>
       <button class="btn" type="button" id="usYes">Lưu</button>
+    </div>
+  </dialog>
+
+  <dialog id="exForm" aria-labelledby="exFormTitle">
+    <h3 id="exFormTitle">Thêm sàn</h3>
+    <div class="field"><label for="exName">Tên sàn</label><input id="exName" maxlength="40" autocomplete="off" placeholder="Ví dụ: Binance">
+      <div class="exquick" id="exQuick" role="group" aria-label="Chọn nhanh tên sàn"></div></div>
+    <div class="field"><label for="exAcc">Tài khoản / ID</label><input id="exAcc" maxlength="60" autocomplete="off" placeholder="Email, UID hoặc tên tài khoản"></div>
+    <div class="field"><label for="exBal">Số dư USDT</label><input id="exBal" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 2.500"></div>
+    <div class="field"><label for="exCoins">Coin đang giữ <small>(tên coin + số lượng, cách nhau dấu phẩy)</small></label><input id="exCoins" maxlength="200" autocomplete="off" placeholder="Ví dụ: LINK 500, BTC 0,1"></div>
+    <div class="field"><label for="exTime">Cập nhật lúc</label><input id="exTime" type="datetime-local"></div>
+    <div class="field"><label for="exNoteIn">Ghi chú</label><input id="exNoteIn" maxlength="200" autocomplete="off" placeholder="Ví dụ: sàn chính, rút về ví lạnh"></div>
+    <div class="field pics"><label for="exFiles">Ảnh <small id="exPicCount"></small></label>
+      <input id="exFiles" type="file" accept="image/*" multiple hidden>
+      <div class="picgrid" id="exPics"></div>
+      <button class="btn ghost" type="button" id="exPick">+ Thêm ảnh (nhiều ảnh)</button>
+    </div>
+    <p class="pnote">Sổ sàn chỉ để lưu tra cứu, không tính vào vốn hay lời/lỗ.</p>
+    <p class="error" id="exError" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" id="exNo">Quay lại</button>
+      <button class="btn" type="button" id="exYes">Lưu</button>
     </div>
   </dialog>
 
@@ -5176,6 +5274,268 @@ function usAsk(id) {
 }
 renderUsdt();
 
+// ---------- SỔ SÀN: danh sách sàn và số dư (chỉ để tra cứu) ----------
+const EXBOOK = 'linkdca.v1.exbook';
+const EX_COLORS = ['#1D5FD0', '#0A7F46', '#7A3FD0', '#B26A00', '#C2410C', '#0E7490', '#BE185D', '#4D7C0F'];
+const exColor = name => { let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return EX_COLORS[h % EX_COLORS.length]; };
+const exEntryOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) && typeof x.name === 'string' && x.name.trim().length > 0 && x.name.length <= 40
+  && (x.account === undefined || (typeof x.account === 'string' && x.account.length <= 60))
+  && (x.usdt === undefined || (Number.isFinite(x.usdt) && x.usdt >= 0))
+  && (x.coins === undefined || (typeof x.coins === 'string' && x.coins.length <= 200))
+  && (x.note === undefined || (typeof x.note === 'string' && x.note.length <= 200))
+  && (x.time === undefined || typeof x.time === 'string')
+  && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(u) && u.length < 1500000)));
+function exBook() {
+  try { const v = JSON.parse(localStorage.getItem(EXBOOK)); return Array.isArray(v) ? v.filter(exEntryOk) : []; } catch (e) { return []; }
+}
+function exSave(list) {
+  try { if (list.length) localStorage.setItem(EXBOOK, JSON.stringify(list)); else localStorage.removeItem(EXBOOK); }
+  catch (e) { return false; }
+  renderEx();
+  return true;
+}
+let exOpen = false, exQuery = '', exId = null, exPics = [], exBusy = 0, exClosing = null;
+function exRows() {
+  const q = exQuery.trim().toLowerCase();
+  const text = x => [x.name, x.account || '', x.coins || '', x.note || '', x.usdt !== undefined ? fmt(x.usdt) : ''].join(' ').toLowerCase();
+  return exBook().filter(x => !q || text(x).includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+}
+function exAvatar(x, cls) { const a = el('span', cls || 'exav', x.name.trim().charAt(0).toUpperCase()); a.style.background = exColor(x.name.trim().toLowerCase()); return a; }
+function renderEx() {
+  if (!$('exBody')) return;
+  $('exToggle').textContent = exOpen ? 'Ẩn sổ' : 'Mở sổ';
+  $('exToggle').setAttribute('aria-expanded', exOpen);
+  $('exBody').hidden = !exOpen;
+  if (!exOpen) return;
+  const rows = exRows();
+  $('exNote').textContent = rows.length ? '' : exQuery.trim() ? 'Không có sàn nào khớp.' : 'Chưa có sàn nào. Bấm + Thêm sàn.';
+  $('exList').replaceChildren(...rows.map((x, n) => {
+    const c = el('div', 'usitem usmini exmini'), b = el('button'), nm = el('span', 'exn');
+    c.style.setProperty('--exc', exColor(x.name.trim().toLowerCase()));
+    b.type = 'button'; c.style.animationDelay = Math.min(n, 8) * 35 + 'ms';
+    nm.append(el('b', '', x.name), el('small', '', x.account || 'Chưa ghi tài khoản'));
+    b.append(exAvatar(x), nm);
+    if (x.coins || x.usdt !== undefined) {
+      const v = el('span', 'exb');
+      if (x.coins) v.append(el('span', 'exc', exParse(x.coins).items.map(i => i.sym + ' ' + fmtQty(i.qty)).join(', ') || x.coins));
+      if (x.usdt !== undefined) { const u = el('span', 'exu', fmt(x.usdt)); u.prepend(el('small', '', 'USDT')); v.append(u); }
+      b.append(v);
+    }
+    if (x.pics?.length) b.append(el('span', 'umc', '📷' + x.pics.length));
+    b.append(el('span', 'umg', '›'));
+    b.setAttribute('aria-label', 'Xem sàn ' + x.name);
+    b.onclick = () => exViewOpen(x);
+    c.append(b); return c;
+  }));
+  renderExCoins(rows);
+  const all = exBook(), shown = rows, total = shown.reduce((a, x) => a + (x.usdt || 0), 0);
+  const tile = (k, v, cls, ico) => { const d = el('div', cls || ''), sm = el('small'); sm.append(el('i', '', ico), k); d.append(sm, el('b', '', v)); return d; };
+  const kids = [tile('Số sàn', String(shown.length), 'k1', '≡'), tile('Tổng số dư', fmt(total), 'k2', '$')];
+  if (exQuery.trim()) kids.push(el('p', '', `Tổng hợp theo kết quả đang lọc (${shown.length}/${all.length} sàn).`));
+  $('exSum').replaceChildren(...kids);
+}
+// --- đọc "Coin đang giữ" thành danh sách coin + số lượng ---
+function exNum(t) {
+  t = t.replace(/\s+/g, '');
+  if (!/^[\d.,]+$/.test(t) || !/\d/.test(t)) return NaN;
+  const lc = t.lastIndexOf(','), ld = t.lastIndexOf('.');
+  if (lc >= 0 && ld >= 0) { const dec = lc > ld ? ',' : '.', th = dec === ',' ? '.' : ','; t = t.split(th).join('').replace(dec, '.'); }
+  else if (lc >= 0) t = (t.match(/,/g).length > 1) ? t.split(',').join('') : t.replace(',', '.');
+  else if (ld >= 0 && t.match(/\./g).length > 1) t = t.split('.').join('');
+  const n = Number(t); return Number.isFinite(n) && n >= 0 ? n : NaN;
+}
+function exParse(text) {
+  const items = [], bad = [];
+  (text || '').split(/;|\n|,(?=[A-Za-z])|,\s+/).map(t => t.trim()).filter(Boolean).forEach(tok => {
+    let m = tok.match(/^([A-Za-z][A-Za-z0-9]{1,9})\s*[:=x×]?\s*([\d.,]+)$/) || tok.match(/^([\d.,]+)\s*[x×]?\s*([A-Za-z][A-Za-z0-9]{1,9})$/);
+    if (!m) { bad.push(tok); return; }
+    let sym = m[1], num = m[2];
+    if (/^[\d.,]+$/.test(sym)) [sym, num] = [num, sym];
+    const q = exNum(num);
+    if (!(q >= 0)) { bad.push(tok); return; }
+    const S = sym.toUpperCase(), f = items.find(i => i.sym === S);
+    if (f) f.qty = Math.round((f.qty + q) * 1e8) / 1e8; else items.push({ sym: S, qty: q });
+  });
+  return { items, bad };
+}
+function exTotals(rows) {
+  const map = new Map();
+  rows.forEach(x => exParse(x.coins).items.forEach(i => {
+    const e = map.get(i.sym) || { sym: i.sym, total: 0, by: [] };
+    e.total = Math.round((e.total + i.qty) * 1e8) / 1e8; e.by.push({ x, qty: i.qty }); map.set(i.sym, e);
+  }));
+  return [...map.values()].sort((a, b) => a.sym.localeCompare(b.sym));
+}
+function renderExCoins(rows) {
+  const tot = exTotals(rows);
+  $('exCoinsBox').hidden = !tot.length;
+  $('exCoinsGrid').replaceChildren(...tot.map(e => {
+    const b = el('button'); b.type = 'button';
+    const bd = el('i', 'cb', e.sym.slice(0, 4)); bd.style.background = exColor(e.sym);
+    const tx = el('div', 'ct'); tx.append(el('b', '', e.sym), el('span', '', fmtQty(e.total)), el('em', '', e.by.length + ' sàn · xem ›'));
+    b.append(bd, tx);
+    b.setAttribute('aria-label', `${e.sym}: ${fmtQty(e.total)} ở ${e.by.length} sàn`);
+    b.onclick = () => exCoinOpen(e.sym); return b;
+  }));
+}
+function exCoinOpen(sym) {
+  const e = exTotals(exBook()).find(t => t.sym === sym);
+  if (!e) return;
+  let box = $('exView');
+  if (!box) box = exBox();
+  const c = el('div', 'excpop'), hd = el('div', 'poph'), t = el('div'), x = el('button', 'popx', '✕');
+  t.append(el('h3', '', sym), el('small', '', `Đang giữ ở ${e.by.length} sàn`)); x.type = 'button'; x.setAttribute('aria-label', 'Đóng'); x.onclick = () => exViewClose();
+  hd.append(t, x);
+  const big = el('div', 'ctot', fmtQty(e.total)); big.append(el('em', '', sym));
+  c.append(hd, big);
+  e.by.sort((a, b) => b.qty - a.qty).forEach(r => {
+    const row = el('button', 'crow'), top = el('div', 'top'), nm = el('span', 'nm'), pct = e.total ? r.qty / e.total * 100 : 0;
+    row.type = 'button';
+    nm.append(el('b', '', r.x.name), el('small', '', r.x.account || 'Chưa ghi tài khoản'));
+    top.append(exAvatar(r.x), nm, el('span', 'q', fmtQty(r.qty)));
+    const bar = el('div', 'bar'), fill = el('i'); fill.style.width = Math.max(pct, 2) + '%'; bar.append(fill);
+    row.append(top, bar, el('div', 'pc', (pct >= 10 ? Math.round(pct) : Math.round(pct * 10) / 10).toString().replace('.', ',') + '% tổng ' + sym));
+    row.onclick = () => exViewClose(() => exViewOpen(r.x)); c.append(row);
+  });
+  const close = el('button', 'btn usclose', 'Đóng'); close.type = 'button'; close.onclick = () => exViewClose();
+  box.replaceChildren(c, close);
+  const look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(exViewClosing); exViewClosing = null; box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+let exViewClosing = null;
+function exBox() {
+  let box = $('exView');
+  if (!box) {
+    box = el('dialog'); box.id = 'exView'; box.className = 'usviewdlg'; box.setAttribute('aria-label', 'Chi tiết sàn');
+    box.addEventListener('cancel', e => { e.preventDefault(); exViewClose(); });
+    box.addEventListener('click', e => { if (e.target === box) exViewClose(); });
+    document.body.append(box);
+  }
+  return box;
+}
+function exViewClose(after) {
+  const box = $('exView');
+  if (!box || !box.open || exViewClosing) return;
+  box.classList.add('closing');
+  exViewClosing = setTimeout(() => { exViewClosing = null; box.close(); box.classList.remove('closing'); if (after) after(); }, calm() ? 0 : 220);
+}
+function exViewOpen(x) {
+  const box = exBox();
+  const c = el('div', 'usitem usfull'), hd = el('div', 'exhead'), t = el('div');
+  t.append(el('b', '', x.name), el('small', '', 'Sàn giao dịch'));
+  hd.append(exAvatar(x), t); c.append(hd);
+  if (x.usdt !== undefined) { const big = el('div', 'usbig', fmt(x.usdt)); big.append(el('em', '', 'USDT')); c.append(big); }
+  const info = el('dl', 'usinfo'), line = (k, v, cls) => { const r = el('div', cls); r.append(el('dt', '', k), el('dd', '', v)); info.append(r); };
+  if (x.account) line('Tài khoản / ID', x.account, 'ac');
+  if (x.usdt !== undefined) line('Số dư USDT', fmt(x.usdt) + ' USDT', 'bl');
+  if (x.coins) line('Coin đang giữ', exParse(x.coins).items.map(i => i.sym + ' ' + fmtQty(i.qty)).join(', ') || x.coins, 'co');
+  line('Cập nhật lúc', x.time ? showTime(x.time) : 'Chưa ghi', 'tm');
+  c.append(info);
+  if (x.note) { const n = el('div', 'usnote'); n.append(el('small', '', 'Ghi chú'), x.note); c.append(n); }
+  if (x.pics?.length) {
+    const lab = el('div', 'uslab', `Ảnh (${x.pics.length})`), th = el('div', 'usthumbs');
+    x.pics.forEach((u, i) => {
+      const b = el('button'), im = el('img'); b.type = 'button'; im.src = u; im.alt = 'Ảnh ' + (i + 1); b.append(im);
+      b.onclick = () => openViewer(x.pics, i); th.append(b);
+    });
+    c.append(lab, th);
+  }
+  const acts = el('div', 'usacts'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
+  edit.type = del.type = 'button';
+  edit.onclick = () => exViewClose(() => exOpenForm(x.id)); del.onclick = () => exViewClose(() => exAsk(x.id));
+  acts.append(edit, del);
+  const close = el('button', 'btn usclose', 'Đóng'); close.type = 'button'; close.onclick = () => exViewClose();
+  c.append(acts); box.replaceChildren(c, close);
+  const look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(exViewClosing); exViewClosing = null; box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+function renderExPics() {
+  $('exPics').replaceChildren(...exPics.map((u, n) => {
+    const box = el('div', 'pic'), im = el('img'), x = el('button', '', '×');
+    im.src = u; im.alt = 'Ảnh ' + (n + 1); im.onclick = () => openViewer(exPics, n);
+    x.type = 'button'; x.setAttribute('aria-label', 'Bỏ ảnh ' + (n + 1)); x.onclick = () => { exPics.splice(n, 1); renderExPics(); };
+    box.append(im, x); return box;
+  }));
+  $('exPicCount').textContent = exPics.length ? `(${exPics.length}/${MAX_PICS})` : '';
+  $('exPick').disabled = exPics.length >= MAX_PICS;
+}
+$('exPick').onclick = () => $('exFiles').click();
+$('exFiles').addEventListener('change', async () => {
+  const files = [...$('exFiles').files]; $('exFiles').value = '';
+  if (!files.length) return;
+  $('exError').textContent = '';
+  const room = MAX_PICS - exPics.length, use = files.slice(0, room);
+  exBusy++; $('exYes').disabled = true; $('exPick').textContent = 'Đang xử lý ảnh…';
+  let bad = 0;
+  for (const f of use) { try { exPics.push(await shrinkImage(f)); renderExPics(); } catch (e) { bad++; } }
+  exBusy--; $('exPick').textContent = '+ Thêm ảnh (nhiều ảnh)'; if (!exBusy) $('exYes').disabled = false;
+  const msgs = [];
+  if (files.length > room) msgs.push(`Chỉ thêm được tối đa ${MAX_PICS} ảnh cho mỗi sàn.`);
+  if (bad) msgs.push(`${bad} ảnh không đọc được.`);
+  $('exError').textContent = msgs.join(' ');
+});
+$('exQuick').replaceChildren(...['Binance', 'OKX', 'Bybit', 'Bitget', 'KuCoin', 'Gate', 'MEXC'].map(n => {
+  const b = el('button', '', n); b.type = 'button';
+  b.onclick = () => { $('exName').value = n; $('exName').dispatchEvent(new Event('input', { bubbles: true })); };
+  return b;
+}));
+function exOpenForm(id) {
+  const x = id ? exBook().find(b => b.id === id) : null;
+  exId = x ? x.id : null;
+  $('exFormTitle').textContent = x ? 'Sửa sàn' : 'Thêm sàn';
+  $('exName').value = x?.name || ''; $('exAcc').value = x?.account || '';
+  $('exBal').value = x && x.usdt !== undefined ? fmt(x.usdt) : '';
+  $('exCoins').value = x?.coins || ''; $('exNoteIn').value = x?.note || '';
+  $('exTime').value = x?.time ? x.time.slice(0, 16) : localTime();
+  $('exError').textContent = '';
+  exPics = x?.pics ? [...x.pics] : []; renderExPics();
+  const box = $('exForm'), look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(exClosing); exClosing = null; box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+function exCloseForm() {
+  const box = $('exForm');
+  document.activeElement.blur();
+  if (!box.open || exClosing) return;
+  box.classList.add('closing');
+  exClosing = setTimeout(() => { exClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+}
+$('exNo').onclick = exCloseForm;
+$('exForm').addEventListener('cancel', e => { e.preventDefault(); exCloseForm(); });
+$('exYes').onclick = () => {
+  if (exClosing || exBusy) return;
+  const name = $('exName').value.trim().slice(0, 40), balRaw = $('exBal').value.trim(), bal = balRaw ? cents(parseNum(balRaw, true)) : undefined;
+  if (!name) { $('exError').textContent = 'Nhập tên sàn.'; return; }
+  if (bal !== undefined && !(bal >= 0)) { $('exError').textContent = 'Số dư không hợp lệ.'; return; }
+  const pc = exParse($('exCoins').value); if (pc.bad.length) { $('exError').textContent = 'Không hiểu: "' + pc.bad[0] + '". Nhập dạng: LINK 500, BTC 0,1'; return; }
+  const dup = exBook().some(b => b.id !== exId && b.name.trim().toLowerCase() === name.toLowerCase() && (b.account || '').trim().toLowerCase() === $('exAcc').value.trim().toLowerCase());
+  if (dup) { $('exError').textContent = 'Sàn và tài khoản này đã có trong sổ. Hãy sửa mục đó.'; return; }
+  const account = $('exAcc').value.trim().slice(0, 60), coins = $('exCoins').value.trim().slice(0, 200), note = $('exNoteIn').value.trim().slice(0, 200), time = $('exTime').value;
+  const entry = { id: exId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, ...(account ? { account } : {}), ...(bal !== undefined ? { usdt: bal } : {}),
+    ...(coins ? { coins } : {}), ...(time ? { time } : {}), ...(note ? { note } : {}), ...(exPics.length ? { pics: exPics } : {}) };
+  const list = exBook(), next = exId ? list.map(b => b.id === exId ? entry : b) : [...list, entry];
+  if (!exSave(next)) { $('exError').textContent = 'Không lưu được. Có thể ảnh quá nặng hoặc bộ nhớ đầy: thử bớt ảnh.'; return; }
+  exOpen = true; renderEx();
+  const edited = !!exId;
+  exCloseForm(); toast(edited ? '✓ Đã sửa sàn' : '✓ Đã thêm sàn');
+};
+function exAsk(id) {
+  const x = exBook().find(b => b.id === id);
+  if (!x) return;
+  ask('Xoá sàn này?', [['Sàn', x.name], ['Số dư', x.usdt !== undefined ? fmt(x.usdt) + ' USDT' : 'Chưa ghi'], ['Số ảnh', String(x.pics?.length || 0)]],
+    'Xoá rồi không khôi phục được.', 'Xoá', 'danger', () => { exSave(exBook().filter(b => b.id !== id)); toast('Đã xoá sàn'); });
+}
+$('exToggle').onclick = () => { exOpen = !exOpen; renderEx(); };
+$('exBar').addEventListener('click', e => { if (e.target.closest('button')) return; $('exToggle').click(); });
+$('exFind').addEventListener('input', () => { exQuery = $('exFind').value; renderEx(); });
+$('exAdd').onclick = () => { if (!exOpen) exOpen = true; exOpenForm(); };
+renderEx();
+
 // ---------- Sao lưu & khôi phục ----------
 function backupText() {
   reg = loadReg();
@@ -5183,8 +5543,8 @@ function backupText() {
     const d = Store.load(p.coin);
     return { coin: p.coin, step: p.step, lots: d.lots, sales: d.sales, lastUsdt: d.lastUsdt, ...(Array.isArray(d.old) && d.old.length ? { old: d.old } : {}) };
   });
-  const book = usdtBook();
-  return JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), ...(deposits.length ? { deposits } : {}), ...(book.length ? { usdtbook: book } : {}), pairs });
+  const book = usdtBook(), exb = exBook();
+  return JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), ...(deposits.length ? { deposits } : {}), ...(book.length ? { usdtbook: book } : {}), ...(exb.length ? { exbook: exb } : {}), pairs });
 }
 function markBackup() {
   reg = loadReg();
@@ -5329,7 +5689,8 @@ function readBackup(text) {
   const funds = b.deposits !== undefined ? b.deposits : num(b.capital) && b.capital > 0 ? [oldDeposit(b.capital)] : [];
   if (!Array.isArray(funds) || !funds.every(depositOk) || !unique(funds)) throw new Error('capital');
   if (b.usdtbook !== undefined && (!Array.isArray(b.usdtbook) || !b.usdtbook.every(usEntryOk) || !unique(b.usdtbook))) throw new Error('usdtbook');
-  return { time: time(b.time) ? b.time : null, deposits: funds, pairs, ...(b.usdtbook ? { usdtbook: b.usdtbook } : {}) };
+  if (b.exbook !== undefined && (!Array.isArray(b.exbook) || !b.exbook.every(exEntryOk) || !unique(b.exbook))) throw new Error('exbook');
+  return { time: time(b.time) ? b.time : null, deposits: funds, pairs, ...(b.usdtbook ? { usdtbook: b.usdtbook } : {}), ...(b.exbook ? { exbook: b.exbook } : {}) };
 }
 
 function askRestore(text) {
@@ -5340,6 +5701,7 @@ function askRestore(text) {
   const count = d => `${d.lots.length} mua, ${d.sales.length} bán`;
   const rows = [['Ngày sao lưu', b.time ? showTime(b.time) : 'Không rõ']];
   if (b.usdtbook?.length) rows.push(['Sổ USDT trong file', `${b.usdtbook.length} lệnh`]);
+  if (b.exbook?.length) rows.push(['Sổ sàn trong file', `${b.exbook.length} sàn`]);
   if (b.deposits.length) rows.push(['Vốn trong file', `${fmt(sumUsdt(b.deposits))} USDT (${b.deposits.length} lần)`]);
   b.pairs.forEach(p => rows.push([p.coin + ' trong file', count(p)], [p.coin + ' hiện tại', count(Store.load(p.coin))]));
   ask('Khôi phục dữ liệu?', rows, 'Dữ liệu của các cặp có trong file sẽ bị thay thế. Cặp khác giữ nguyên.' + (b.deposits.length && deposits.length ? ' Lịch sử nhập vốn cũng được thay bằng bản trong file.' : ''), 'Khôi phục', 'danger', () => {
@@ -5353,6 +5715,7 @@ function askRestore(text) {
     saveReg();
     if (b.deposits.length) setDeposits(b.deposits);
     if (b.usdtbook) usSave(b.usdtbook);
+    if (b.exbook) exSave(b.exbook);
     openPair(coin);
     toast(Store.blocked ? 'Đã khôi phục tạm: khung này không cho lưu vào máy' : '✓ Đã khôi phục dữ liệu');
   });
