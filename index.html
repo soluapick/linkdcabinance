@@ -62,7 +62,7 @@ h2{font-size:20px;font-weight:700;margin:26px 0 12px}
 
 svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
-nav{touch-action:none;-webkit-user-select:none;user-select:none;position:relative;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav{touch-action:manipulation;-webkit-user-select:none;user-select:none;position:relative;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .indicator{position:absolute;top:0;left:0;width:25%;height:var(--nav-h);pointer-events:none;transition:transform .48s var(--ease)}
 .indicator::before{content:"";position:absolute;top:0;left:28%;right:28%;height:4px;border-radius:0 0 6px 6px;background:var(--amber)}
 .indicator::after{content:"";position:absolute;top:10px;left:50%;width:58px;height:34px;margin-left:-29px;border-radius:99px;background:var(--blue-soft)}
@@ -1235,6 +1235,46 @@ x-coin{display:inline}
 .excgrid .ct b{font-size:12px}
 .excgrid .ct span{font-size:16.5px}
 .excgrid .ct em{font-size:11px}
+.bookgroup{padding-bottom:12px}
+#bgBody{margin-top:2px}
+#bgToggle{margin-left:auto}
+#bgTitle{display:flex;align-items:center;gap:11px;margin:0}
+#bgTitle .bgico{flex:0 0 auto;width:42px;height:42px;border-radius:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 4.5-9 4.5-9-4.5L12 3z'/%3E%3Cpath d='M3 12l9 4.5 9-4.5'/%3E%3Cpath d='M3 16.5L12 21l9-4.5'/%3E%3C/svg%3E") center/24px no-repeat,linear-gradient(145deg,#818CF8,#2563EB);box-shadow:0 5px 12px color-mix(in srgb,#2563EB 40%,transparent)}
+#bgTitle .bgtx{display:flex;flex-direction:column;line-height:1.1}
+#bgTitle small{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:11.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
+#bgTitle small b{width:7px;height:7px;border-radius:50%;margin-left:5px;display:inline-block}
+#bgTitle small b:first-child{margin-left:0}
+#bgToggle{flex:none}
+#bgTitle{min-width:0}
+@media(max-width:350px){#bgTitle{gap:8px}#bgTitle small{font-size:10.5px;gap:3px}#bgTitle small b{margin-left:3px}#bgTitle .bgico{width:36px;height:36px;background-size:20px,auto}}
+.bgtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+.bgtabs button{display:flex;align-items:center;gap:10px;min-width:0;border:1.5px solid color-mix(in srgb,var(--blue) 28%,transparent);border-radius:16px;padding:10px 12px;background:var(--card);color:var(--ink);font-family:inherit;cursor:pointer;text-align:left;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s}
+.bgtabs button:active{transform:scale(.97)}
+.bgtabs button i{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:18px;background:var(--blue-soft)}
+.bgtabs button span{flex:1;min-width:0;font-size:16px;font-weight:800;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgtabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--blue),var(--blue-deep));border-color:transparent;color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--blue) 38%,transparent)}
+:root[data-theme="dark"] .bgtabs button[aria-selected="true"]{background:linear-gradient(135deg,#9DB6FF,#7C9CF5);color:#0B1020}
+@media(max-width:350px){.bgtabs{gap:6px}.bgtabs button{gap:7px;padding:9px 8px}.bgtabs button i{width:28px;height:28px;font-size:15px;border-radius:9px}.bgtabs button span{font-size:14.5px}}
+#bgBody .ledgers{border:0;box-shadow:none;padding:0;margin:0;background:transparent}
+#bgBody>[data-bk]{display:none}
+#bookGroup[data-tab="new"] #bgBody>[data-bk="new"]:not([hidden]),#bookGroup[data-tab="old"] #bgBody>[data-bk="old"]:not([hidden]),#bookGroup[data-tab="usdt"] #bgBody>[data-bk="usdt"]:not([hidden]),#bookGroup[data-tab="ex"] #bgBody>[data-bk="ex"]:not([hidden]){display:block}
+/* biểu tượng sổ */
+.bgtabs button[data-bk="new"] i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z'/%3E%3Cpath d='M12 9v6M9 12h6'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(145deg,#3B82F6,#1D4ED8)}
+.bgtabs button[data-bk="old"] i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z'/%3E%3Cpath d='M9 8.5h6M9 12.5h4'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(145deg,#FBBF24,#D97706)}
+.bgtabs button[data-bk="usdt"] i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M14.6 9.3c-.5-.8-1.4-1.3-2.6-1.3-1.4 0-2.5.7-2.5 1.8s1 1.6 2.5 2 2.5.9 2.5 2-1.1 1.8-2.5 1.8c-1.2 0-2.1-.5-2.6-1.3M12 6.5V8M12 16v1.5'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(145deg,#34D399,#059669)}
+.bgtabs button[data-bk="ex"] i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10l9-6 9 6'/%3E%3Cpath d='M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5M3 20h18'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(145deg,#A78BFA,#7C3AED)}
+#depTitle::before{content:"";flex:0 0 auto;width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px color-mix(in srgb,#1D4ED8 40%,transparent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z'/%3E%3Cpath d='M12 9v6M9 12h6'/%3E%3C/svg%3E") center/22px no-repeat,linear-gradient(145deg,#3B82F6,#1D4ED8)}
+#oldTitle::before{content:"";flex:0 0 auto;width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px color-mix(in srgb,#D97706 40%,transparent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z'/%3E%3Cpath d='M9 8.5h6M9 12.5h4'/%3E%3C/svg%3E") center/22px no-repeat,linear-gradient(145deg,#FBBF24,#D97706)}
+#usTitle::before{content:"";flex:0 0 auto;width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px color-mix(in srgb,#059669 40%,transparent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M14.6 9.3c-.5-.8-1.4-1.3-2.6-1.3-1.4 0-2.5.7-2.5 1.8s1 1.6 2.5 2 2.5.9 2.5 2-1.1 1.8-2.5 1.8c-1.2 0-2.1-.5-2.6-1.3M12 6.5V8M12 16v1.5'/%3E%3C/svg%3E") center/22px no-repeat,linear-gradient(145deg,#34D399,#059669)}
+#exTitle::before{content:"";flex:0 0 auto;width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px color-mix(in srgb,#7C3AED 40%,transparent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10l9-6 9 6'/%3E%3Cpath d='M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5M3 20h18'/%3E%3C/svg%3E") center/22px no-repeat,linear-gradient(145deg,#A78BFA,#7C3AED)}
+.bgtabs button i{font-size:0;box-shadow:0 3px 8px rgba(0,0,0,.16)}
+.bgtabs button[aria-selected="true"] i,:root[data-theme="dark"] .bgtabs button[aria-selected="true"] i{box-shadow:0 0 0 2.5px rgba(255,255,255,.7),0 3px 8px rgba(0,0,0,.2)}
+#bgBody .lrow{justify-content:space-between;align-items:center;margin-bottom:10px}
+#bgBody .lrow h3{display:flex;align-items:center;gap:11px;margin:0;font-size:21px;letter-spacing:.01em;animation:rise .35s var(--ease)}
+.bgtabs button[aria-selected="true"] span{text-shadow:0 1px 2px rgba(0,0,0,.18)}
+#bgBody .lrow{pointer-events:none;justify-content:flex-end;margin-bottom:6px}
+#bgBody .lrow>button:not(.addbtn){display:none}
+#bgBody .lrow .addbtn{pointer-events:auto;margin-left:auto}
 .exquick{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .exquick button{border:1.5px solid color-mix(in srgb,var(--blue) 30%,transparent);border-radius:99px;padding:4px 11px;background:transparent;color:var(--blue-deep);font:700 12.5px inherit;font-family:inherit;cursor:pointer}
 :root[data-theme="dark"] .exquick button{color:var(--blue)}
@@ -1271,9 +1311,18 @@ x-coin{display:inline}
           </div>
         </aside>
         <div class="pngrow"><button type="button" class="pngbtn" id="pngBtn" aria-label="Ảnh PNG tổng kết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/></svg>PNG</button></div>
-        <section class="ledgers" id="ledgerNew" aria-label="Sổ mới">
+        <section class="ledgers bookgroup" id="bookGroup" data-tab="new" aria-label="Các sổ">
+          <div class="whead lrow oldbar" id="bgBar"><h3 id="bgTitle"><span class="bgico" aria-hidden="true"></span><span class="bgtx">CÁC SỔ<small><b style="background:#3B82F6"></b>Mới<b style="background:#F59E0B"></b>Cũ<b style="background:#10B981"></b>USDT<b style="background:#8B5CF6"></b>Sàn</small></span></h3><button type="button" id="bgToggle" aria-expanded="false" aria-controls="bgBody">Mở sổ</button></div>
+          <div id="bgBody" hidden>
+            <div class="bgtabs" id="bgTabs" role="tablist" aria-label="Chọn sổ">
+              <button type="button" role="tab" data-bk="new"><i></i><span>Sổ mới</span></button>
+              <button type="button" role="tab" data-bk="old"><i></i><span>Sổ cũ</span></button>
+              <button type="button" role="tab" data-bk="usdt"><i></i><span>Sổ USDT</span></button>
+              <button type="button" role="tab" data-bk="ex"><i></i><span>Sổ sàn</span></button>
+            </div>
+        <section class="ledgers" id="ledgerNew" data-bk="new" aria-label="Sổ mới">
           <div class="whead lrow depbar" id="depBar"><h3 id="depTitle">SỔ MỚI</h3><button type="button" id="depToggle" aria-expanded="false" aria-controls="depBody"></button><button type="button" class="addbtn" id="newAdd"><span>+ Thêm</span><span class="long"> lệnh</span></button></div>
-        <section class="deps" id="depBox" aria-labelledby="depTitle" hidden>
+        <section class="deps" id="depBox" data-bk="new" aria-labelledby="depTitle" hidden>
           <div id="depBody"><div class="book" id="depList">
             <table>
               <caption class="sr">Các lần mua USDT bằng VNĐ, cũ nhất ở trên</caption>
@@ -1291,9 +1340,9 @@ x-coin{display:inline}
           </div>
         </section>
         </section>
-        <section class="ledgers" id="ledgerOld" aria-label="Sổ cũ">
+        <section class="ledgers" id="ledgerOld" data-bk="old" aria-label="Sổ cũ">
           <div class="whead lrow oldbar" id="oldBar"><h3 id="oldTitle">SỔ CŨ</h3><button type="button" id="oldToggle" aria-expanded="false" aria-controls="oldBody">Mở sổ</button><button type="button" class="addbtn" id="oldAdd"><span>+ Thêm</span><span class="long"> lệnh</span></button></div>
-        <section class="deps old" id="oldBox" aria-labelledby="oldTitle" hidden>
+        <section class="deps old" id="oldBox" data-bk="old" aria-labelledby="oldTitle" hidden>
           <div id="oldBody">
             <p class="wnote" id="oldEmpty"></p>
             <div class="book" id="oldList">
@@ -1316,7 +1365,7 @@ x-coin{display:inline}
           </div>
         </section>
         </section>
-        <section class="ledgers" id="ledgerUsdt" aria-label="Sổ USDT">
+        <section class="ledgers" id="ledgerUsdt" data-bk="usdt" aria-label="Sổ USDT">
           <div class="whead lrow oldbar usbar" id="usBar"><h3 id="usTitle">SỔ USDT</h3><button type="button" id="usToggle" aria-expanded="false" aria-controls="usBody">Mở sổ</button><button type="button" class="addbtn" id="usAdd"><span>+ Thêm</span><span class="long"> lệnh</span></button></div>
           <div id="usBody" hidden>
             <div class="ustabs" role="tablist" aria-label="Mua hoặc bán USDT">
@@ -1330,7 +1379,7 @@ x-coin{display:inline}
           </div>
         </section>
 
-        <section class="ledgers" id="ledgerEx" aria-label="Sổ sàn">
+        <section class="ledgers" id="ledgerEx" data-bk="ex" aria-label="Sổ sàn">
           <div class="whead lrow oldbar usbar" id="exBar"><h3 id="exTitle">SỔ SÀN</h3><button type="button" id="exToggle" aria-expanded="false" aria-controls="exBody">Mở sổ</button><button type="button" class="addbtn" id="exAdd"><span>+ Thêm</span><span class="long"> sàn</span></button></div>
           <div id="exBody" hidden>
             <input class="usfind" id="exFind" type="search" placeholder="Tìm tên sàn, tài khoản…" autocomplete="off" enterkeyhint="search">
@@ -1338,6 +1387,8 @@ x-coin{display:inline}
             <div id="exList"></div>
             <div class="excoins" id="exCoinsBox" hidden><h4>Tổng coin ở các sàn <small>bấm để xem ở sàn nào</small></h4><div class="excgrid" id="exCoinsGrid"></div></div>
             <div class="ussum" id="exSum" role="group" aria-label="Tổng hợp sổ sàn"></div>
+          </div>
+        </section>
           </div>
         </section>
 
@@ -1960,43 +2011,7 @@ data = Store.load(); data.lastTab = i; Store.save(data);
 }
 
 tabs.forEach((t, i) => t.addEventListener('click', () => go(i)));
-// đặt ngón tay lên thanh tab rồi trượt qua lại: viên thuốc chạy theo ngón tay, trang đổi theo
-(() => {
-  const nav = document.querySelector('nav');
-  let st = null, lastIdx = -1;
-  const pos = x => {
-    const r = nav.getBoundingClientRect();
-    return Math.max(0, Math.min(3, (x - r.left) / (r.width / 4) - 0.5));
-  };
-  nav.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    st = { id: e.pointerId, x: e.clientX, on: false };
-  });
-  nav.addEventListener('pointermove', e => {
-    if (!st || e.pointerId !== st.id) return;
-    if (!st.on) {
-      if (Math.abs(e.clientX - st.x) < 8) return;
-      st.on = true;
-      try { nav.setPointerCapture(e.pointerId); } catch (err) {}
-      nav.classList.add('scrub'); indicator.classList.add('scrub', 'dragging');
-      lastIdx = current;
-    }
-    const p = pos(e.clientX), i = Math.round(p);
-    if (i !== current) { go(i, true); navigator.vibrate?.(8); }
-    indicator.style.transform = `translateX(${p * 100}%)`;
-  });
-  const end = e => {
-    if (!st || e.pointerId !== st.id) return;
-    const was = st.on;
-    st = null;
-    if (!was) return; // chỉ chạm thì để nút tab tự xử lý
-    nav.classList.remove('scrub'); indicator.classList.remove('scrub');
-    indicator.classList.remove('dragging');
-    indicator.style.transform = `translateX(${100 * current}%)`;
-  };
-  nav.addEventListener('pointerup', end);
-  nav.addEventListener('pointercancel', end);
-})();
+// (đã bỏ trượt ngón tay trên thanh tab: chỉ bấm từng nút)
 document.querySelector('nav').addEventListener('keydown', e => {
   const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
   if (step) { go(current + step); tabs[current].focus(); }
@@ -2013,39 +2028,7 @@ function settle() {
   track.style.transform = `translateX(${-100 * current}%)`;
   indicator.style.transform = `translateX(${100 * current}%)`;
 }
-track.addEventListener('touchstart', e => {
-  if (drag && drag.axis === 'x') settle();
-  const p = e.touches[0];
-  drag = e.touches.length === 1 && !e.target.closest('input, .pairbar, .cwrap') ? { x: p.clientX, y: p.clientY, dx: 0, axis: null, at: e.timeStamp } : null;
-}, { passive: true });
-track.addEventListener('touchmove', e => {
-  if (!drag || e.touches.length !== 1) return;
-  const dx = e.touches[0].clientX - drag.x, dy = e.touches[0].clientY - drag.y;
-  // chỉ coi là vuốt ngang khi đi ngang rõ ràng, còn lại để trang cuộn bình thường
-  if (!drag.axis) {
-    if (Math.hypot(dx, dy) < 10) return;
-    drag.axis = Math.abs(dx) > Math.abs(dy) * 1.3 ? 'x' : 'y';
-    if (drag.axis === 'x') { track.classList.add('dragging'); indicator.classList.add('dragging'); indicator.classList.remove('move'); }
-  }
-  if (drag.axis !== 'x') return;
-  if (e.cancelable) e.preventDefault();
-  // ở tab đầu và cuối thì kéo nặng tay hơn
-  const edge = (current === 0 && dx > 0) || (current === 3 && dx < 0);
-  drag.dx = edge ? dx * .25 : dx;
-  track.style.transform = `translateX(calc(${-100 * current}% + ${drag.dx}px))`;
-  indicator.style.transform = `translateX(${100 * (current - drag.dx / track.clientWidth)}%)`;
-}, { passive: false });
-track.addEventListener('touchend', e => {
-  const d = drag;
-  drag = null;
-  if (!d || d.axis !== 'x') return;
-  const far = Math.abs(d.dx) > track.clientWidth * .22;
-  const fast = Math.abs(d.dx) > 40 && Math.abs(d.dx) / (e.timeStamp - d.at) > .4;
-  const next = current + (d.dx < 0 ? 1 : -1);
-  if ((far || fast) && next >= 0 && next <= 3) { endDrag(); void track.offsetWidth; go(next, true); }
-  else settle();
-}, { passive: true });
-track.addEventListener('touchcancel', () => { drag = null; settle(); }, { passive: true });
+// (đã bỏ vuốt ngang chuyển tab: chỉ bấm thanh tab phía dưới)
 
 let timer;
 function toast(msg) {
@@ -5535,6 +5518,42 @@ $('exBar').addEventListener('click', e => { if (e.target.closest('button')) retu
 $('exFind').addEventListener('input', () => { exQuery = $('exFind').value; renderEx(); });
 $('exAdd').onclick = () => { if (!exOpen) exOpen = true; exOpenForm(); };
 renderEx();
+
+// ---------- Gộp 4 sổ vào một thẻ ẩn, mở ra thì chọn sổ bằng tab ----------
+(() => {
+  const group = $('bookGroup'), body = $('bgBody'), KEY = 'linkdca.v1.bookTab';
+  const info = {
+    new: { tg: 'depToggle', open: () => depOpen },
+    old: { tg: 'oldToggle', open: () => oldOpen },
+    usdt: { tg: 'usToggle', open: () => usOpen },
+    ex: { tg: 'exToggle', open: () => exOpen }
+  };
+  let tab = 'new', shown = false;
+  try { const t = localStorage.getItem(KEY); if (info[t]) tab = t; } catch (e) {}
+  const paint = () => {
+    group.dataset.tab = tab;
+    document.querySelectorAll('#bgTabs button').forEach(b => { const on = b.dataset.bk === tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+  };
+  const ensureOpen = () => { const f = info[tab]; if (!f.open()) $(f.tg).click(); };
+  function pick(t) {
+    tab = t; paint();
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+    if (shown) ensureOpen();
+  }
+  document.querySelectorAll('#bgTabs button').forEach(b => b.onclick = () => pick(b.dataset.bk));
+  $('bgToggle').onclick = () => {
+    shown = !shown;
+    body.hidden = !shown;
+    $('bgToggle').textContent = shown ? 'Ẩn sổ' : 'Mở sổ';
+    $('bgToggle').setAttribute('aria-expanded', shown);
+    if (shown) {
+      ensureOpen();
+      if (!calm() && body.animate) body.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.85,.25,1)' });
+    }
+  };
+  $('bgBar').addEventListener('click', e => { if (e.target.closest('button')) return; $('bgToggle').click(); });
+  paint();
+})();
 
 // ---------- Sao lưu & khôi phục ----------
 function backupText() {
