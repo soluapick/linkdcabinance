@@ -1096,6 +1096,14 @@ x-coin{display:inline}
 .uselegend b{font-weight:800;color:var(--ink)}
 .usebar i.img{background:#EA4D4D}.usebar i.txt{background:#F0923F}.uselegend i.free{background:#34C98B}
 .uselegend i{width:7px;height:7px;border-radius:50%;flex:none}
+.bgsize{margin:10px 0 12px;padding:9px 12px 8px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.bgsize .usehead{font-size:12px}
+.bgsize .usetrack{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.bgsize .uselegend{justify-content:flex-start;gap:6px 16px;font-size:12px}
+.bgsize .uselegend span{gap:5px;color:var(--ink);font-weight:700}
+.bgsize .uselegend i{width:9px;height:9px}
+.bgsize .uselegend i{width:7px;height:7px}
+.bgsize .uselegend span{gap:3px}
 .ustabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;margin:12px 0 10px;border-radius:16px;background:var(--blue-soft)}
 .ustabs button{border:0;border-radius:12px;padding:10px 6px;font:700 15px inherit;font-family:inherit;color:var(--blue-deep);background:transparent;cursor:pointer;transition:background-color .25s,color .25s,box-shadow .25s}
 .ustabs button[aria-selected="true"]{background:var(--blue);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 45%,transparent)}
@@ -1439,6 +1447,7 @@ x-coin{display:inline}
         <div class="pngrow"><div class="usebar" id="bkUsage" role="group" aria-label="Dung lượng app"></div><button type="button" class="pngbtn" id="pngBtn" aria-label="Ảnh PNG tổng kết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/></svg>PNG</button></div>
         <section class="ledgers bookgroup" id="bookGroup" data-tab="new" aria-label="Sổ giao dịch">
           <div class="whead lrow oldbar" id="bgBar"><h3 id="bgTitle"><span class="bgico" aria-hidden="true"></span><span class="bgtx">SỔ GIAO DỊCH<small><b style="background:#3B82F6"></b>Mới<b style="background:#F59E0B"></b>Cũ<b style="background:#10B981"></b>USDT<b style="background:#8B5CF6"></b>Sàn</small></span></h3><button type="button" id="bgToggle" aria-expanded="false" aria-controls="bgBody">Mở sổ</button></div>
+          <div class="bgsize" id="bgSize" role="group" aria-label="Dung lượng từng sổ"></div>
           <div id="bgBody" hidden>
             <div class="bgtabs" id="bgTabs" role="tablist" aria-label="Chọn sổ">
               <button type="button" role="tab" data-bk="new"><i></i><span>Sổ mới</span></button>
@@ -2092,7 +2101,28 @@ function imgGc() {
   if (!dead.length) return;
   try { const st = IMG.db.transaction('p', 'readwrite').objectStore('p'); for (const id of dead) { st.delete(id); IMG.rev.delete(IMG.cache.get(id)); IMG.cache.delete(id); } } catch (e) {}
 }
+function bookBytes(list) {
+  let n = 0;
+  for (const x of Array.isArray(list) ? list : []) { const { pics = [], ...rest } = x || {}; n += JSON.stringify(rest).length; for (const u of pics) n += picBytes(u); }
+  return n;
+}
+function bookBar() {
+  const box = document.getElementById('bgSize');
+  if (!box) return;
+  let old = []; try { for (const p of reg.list) old.push(...(Store.load(p.coin).old || [])); } catch (e) {}
+  const rows = [['Mới', '#3B82F6', bookBytes(deposits)], ['Cũ', '#F59E0B', bookBytes(old)], ['USDT', '#10B981', bookBytes(usdtBook())], ['Sàn', '#8B5CF6', bookBytes(exBook())]];
+  const total = rows.reduce((a, r) => a + r[2], 0), mb = n => n < 1048576 ? (n / 1024).toFixed(1).replace('.', ',') + ' KB' : (n / 1048576).toFixed(2).replace('.', ',') + ' MB';
+  const head = el('div', 'usehead'), track = el('div', 'usetrack'), leg = el('div', 'uselegend');
+  
+  for (const [name, color, n] of rows) {
+    if (n) { const i = el('i'); i.style.width = Math.max(n / total * 100, 2) + '%'; i.style.background = color; track.append(i); }
+    const sp = el('span'), dot = el('i'); dot.style.background = color; sp.append(dot, name); leg.append(sp);
+  }
+  box.title = rows.map(r => r[0] + ' ' + mb(r[2])).join(' · ');
+  box.replaceChildren(track, leg);
+}
 function imgUsage() {
+  try { bookBar(); } catch (e) {}
   const box = document.getElementById('bkUsage');
   if (!box) return;
   const CAP = 100 * 1048576;
