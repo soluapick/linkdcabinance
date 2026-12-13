@@ -1150,8 +1150,8 @@ x-coin{display:inline}
 .usfull .usacts{margin-top:12px}
 .usfull .usacts button{flex:1;padding:10px 14px;font-size:15px}
 
-:root{--c-date:#1D5FD0;--c-usd:#0A7F46;--c-vnd:#7A3FD0;--c-pic:#B26A00}
-:root[data-theme="dark"]{--c-date:#7FB0FF;--c-usd:#5FE3A0;--c-vnd:#C3A2FF;--c-pic:#FFC76B}
+:root{--c-date:#1D5FD0;--c-usd:#0A7F46;--c-vnd:#7A3FD0;--c-pic:#B26A00;--c-tax:#C8371F}
+:root[data-theme="dark"]{--c-date:#7FB0FF;--c-usd:#5FE3A0;--c-vnd:#C3A2FF;--c-pic:#FFC76B;--c-tax:#FF8F78}
 .usmini .umd{color:var(--c-date)}
 .usmini .umd::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c-date);margin-right:5px;vertical-align:middle}
 .usmini .umd small{color:var(--c-date)}
@@ -1182,7 +1182,13 @@ x-coin{display:inline}
 .exmini .exb{flex:0 0 auto;text-align:right;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--c-usd)}
 .exmini .exb{display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:48%;min-width:0}
 .exmini .exc{display:block;max-width:100%;font-size:13px;font-weight:800;line-height:1.25;color:var(--c-pic);text-align:right;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.exmini .exu{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--c-usd)}
+.exmini .exu{display:block;max-width:100%;font-size:13px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--c-usd);background:color-mix(in srgb,var(--c-usd) 13%,transparent);border-radius:9px;padding:2px 8px;text-align:right;white-space:nowrap}
+.exmini .exb{align-items:stretch;flex:0 0 auto;width:min(140px,50%);min-width:0;max-width:none}
+.exmini .exc,.exmini .exu{display:flex;flex-direction:column;gap:2px;padding:3px 8px;text-align:left;-webkit-line-clamp:unset;overflow:visible}
+.exmini .exr{display:grid;grid-template-columns:3em 1fr;align-items:baseline;gap:6px;white-space:nowrap}
+.exmini .exr .n{font-size:12.5px;font-weight:800;letter-spacing:.03em;opacity:.85;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.exmini .exr .q{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:350px){.exmini .exb{width:50%}.exmini .exr{gap:4px}.exmini .exr .q{font-size:13px}}
 #exFind{margin-top:12px}
 .exmini .exb small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .usfull .exhead{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
@@ -1195,6 +1201,21 @@ x-coin{display:inline}
 .usinfo .co dt::before{background:var(--c-pic)}
 .usinfo .co dd{color:var(--c-pic)}
 .excoins+.ussum{margin-top:14px}
+.ussum div.k5{background:linear-gradient(135deg,#E0573A,#B02A12);color:#fff}
+.ussum div.k5 small{color:rgba(255,255,255,.9)}
+.ussum div.k5 small i{background:rgba(255,255,255,.22);color:#fff}
+.ussum div.k5 b{color:#fff}
+.usinfo .tx dt::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--c-tax)}
+.usinfo .tx dd{color:var(--c-tax)}
+.taxpop .crow{padding:9px 12px}
+.taxpop .crow .nm b{font-size:15px}
+.excpop.taxpop .crow .nm small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+@media(max-width:350px){.taxpop .taxsum dt{font-size:13px}.taxpop .taxsum dd{font-size:14px;white-space:nowrap}.taxpop .taxsum div{gap:6px}}
+.taxpop .taxsum{margin-top:12px}
+.taxpop .taxnote{margin:8px 2px 0;font-size:12.5px;font-weight:600;color:var(--muted)}
+.ussum .exclick{cursor:pointer;position:relative}
+.ussum .exclick:active{transform:scale(.97)}
+.ussum .exgo{display:block;font-style:normal;font-size:11px;font-weight:700;opacity:.8;margin-top:2px}
 .excoins{margin:12px 0 0}
 .excoins h4{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--c-pic)}
 .excoins h4 small{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:6px}
@@ -1224,7 +1245,6 @@ x-coin{display:inline}
 .exmini .exav{box-shadow:0 3px 8px rgba(0,0,0,.18);background-image:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%)}
 .exmini .exn b{font-size:16.5px;letter-spacing:-.005em}
 .exmini .exc{background:color-mix(in srgb,var(--c-pic) 13%,transparent);border-radius:9px;padding:2px 8px;text-align:right}
-.exmini .exu{padding:1px 2px}
 #exFind{border-radius:14px;background:color-mix(in srgb,var(--blue-soft) 45%,var(--card))}
 .excoins{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 .excoins h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:15px}
@@ -1275,6 +1295,87 @@ x-coin{display:inline}
 #bgBody .lrow{pointer-events:none;justify-content:flex-end;margin-bottom:6px}
 #bgBody .lrow>button:not(.addbtn){display:none}
 #bgBody .lrow .addbtn{pointer-events:auto;margin-left:auto}
+/* form thêm sàn */
+#exForm .exfh{display:flex;align-items:center;gap:13px;margin:2px 0 16px}
+#exForm .exfh h3{margin:0;font-size:23px;line-height:1.1}
+#exForm .exfh small{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--muted)}
+#exForm .exfico{flex:0 0 auto;width:50px;height:50px;border-radius:16px;box-shadow:0 6px 14px color-mix(in srgb,#7C3AED 38%,transparent)}
+#exForm .exf{background:color-mix(in srgb,var(--blue-soft) 38%,var(--card));border:1px solid color-mix(in srgb,var(--blue) 14%,transparent);border-radius:18px;padding:11px 12px 12px;margin-bottom:10px}
+#exForm .exf label{display:flex;align-items:center;gap:9px;margin:0 0 8px;font-size:14.5px;font-weight:800}
+#exForm .exf label i{flex:0 0 auto;width:26px;height:26px;border-radius:9px;box-shadow:0 3px 7px rgba(0,0,0,.14)}
+#exForm .exf label small{font-size:12px;font-weight:700;color:var(--muted)}
+#exForm .exf input:not([type=file]){background:var(--card);border-radius:13px}
+#exForm .exhint{margin:-3px 0 8px 35px;font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+@media(max-width:350px){#exForm .exhint{font-size:8.8px;margin-left:35px}}
+#exForm .exsuf{position:relative}
+#exForm .exsuf input{width:100%;padding-right:62px}
+#exForm .exsuf b{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--c-usd,#059669);pointer-events:none}
+#exForm .f-pic #exPick{width:100%;border:1.5px dashed color-mix(in srgb,var(--blue) 45%,transparent);background:transparent;border-radius:14px}
+#exForm .f-pic .picgrid:not(:empty){margin-bottom:9px}
+#exForm .f-name label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10l9-6 9 6'/%3E%3Cpath d='M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5M3 20h18'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#A78BFA,#7C3AED)}
+#exForm .f-acc label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#60A5FA,#2563EB)}
+#exForm .f-bal label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 012-2h13v4'/%3E%3Cpath d='M3 7v11a2 2 0 002 2h15V9H5a2 2 0 01-2-2z'/%3E%3Ccircle cx='16.5' cy='14.5' r='1'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#34D399,#059669)}
+#exForm .f-coin label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='M15.5 8.5a6 6 0 11-6.9 7'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#FBBF24,#D97706)}
+#exForm .f-note label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14v12l-5 5H5z'/%3E%3Cpath d='M14 21v-5h5M8 9h8M8 13h4'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#94A3B8,#475569)}
+#exForm .f-pic label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Ccircle cx='9' cy='10' r='1.8'/%3E%3Cpath d='M21 16l-5-5-8 9'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#F472B6,#DB2777)}
+#exForm .exfico{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10l9-6 9 6'/%3E%3Cpath d='M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5M3 20h18'/%3E%3C/svg%3E") center/27px no-repeat,linear-gradient(145deg,#A78BFA,#7C3AED)}
+#nwForm .exfh{display:flex;align-items:center;gap:13px;margin:2px 0 16px}
+#nwForm .exfh h3{margin:0;font-size:23px;line-height:1.1}
+#nwForm .exfh small{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--muted)}
+#nwForm .exfico{flex:0 0 auto;width:50px;height:50px;border-radius:16px;box-shadow:0 6px 14px color-mix(in srgb,#7C3AED 38%,transparent)}
+#nwForm .exf{background:color-mix(in srgb,var(--blue-soft) 38%,var(--card));border:1px solid color-mix(in srgb,var(--blue) 14%,transparent);border-radius:18px;padding:11px 12px 12px;margin-bottom:10px}
+#nwForm .exf label{display:flex;align-items:center;gap:9px;margin:0 0 8px;font-size:14.5px;font-weight:800}
+#nwForm .exf label i{flex:0 0 auto;width:26px;height:26px;border-radius:9px;box-shadow:0 3px 7px rgba(0,0,0,.14)}
+#nwForm .exf label small{font-size:12px;font-weight:700;color:var(--muted)}
+#nwForm .exf input:not([type=file]){background:var(--card);border-radius:13px}
+#nwForm .f-pic #exPick{width:100%;border:1.5px dashed color-mix(in srgb,var(--blue) 45%,transparent);background:transparent;border-radius:14px}
+#nwForm .f-pic .picgrid:not(:empty){margin-bottom:9px}
+#nwForm .f-note label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14v12l-5 5H5z'/%3E%3Cpath d='M14 21v-5h5M8 9h8M8 13h4'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#94A3B8,#475569)}
+#nwForm .f-pic label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Ccircle cx='9' cy='10' r='1.8'/%3E%3Cpath d='M21 16l-5-5-8 9'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#F472B6,#DB2777)}
+#nwForm .f-ttl label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11a2 2 0 012 2v13H7a2 2 0 01-2-2z'/%3E%3Cpath d='M18 9h2a1 1 0 011 1v7a2 2 0 01-2 2M9 8h5M9 12h5M9 16h3'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#60A5FA,#2563EB)}
+#nwForm .f-date label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#FBBF24,#D97706)}
+#nwForm .f-note label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14v12l-5 5H5z'/%3E%3Cpath d='M14 21v-5h5M8 9h8M8 13h4'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#94A3B8,#475569)}
+#nwForm .f-pic label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Ccircle cx='9' cy='10' r='1.8'/%3E%3Cpath d='M21 16l-5-5-8 9'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#F472B6,#DB2777)}
+#nwForm .exfico{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11a2 2 0 012 2v13H7a2 2 0 01-2-2z'/%3E%3Cpath d='M18 9h2a1 1 0 011 1v7a2 2 0 01-2 2M9 8h5M9 12h5M9 16h3'/%3E%3C/svg%3E") center/27px no-repeat,linear-gradient(145deg,#F472B6,#DB2777);box-shadow:0 6px 14px color-mix(in srgb,#DB2777 38%,transparent)}
+#nwForm .f-link label i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1'/%3E%3C/svg%3E") center/15px no-repeat,linear-gradient(145deg,#34D399,#059669)}
+.nwlink{display:block;margin:0 0 10px;padding:10px 12px;border-radius:13px;background:var(--blue-soft);color:var(--blue-deep);font-weight:700;font-size:14px;text-decoration:none;overflow-wrap:anywhere;word-break:break-all}
+#nwForm textarea{width:100%;resize:vertical;min-height:72px;border-radius:13px;background:var(--card);font:inherit;padding:10px 12px;border:1.5px solid color-mix(in srgb,var(--blue) 24%,transparent);color:inherit}
+#nwForm{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:18px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+#nwForm::before{display:none}
+#nwForm[open]{animation:rise .3s var(--ease)}
+#nwForm.closing{animation:sheetDown .22s ease-in forwards}
+/* tab Thông tin / Tin đã lưu */
+.mktabs{margin:0 0 12px}
+.bgtabs button[data-bk="mk"] i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19V9M10 19V5M16 19v-7M22 19H2'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(145deg,#60A5FA,#2563EB)}
+.bgtabs button[data-bk="nw"] i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Ccircle cx='9' cy='10' r='1.8'/%3E%3Cpath d='M21 16l-5-5-8 9'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(145deg,#F472B6,#DB2777)}
+#mktDlg[data-tab="nw"] #mktBody,#mktDlg[data-tab="nw"] .mktfoot{display:none}
+#mktDlg[data-tab="mk"] #nwPane{display:none}
+.nwbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.nwbar .usfind{flex:1;min-width:0;margin:0}
+.nwbar .btn{flex:0 0 auto;padding:0 14px;height:44px;white-space:nowrap}
+#nwList{display:flex;flex-direction:column;gap:10px}
+.nwitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:18px;padding:10px 12px;background:var(--card);font-family:inherit;color:var(--ink);cursor:pointer;box-shadow:0 2px 10px color-mix(in srgb,var(--blue) 8%,transparent);animation:rise .3s var(--ease) both}
+.nwitem:active{transform:scale(.98)}
+.nwitem .th{flex:0 0 auto;width:56px;height:56px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#F472B6,#DB2777);color:#fff;font-size:22px}
+.nwitem .th img{width:100%;height:100%;object-fit:cover;display:block}
+.nwitem .tx{flex:1;min-width:0;line-height:1.25}
+.nwitem .tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px}
+.nwitem .tx small{display:flex;gap:8px;align-items:center;margin-top:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.nwitem .tx small span:first-child{color:var(--c-date)}
+.nwitem .tx small span.pc{color:var(--c-pic)}
+.nwitem .go{color:var(--muted);font-size:18px}
+.nwpics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.nwpics button{padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--blue-soft);height:150px;cursor:pointer}
+.nwpics img{width:100%;height:100%;object-fit:cover;display:block}
+.nwttl{font-size:21px;font-weight:800;line-height:1.25;margin:4px 0 10px;overflow-wrap:anywhere}
+#nwView{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+#nwView::before{display:none}
+#nwView[open]{animation:rise .3s var(--ease)}
+#nwView.closing{animation:sheetDown .22s ease-in forwards}
+#nwView .usitem{margin:0;border:0;padding:0;animation:none;background:transparent}
+#nwView .usclose{width:100%;margin-top:12px}
+#nwView .poph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+#nwView .usbadge{white-space:nowrap}
 .exquick{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .exquick button{border:1.5px solid color-mix(in srgb,var(--blue) 30%,transparent);border-radius:99px;padding:4px 11px;background:transparent;color:var(--blue-deep);font:700 12.5px inherit;font-family:inherit;cursor:pointer}
 :root[data-theme="dark"] .exquick button{color:var(--blue)}
@@ -1311,8 +1412,8 @@ x-coin{display:inline}
           </div>
         </aside>
         <div class="pngrow"><button type="button" class="pngbtn" id="pngBtn" aria-label="Ảnh PNG tổng kết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/></svg>PNG</button></div>
-        <section class="ledgers bookgroup" id="bookGroup" data-tab="new" aria-label="Các sổ">
-          <div class="whead lrow oldbar" id="bgBar"><h3 id="bgTitle"><span class="bgico" aria-hidden="true"></span><span class="bgtx">CÁC SỔ<small><b style="background:#3B82F6"></b>Mới<b style="background:#F59E0B"></b>Cũ<b style="background:#10B981"></b>USDT<b style="background:#8B5CF6"></b>Sàn</small></span></h3><button type="button" id="bgToggle" aria-expanded="false" aria-controls="bgBody">Mở sổ</button></div>
+        <section class="ledgers bookgroup" id="bookGroup" data-tab="new" aria-label="Sổ giao dịch">
+          <div class="whead lrow oldbar" id="bgBar"><h3 id="bgTitle"><span class="bgico" aria-hidden="true"></span><span class="bgtx">SỔ GIAO DỊCH<small><b style="background:#3B82F6"></b>Mới<b style="background:#F59E0B"></b>Cũ<b style="background:#10B981"></b>USDT<b style="background:#8B5CF6"></b>Sàn</small></span></h3><button type="button" id="bgToggle" aria-expanded="false" aria-controls="bgBody">Mở sổ</button></div>
           <div id="bgBody" hidden>
             <div class="bgtabs" id="bgTabs" role="tablist" aria-label="Chọn sổ">
               <button type="button" role="tab" data-bk="new"><i></i><span>Sổ mới</span></button>
@@ -1642,7 +1743,16 @@ x-coin{display:inline}
 
   <dialog id="mktDlg" aria-labelledby="mktTitle">
     <div class="poph"><h3 id="mktTitle">Thị trường</h3><button type="button" class="popx" id="mktX" aria-label="Đóng">✕</button></div>
+    <div class="bgtabs mktabs" id="mktTabs" role="tablist" aria-label="Chọn mục thông tin">
+      <button type="button" role="tab" data-bk="mk" aria-selected="true"><i></i><span>Thị trường</span></button>
+      <button type="button" role="tab" data-bk="nw" aria-selected="false"><i></i><span>Tin đã lưu</span></button>
+    </div>
     <div id="mktBody"><p class="meta">Đang tải…</p></div>
+    <div id="nwPane">
+      <div class="nwbar"><input class="usfind" id="nwFind" type="search" placeholder="Tìm tin…" autocomplete="off" enterkeyhint="search"><button class="btn" type="button" id="nwAdd">+ Tạo tin</button></div>
+      <p class="wnote" id="nwNote"></p>
+      <div id="nwList"></div>
+    </div>
     <div class="mktfoot"><span id="mktNote"></span><button type="button" class="btn ghost" id="mktReload">Làm mới</button></div>
   </dialog>
 
@@ -1818,21 +1928,37 @@ x-coin{display:inline}
     </div>
   </dialog>
 
+  <dialog id="nwForm" aria-labelledby="nwFormTitle">
+    <div class="exfh"><span class="exfico" aria-hidden="true"></span><div><h3 id="nwFormTitle">Tạo tin</h3><small>Lưu tin crypto dạng ảnh để xem lại</small></div></div>
+    <div class="field exf f-ttl"><label for="nwTitle"><i></i>Tiêu đề</label><input id="nwTitle" maxlength="120" autocomplete="off" placeholder="Ví dụ: Quy định mới về thuế crypto"></div>
+    <div class="field exf f-date"><label for="nwDate"><i></i>Ngày tháng</label><input id="nwDate" type="date"></div>
+    <div class="field exf f-note"><label for="nwNoteIn"><i></i>Ghi chú</label><textarea id="nwNoteIn" rows="3" maxlength="1000" placeholder="Tóm tắt ý chính, nguồn tin…"></textarea></div>
+    <div class="field exf f-link"><label for="nwLink"><i></i>Link tham khảo</label><input id="nwLink" type="url" inputmode="url" maxlength="500" autocomplete="off" autocapitalize="off" placeholder="https://…"></div>
+    <div class="field exf f-pic pics"><label for="nwFiles"><i></i>Ảnh <small id="nwPicCount"></small></label>
+      <input id="nwFiles" type="file" accept="image/*" multiple hidden>
+      <div class="picgrid" id="nwPics"></div>
+      <button class="btn ghost" type="button" id="nwPick">+ Tải ảnh lên (nhiều ảnh)</button>
+    </div>
+    <p class="error" id="nwError" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" id="nwNo">Quay lại</button>
+      <button class="btn" type="button" id="nwYes">Lưu</button>
+    </div>
+  </dialog>
+
   <dialog id="exForm" aria-labelledby="exFormTitle">
-    <h3 id="exFormTitle">Thêm sàn</h3>
-    <div class="field"><label for="exName">Tên sàn</label><input id="exName" maxlength="40" autocomplete="off" placeholder="Ví dụ: Binance">
+    <div class="exfh"><span class="exfico" aria-hidden="true"></span><div><h3 id="exFormTitle">Thêm sàn</h3><small>Lưu sàn, số dư và coin đang giữ</small></div></div>
+    <div class="field exf f-name"><label for="exName"><i></i>Tên sàn</label><input id="exName" maxlength="40" autocomplete="off" placeholder="Ví dụ: Binance">
       <div class="exquick" id="exQuick" role="group" aria-label="Chọn nhanh tên sàn"></div></div>
-    <div class="field"><label for="exAcc">Tài khoản / ID</label><input id="exAcc" maxlength="60" autocomplete="off" placeholder="Email, UID hoặc tên tài khoản"></div>
-    <div class="field"><label for="exBal">Số dư USDT</label><input id="exBal" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 2.500"></div>
-    <div class="field"><label for="exCoins">Coin đang giữ <small>(tên coin + số lượng, cách nhau dấu phẩy)</small></label><input id="exCoins" maxlength="200" autocomplete="off" placeholder="Ví dụ: LINK 500, BTC 0,1"></div>
-    <div class="field"><label for="exTime">Cập nhật lúc</label><input id="exTime" type="datetime-local"></div>
-    <div class="field"><label for="exNoteIn">Ghi chú</label><input id="exNoteIn" maxlength="200" autocomplete="off" placeholder="Ví dụ: sàn chính, rút về ví lạnh"></div>
-    <div class="field pics"><label for="exFiles">Ảnh <small id="exPicCount"></small></label>
+    <div class="field exf f-acc"><label for="exAcc"><i></i>Tài khoản / ID</label><input id="exAcc" maxlength="60" autocomplete="off" placeholder="Email, UID hoặc tên tài khoản"></div>
+    <div class="field exf f-bal"><label for="exBal"><i></i>Số dư USDT</label><div class="exsuf"><input id="exBal" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 2.500"><b>USDT</b></div></div>
+    <div class="field exf f-coin"><label for="exCoins"><i></i>Coin đang giữ</label><div class="exhint">(tên coin + số lượng, cách nhau dấu phẩy)</div><input id="exCoins" maxlength="200" autocomplete="off" placeholder="Ví dụ: LINK 500, BTC 0,1"></div>
+    <div class="field exf f-note"><label for="exNoteIn"><i></i>Ghi chú</label><input id="exNoteIn" maxlength="200" autocomplete="off" placeholder="Ví dụ: sàn chính, rút về ví lạnh"></div>
+    <div class="field exf f-pic pics"><label for="exFiles"><i></i>Ảnh <small id="exPicCount"></small></label>
       <input id="exFiles" type="file" accept="image/*" multiple hidden>
       <div class="picgrid" id="exPics"></div>
       <button class="btn ghost" type="button" id="exPick">+ Thêm ảnh (nhiều ảnh)</button>
     </div>
-    <p class="pnote">Sổ sàn chỉ để lưu tra cứu, không tính vào vốn hay lời/lỗ.</p>
     <p class="error" id="exError" role="alert"></p>
     <div class="dlg-actions">
       <button class="btn ghost" type="button" id="exNo">Quay lại</button>
@@ -2659,6 +2785,7 @@ async function mktOpen(force) {
     ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
     clearTimeout(mktClosing); mktClosing = null; box.classList.remove('closing');
     $('mktTitle').textContent = 'Thị trường ' + coin;
+    nwTab('mk');
     $('mktBody').replaceChildren(el('p', 'meta', 'Đang tải dữ liệu…'));
     $('mktNote').textContent = '';
     box.showModal();
@@ -5072,6 +5199,8 @@ function usSave(list) {
   return true;
 }
 const usVnd = x => x.vnd || Math.round(x.usdt * x.rate);
+const TAX_RATE = 0.001;
+const usTax = x => (x.rate > 0 || x.vnd > 0) ? Math.round(usVnd(x) * TAX_RATE) : 0;
 const usTime = t => t ? new Date(t).getTime() || 0 : 0;
 function usRows() {
   const own = usdtBook().filter(x => x.side === usTab).map(x => ({ ...x, own: true }));
@@ -5109,8 +5238,50 @@ function renderUsdt() {
   const priced = rows.filter(x => x.rate > 0), total = rows.reduce((a, x) => a + x.usdt, 0), tv = priced.reduce((a, x) => a + usVnd(x), 0), tu = priced.reduce((a, x) => a + x.usdt, 0);
   const box = $('usSum'), tile = (k, v, cls, ico) => { const d = el('div', cls || ''), sm = el('small'); sm.append(el('i', '', ico), k); d.append(sm, el('b', '', v)); return d; };
   const kids = [tile('Số lệnh', String(rows.length), 'k1', '≡'), tile(sell ? 'Đã bán' : 'Đã mua', fmt(total), 'k2' + (sell ? ' sell' : ''), '$'), tile('Tổng VNĐ', priced.length ? fmt(tv, 0) : '—', 'k3', '₫'), tile('Tỷ giá TB', priced.length ? fmt(tv / tu, 0) : '—', 'k4', '⇄')];
+  if (sell) {
+    const taxTotal = priced.reduce((a, x) => a + usTax(x), 0), tt = tile('Thuế TNCN 0,1%', priced.length ? fmt(taxTotal, 0) + ' VNĐ' : '—', 'k5 wide exclick', '%');
+    tt.setAttribute('role', 'button'); tt.tabIndex = 0; tt.append(el('em', 'exgo', 'xem từng giao dịch ›'));
+    tt.onclick = () => usTaxOpen(rows); tt.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); usTaxOpen(rows); } };
+    kids.push(tt);
+  }
   if (usQuery.trim()) kids.push(el('p', '', 'Tổng hợp theo kết quả đang lọc.'));
   box.replaceChildren(...kids);
+}
+function usTaxOpen(rows) {
+  const list = rows.filter(x => x.rate > 0 || x.vnd > 0), none = rows.length - list.length;
+  if (!list.length) { toast('Chưa có lệnh bán nào có tỷ giá để tính thuế'); return; }
+  let box = $('usView');
+  if (!box) {
+    box = el('dialog'); box.id = 'usView'; box.setAttribute('aria-label', 'Chi tiết lệnh USDT');
+    box.addEventListener('cancel', e => { e.preventDefault(); usViewClose(); });
+    box.addEventListener('click', e => { if (e.target === box) usViewClose(); });
+    document.body.append(box);
+  }
+  const money = list.reduce((a, x) => a + usVnd(x), 0), tax = list.reduce((a, x) => a + usTax(x), 0), usd = list.reduce((a, x) => a + x.usdt, 0);
+  const c = el('div', 'excpop taxpop'), hd = el('div', 'poph'), t = el('div'), xb = el('button', 'popx', '✕');
+  t.append(el('h3', '', 'Thuế TNCN 0,1%'), el('small', '', `${list.length} giao dịch bán USDT`)); xb.type = 'button'; xb.setAttribute('aria-label', 'Đóng'); xb.onclick = () => usViewClose();
+  hd.append(t, xb);
+  const big = el('div', 'ctot', fmt(tax, 0)); big.append(el('em', '', 'VNĐ')); big.style.color = 'var(--c-tax)';
+  c.append(hd, big);
+  [...list].sort((a, b) => usTime(b.time) - usTime(a.time)).forEach(x => {
+    const row = el('button', 'crow taxrow'), top = el('div', 'top'), nm = el('span', 'nm'), d = x.time ? new Date(x.time) : null;
+    row.type = 'button';
+    nm.append(el('b', '', d && !isNaN(d) ? d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Chưa ghi ngày'),
+      el('small', '', `Bán ${fmt(x.usdt)} USDT · nhận ${fmt(usVnd(x), 0)} VNĐ`));
+    const q = el('span', 'q', '−' + fmt(usTax(x), 0)); q.style.color = 'var(--c-tax)';
+    top.append(nm, q); row.append(top);
+    row.onclick = () => usViewClose(() => usViewOpen(x, true)); c.append(row);
+  });
+  const sum = el('dl', 'usinfo taxsum'), line = (k, v, cls) => { const r = el('div', cls); r.append(el('dt', '', k), el('dd', '', v)); sum.append(r); };
+  line('Tổng USDT đã bán', fmt(usd) + ' USDT', 'rt'); line('Tổng tiền nhận', fmt(money, 0) + ' VNĐ', 'vn'); line('Tổng thuế TNCN', fmt(tax, 0) + ' VNĐ', 'tx'); line('Còn lại sau thuế', fmt(money - tax, 0) + ' VNĐ', 'vn');
+  c.append(sum);
+  if (none) c.append(el('p', 'taxnote', `${none} lệnh chưa có tỷ giá nên chưa tính thuế.`));
+  const close = el('button', 'btn usclose', 'Đóng'); close.type = 'button'; close.onclick = () => usViewClose();
+  box.replaceChildren(c, close);
+  const look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(usViewClosing); usViewClosing = null; box.classList.remove('closing');
+  if (!box.open) box.showModal();
 }
 let usViewClosing = null;
 function usViewClose(after) {
@@ -5134,7 +5305,7 @@ function usViewOpen(x, sell) {
   big.append(el('em', '', 'USDT')); c.append(big);
   const info = el('dl', 'usinfo'), line = (k, v, t) => { const r = el('div', t); r.append(el('dt', '', k), el('dd', '', v)); info.append(r); };
   line('Thời gian', x.time ? showTime(x.time) : 'Chưa ghi ngày', 'tm');
-  if (x.rate) { line('Tỷ giá', fmt(x.rate) + ' VNĐ / USDT', 'rt'); line(sell ? 'Tiền nhận được' : 'Tiền đã trả', fmt(usVnd(x), 0) + ' VNĐ', 'vn'); }
+  if (x.rate) { line('Tỷ giá', fmt(x.rate) + ' VNĐ / USDT', 'rt'); line(sell ? 'Tiền nhận được' : 'Tiền đã trả', fmt(usVnd(x), 0) + ' VNĐ', 'vn'); if (sell) { line('Thuế TNCN (0,1%)', fmt(usTax(x), 0) + ' VNĐ', 'tx'); line('Còn lại sau thuế', fmt(usVnd(x) - usTax(x), 0) + ' VNĐ', 'vn'); } }
   line('Tính vào vốn', x.own ? 'Không' : 'Có', 'cp');
   c.append(info);
   if (x.note) { const n = el('div', 'usnote'); n.append(el('small', '', 'Ghi chú'), x.note); c.append(n); }
@@ -5265,6 +5436,7 @@ const exEntryOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) 
   && (x.account === undefined || (typeof x.account === 'string' && x.account.length <= 60))
   && (x.usdt === undefined || (Number.isFinite(x.usdt) && x.usdt >= 0))
   && (x.coins === undefined || (typeof x.coins === 'string' && x.coins.length <= 200))
+  && (x.link === undefined || (typeof x.link === 'string' && x.link.length <= 500 && /^https?:\/\//i.test(x.link)))
   && (x.note === undefined || (typeof x.note === 'string' && x.note.length <= 200))
   && (x.time === undefined || typeof x.time === 'string')
   && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(u) && u.length < 1500000)));
@@ -5300,8 +5472,10 @@ function renderEx() {
     b.append(exAvatar(x), nm);
     if (x.coins || x.usdt !== undefined) {
       const v = el('span', 'exb');
-      if (x.coins) v.append(el('span', 'exc', exParse(x.coins).items.map(i => i.sym + ' ' + fmtQty(i.qty)).join(', ') || x.coins));
-      if (x.usdt !== undefined) { const u = el('span', 'exu', fmt(x.usdt)); u.prepend(el('small', '', 'USDT')); v.append(u); }
+      const cl = exParse(x.coins).items;
+      if (cl.length) { const box = el('span', 'exc'); cl.forEach(i => { const r = el('span', 'exr'); r.append(el('span', 'n', i.sym), el('span', 'q', fmtQty(i.qty))); box.append(r); }); v.append(box); }
+      else if (x.coins) v.append(el('span', 'exc', x.coins));
+      if (x.usdt !== undefined) { { const u = el('span', 'exu'), r = el('span', 'exr'); r.append(el('span', 'n', 'USDT'), el('span', 'q', fmt(x.usdt))); u.append(r); v.append(u); } }
       b.append(v);
     }
     if (x.pics?.length) b.append(el('span', 'umc', '📷' + x.pics.length));
@@ -5313,7 +5487,11 @@ function renderEx() {
   renderExCoins(rows);
   const all = exBook(), shown = rows, total = shown.reduce((a, x) => a + (x.usdt || 0), 0);
   const tile = (k, v, cls, ico) => { const d = el('div', cls || ''), sm = el('small'); sm.append(el('i', '', ico), k); d.append(sm, el('b', '', v)); return d; };
-  const kids = [tile('Số sàn', String(shown.length), 'k1', '≡'), tile('Tổng số dư', fmt(total), 'k2', '$')];
+  const balTile = tile('Tổng số dư', fmt(total), 'k2', '$');
+  balTile.classList.add('exclick'); balTile.setAttribute('role', 'button'); balTile.tabIndex = 0;
+  balTile.append(el('em', 'exgo', 'xem ở sàn nào ›'));
+  balTile.onclick = exBalOpen; balTile.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); exBalOpen(); } };
+  const kids = [tile('Số sàn', String(shown.length), 'k1', '≡'), balTile];
   if (exQuery.trim()) kids.push(el('p', '', `Tổng hợp theo kết quả đang lọc (${shown.length}/${all.length} sàn).`));
   $('exSum').replaceChildren(...kids);
 }
@@ -5360,6 +5538,32 @@ function renderExCoins(rows) {
     b.setAttribute('aria-label', `${e.sym}: ${fmtQty(e.total)} ở ${e.by.length} sàn`);
     b.onclick = () => exCoinOpen(e.sym); return b;
   }));
+}
+function exBalOpen() {
+  const rows = exRows().filter(x => x.usdt > 0).sort((a, b) => b.usdt - a.usdt);
+  if (!rows.length) { toast('Chưa có số dư USDT nào'); return; }
+  const total = Math.round(rows.reduce((a, x) => a + x.usdt, 0) * 100) / 100, box = exBox();
+  const c = el('div', 'excpop'), hd = el('div', 'poph'), t = el('div'), x = el('button', 'popx', '✕');
+  t.append(el('h3', '', 'Tổng số dư'), el('small', '', `Đang nằm ở ${rows.length} sàn`)); x.type = 'button'; x.setAttribute('aria-label', 'Đóng'); x.onclick = () => exViewClose();
+  hd.append(t, x);
+  const big = el('div', 'ctot', fmt(total)); big.append(el('em', '', 'USDT')); big.style.color = 'var(--c-usd)';
+  c.append(hd, big);
+  rows.forEach(r => {
+    const row = el('button', 'crow'), top = el('div', 'top'), nm = el('span', 'nm'), pct = total ? r.usdt / total * 100 : 0;
+    row.type = 'button';
+    nm.append(el('b', '', r.name), el('small', '', r.account || 'Chưa ghi tài khoản'));
+    const q = el('span', 'q', fmt(r.usdt)); q.style.color = 'var(--c-usd)';
+    top.append(exAvatar(r), nm, q);
+    const bar = el('div', 'bar'), fill = el('i'); fill.style.width = Math.max(pct, 2) + '%'; fill.style.background = 'var(--c-usd)'; bar.style.background = 'color-mix(in srgb,var(--c-usd) 16%,transparent)'; bar.append(fill);
+    row.append(top, bar, el('div', 'pc', (pct >= 10 ? Math.round(pct) : Math.round(pct * 10) / 10).toString().replace('.', ',') + '% tổng số dư'));
+    row.onclick = () => exViewClose(() => exViewOpen(r)); c.append(row);
+  });
+  const close = el('button', 'btn usclose', 'Đóng'); close.type = 'button'; close.onclick = () => exViewClose();
+  box.replaceChildren(c, close);
+  const look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(exViewClosing); exViewClosing = null; box.classList.remove('closing');
+  if (!box.open) box.showModal();
 }
 function exCoinOpen(sym) {
   const e = exTotals(exBook()).find(t => t.sym === sym);
@@ -5461,7 +5665,7 @@ $('exFiles').addEventListener('change', async () => {
   if (bad) msgs.push(`${bad} ảnh không đọc được.`);
   $('exError').textContent = msgs.join(' ');
 });
-$('exQuick').replaceChildren(...['Binance', 'OKX', 'Bybit', 'Bitget', 'KuCoin', 'Gate', 'MEXC'].map(n => {
+$('exQuick').replaceChildren(...['Binance', 'OKX', 'Bybit', 'Bitget', 'MEXC'].map(n => {
   const b = el('button', '', n); b.type = 'button';
   b.onclick = () => { $('exName').value = n; $('exName').dispatchEvent(new Event('input', { bubbles: true })); };
   return b;
@@ -5473,7 +5677,6 @@ function exOpenForm(id) {
   $('exName').value = x?.name || ''; $('exAcc').value = x?.account || '';
   $('exBal').value = x && x.usdt !== undefined ? fmt(x.usdt) : '';
   $('exCoins').value = x?.coins || ''; $('exNoteIn').value = x?.note || '';
-  $('exTime').value = x?.time ? x.time.slice(0, 16) : localTime();
   $('exError').textContent = '';
   exPics = x?.pics ? [...x.pics] : []; renderExPics();
   const box = $('exForm'), look = getComputedStyle(panels[current]);
@@ -5498,7 +5701,7 @@ $('exYes').onclick = () => {
   const pc = exParse($('exCoins').value); if (pc.bad.length) { $('exError').textContent = 'Không hiểu: "' + pc.bad[0] + '". Nhập dạng: LINK 500, BTC 0,1'; return; }
   const dup = exBook().some(b => b.id !== exId && b.name.trim().toLowerCase() === name.toLowerCase() && (b.account || '').trim().toLowerCase() === $('exAcc').value.trim().toLowerCase());
   if (dup) { $('exError').textContent = 'Sàn và tài khoản này đã có trong sổ. Hãy sửa mục đó.'; return; }
-  const account = $('exAcc').value.trim().slice(0, 60), coins = $('exCoins').value.trim().slice(0, 200), note = $('exNoteIn').value.trim().slice(0, 200), time = $('exTime').value;
+  const account = $('exAcc').value.trim().slice(0, 60), coins = $('exCoins').value.trim().slice(0, 200), note = $('exNoteIn').value.trim().slice(0, 200), time = localTime();
   const entry = { id: exId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, ...(account ? { account } : {}), ...(bal !== undefined ? { usdt: bal } : {}),
     ...(coins ? { coins } : {}), ...(time ? { time } : {}), ...(note ? { note } : {}), ...(exPics.length ? { pics: exPics } : {}) };
   const list = exBook(), next = exId ? list.map(b => b.id === exId ? entry : b) : [...list, entry];
@@ -5555,6 +5758,159 @@ renderEx();
   paint();
 })();
 
+// ---------- TIN ĐÃ LƯU: lưu tin crypto dạng ảnh (tab trong mục Thông tin) ----------
+const NWBOOK = 'linkdca.v1.newsbook';
+const nwEntryOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) && typeof x.title === 'string' && x.title.trim().length > 0 && x.title.length <= 120
+  && (x.date === undefined || (typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date)))
+  && (x.note === undefined || (typeof x.note === 'string' && x.note.length <= 1000))
+  && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(u) && u.length < 1500000)));
+function nwBook() {
+  try { const v = JSON.parse(localStorage.getItem(NWBOOK)); return Array.isArray(v) ? v.filter(nwEntryOk) : []; } catch (e) { return []; }
+}
+function nwSave(list) {
+  try { if (list.length) localStorage.setItem(NWBOOK, JSON.stringify(list)); else localStorage.removeItem(NWBOOK); }
+  catch (e) { return false; }
+  renderNw();
+  return true;
+}
+let nwQuery = '', nwId = null, nwPicsArr = [], nwBusy = 0, nwClosing = null, nwViewClosing = null;
+const nwShowDate = d => d ? d.split('-').reverse().join('/') : 'Chưa ghi ngày';
+function nwTab(t) {
+  const box = $('mktDlg');
+  box.dataset.tab = t;
+  document.querySelectorAll('#mktTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.bk === t));
+  $('mktTitle').textContent = t === 'nw' ? 'Tin đã lưu' : 'Thị trường ' + coin;
+  if (t === 'nw') renderNw();
+}
+document.querySelectorAll('#mktTabs button').forEach(b => b.onclick = () => nwTab(b.dataset.bk));
+function nwRows() {
+  const q = nwQuery.trim().toLowerCase();
+  return nwBook().filter(x => !q || [x.title, x.note || '', x.link || '', x.date ? nwShowDate(x.date) : ''].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
+function renderNw() {
+  if (!$('nwList')) return;
+  const rows = nwRows();
+  $('nwNote').textContent = rows.length ? '' : nwQuery.trim() ? 'Không có tin nào khớp.' : 'Chưa có tin nào. Bấm + Tạo tin để lưu ảnh tin tức.';
+  $('nwList').replaceChildren(...rows.map((x, n) => {
+    const b = el('button', 'nwitem'), th = el('span', 'th'), tx = el('span', 'tx'), sm = el('small');
+    b.type = 'button'; b.style.animationDelay = Math.min(n, 8) * 35 + 'ms';
+    if (x.pics?.length) { const im = el('img'); im.src = x.pics[0]; im.alt = ''; th.append(im); } else th.textContent = '📰';
+    sm.append(el('span', '', nwShowDate(x.date)));
+    if (x.pics?.length) sm.append(el('span', 'pc', '📷' + x.pics.length));
+    tx.append(el('b', '', x.title), sm);
+    b.append(th, tx, el('span', 'go', '›'));
+    b.setAttribute('aria-label', 'Xem tin ' + x.title);
+    b.onclick = () => nwViewOpen(x); return b;
+  }));
+}
+function nwViewClose(after) {
+  const box = $('nwView');
+  if (!box || !box.open || nwViewClosing) return;
+  box.classList.add('closing');
+  nwViewClosing = setTimeout(() => { nwViewClosing = null; box.close(); box.classList.remove('closing'); if (after) after(); }, calm() ? 0 : 220);
+}
+function nwViewOpen(x) {
+  let box = $('nwView');
+  if (!box) {
+    box = el('dialog'); box.id = 'nwView'; box.setAttribute('aria-label', 'Chi tiết tin');
+    box.addEventListener('cancel', e => { e.preventDefault(); nwViewClose(); });
+    box.addEventListener('click', e => { if (e.target === box) nwViewClose(); });
+    document.body.append(box);
+  }
+  const c = el('div', 'usitem usfull'), hd = el('div', 'poph'), bd = el('span', 'usbadge', '📰 ' + nwShowDate(x.date)), xb = el('button', 'popx', '✕');
+  xb.type = 'button'; xb.setAttribute('aria-label', 'Đóng'); xb.onclick = () => nwViewClose();
+  hd.append(bd, xb); c.append(hd, el('div', 'nwttl', x.title));
+  if (x.link) { const a = el('a', 'nwlink', '🔗 ' + x.link); a.href = x.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; c.append(a); }
+  if (x.note) { const n = el('div', 'usnote'); n.append(el('small', '', 'Ghi chú'), x.note); c.append(n); }
+  if (x.pics?.length) {
+    c.append(el('div', 'uslab', `Ảnh (${x.pics.length})`));
+    const g = el('div', 'nwpics');
+    x.pics.forEach((u, i) => { const b = el('button'), im = el('img'); b.type = 'button'; im.src = u; im.alt = 'Ảnh ' + (i + 1); b.append(im); b.onclick = () => openViewer(x.pics, i); g.append(b); });
+    c.append(g);
+  }
+  const acts = el('div', 'usacts'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
+  edit.type = del.type = 'button';
+  edit.onclick = () => nwViewClose(() => nwOpenForm(x.id)); del.onclick = () => nwViewClose(() => nwAsk(x.id));
+  acts.append(edit, del); c.append(acts);
+  const close = el('button', 'btn usclose', 'Đóng'); close.type = 'button'; close.onclick = () => nwViewClose();
+  box.replaceChildren(c, close);
+  const look = getComputedStyle($('mktDlg').open ? $('mktDlg') : panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(nwViewClosing); nwViewClosing = null; box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+function renderNwPics() {
+  $('nwPics').replaceChildren(...nwPicsArr.map((u, n) => {
+    const box = el('div', 'pic'), im = el('img'), x = el('button', '', '×');
+    im.src = u; im.alt = 'Ảnh ' + (n + 1); im.onclick = () => openViewer(nwPicsArr, n);
+    x.type = 'button'; x.setAttribute('aria-label', 'Bỏ ảnh ' + (n + 1)); x.onclick = () => { nwPicsArr.splice(n, 1); renderNwPics(); };
+    box.append(im, x); return box;
+  }));
+  $('nwPicCount').textContent = nwPicsArr.length ? `(${nwPicsArr.length}/${MAX_PICS})` : '';
+  $('nwPick').disabled = nwPicsArr.length >= MAX_PICS;
+}
+$('nwPick').onclick = () => $('nwFiles').click();
+$('nwFiles').addEventListener('change', async () => {
+  const files = [...$('nwFiles').files]; $('nwFiles').value = '';
+  if (!files.length) return;
+  $('nwError').textContent = '';
+  const room = MAX_PICS - nwPicsArr.length, use = files.slice(0, room);
+  nwBusy++; $('nwYes').disabled = true; $('nwPick').textContent = 'Đang xử lý ảnh…';
+  let bad = 0;
+  for (const f of use) { try { nwPicsArr.push(await shrinkImage(f)); renderNwPics(); } catch (e) { bad++; } }
+  nwBusy--; $('nwPick').textContent = '+ Tải ảnh lên (nhiều ảnh)'; if (!nwBusy) $('nwYes').disabled = false;
+  const msgs = [];
+  if (files.length > room) msgs.push(`Chỉ thêm được tối đa ${MAX_PICS} ảnh cho mỗi tin.`);
+  if (bad) msgs.push(`${bad} ảnh không đọc được.`);
+  $('nwError').textContent = msgs.join(' ');
+});
+function nwOpenForm(id) {
+  const x = id ? nwBook().find(b => b.id === id) : null;
+  nwId = x ? x.id : null;
+  $('nwFormTitle').textContent = x ? 'Sửa tin' : 'Tạo tin';
+  $('nwTitle').value = x?.title || ''; $('nwLink').value = x?.link || ''; $('nwNoteIn').value = x?.note || '';
+  $('nwDate').value = x?.date || localTime().slice(0, 10);
+  $('nwError').textContent = '';
+  nwPicsArr = x?.pics ? [...x.pics] : []; renderNwPics();
+  const box = $('nwForm'), look = getComputedStyle($('mktDlg').open ? $('mktDlg') : panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(nwClosing); nwClosing = null; box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+function nwCloseForm() {
+  const box = $('nwForm');
+  document.activeElement.blur();
+  if (!box.open || nwClosing) return;
+  box.classList.add('closing');
+  nwClosing = setTimeout(() => { nwClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+}
+$('nwNo').onclick = nwCloseForm;
+$('nwForm').addEventListener('cancel', e => { e.preventDefault(); nwCloseForm(); });
+$('nwYes').onclick = () => {
+  if (nwClosing || nwBusy) return;
+  const title = $('nwTitle').value.trim().slice(0, 120), date = $('nwDate').value, note = $('nwNoteIn').value.trim().slice(0, 1000);
+  let link = $('nwLink').value.trim();
+  if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+  if (link && (link.length > 500 || !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(link))) { $('nwError').textContent = 'Link không hợp lệ.'; return; }
+  if (!title) { $('nwError').textContent = 'Nhập tiêu đề tin.'; return; }
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { $('nwError').textContent = 'Ngày không hợp lệ.'; return; }
+  const entry = { id: nwId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, ...(date ? { date } : {}), ...(note ? { note } : {}), ...(link ? { link } : {}), ...(nwPicsArr.length ? { pics: nwPicsArr } : {}) };
+  const list = nwBook(), next = nwId ? list.map(b => b.id === nwId ? entry : b) : [...list, entry];
+  if (!nwSave(next)) { $('nwError').textContent = 'Không lưu được. Có thể ảnh quá nặng hoặc bộ nhớ đầy: thử bớt ảnh.'; return; }
+  const edited = !!nwId;
+  nwCloseForm(); toast(edited ? '✓ Đã sửa tin' : '✓ Đã lưu tin');
+};
+function nwAsk(id) {
+  const x = nwBook().find(b => b.id === id);
+  if (!x) return;
+  ask('Xoá tin này?', [['Tiêu đề', x.title], ['Ngày', nwShowDate(x.date)], ['Số ảnh', String(x.pics?.length || 0)]],
+    'Xoá rồi không khôi phục được.', 'Xoá', 'danger', () => { nwSave(nwBook().filter(b => b.id !== id)); toast('Đã xoá tin'); });
+}
+$('nwFind').addEventListener('input', () => { nwQuery = $('nwFind').value; renderNw(); });
+$('nwAdd').onclick = () => nwOpenForm();
+renderNw();
+
 // ---------- Sao lưu & khôi phục ----------
 function backupText() {
   reg = loadReg();
@@ -5562,8 +5918,8 @@ function backupText() {
     const d = Store.load(p.coin);
     return { coin: p.coin, step: p.step, lots: d.lots, sales: d.sales, lastUsdt: d.lastUsdt, ...(Array.isArray(d.old) && d.old.length ? { old: d.old } : {}) };
   });
-  const book = usdtBook(), exb = exBook();
-  return JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), ...(deposits.length ? { deposits } : {}), ...(book.length ? { usdtbook: book } : {}), ...(exb.length ? { exbook: exb } : {}), pairs });
+  const book = usdtBook(), exb = exBook(), nwb = nwBook();
+  return JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), ...(deposits.length ? { deposits } : {}), ...(book.length ? { usdtbook: book } : {}), ...(exb.length ? { exbook: exb } : {}), ...(nwb.length ? { newsbook: nwb } : {}), pairs });
 }
 function markBackup() {
   reg = loadReg();
@@ -5709,7 +6065,8 @@ function readBackup(text) {
   if (!Array.isArray(funds) || !funds.every(depositOk) || !unique(funds)) throw new Error('capital');
   if (b.usdtbook !== undefined && (!Array.isArray(b.usdtbook) || !b.usdtbook.every(usEntryOk) || !unique(b.usdtbook))) throw new Error('usdtbook');
   if (b.exbook !== undefined && (!Array.isArray(b.exbook) || !b.exbook.every(exEntryOk) || !unique(b.exbook))) throw new Error('exbook');
-  return { time: time(b.time) ? b.time : null, deposits: funds, pairs, ...(b.usdtbook ? { usdtbook: b.usdtbook } : {}), ...(b.exbook ? { exbook: b.exbook } : {}) };
+  if (b.newsbook !== undefined && (!Array.isArray(b.newsbook) || !b.newsbook.every(nwEntryOk) || !unique(b.newsbook))) throw new Error('newsbook');
+  return { time: time(b.time) ? b.time : null, deposits: funds, pairs, ...(b.usdtbook ? { usdtbook: b.usdtbook } : {}), ...(b.exbook ? { exbook: b.exbook } : {}), ...(b.newsbook ? { newsbook: b.newsbook } : {}) };
 }
 
 function askRestore(text) {
@@ -5721,6 +6078,7 @@ function askRestore(text) {
   const rows = [['Ngày sao lưu', b.time ? showTime(b.time) : 'Không rõ']];
   if (b.usdtbook?.length) rows.push(['Sổ USDT trong file', `${b.usdtbook.length} lệnh`]);
   if (b.exbook?.length) rows.push(['Sổ sàn trong file', `${b.exbook.length} sàn`]);
+  if (b.newsbook?.length) rows.push(['Tin đã lưu trong file', `${b.newsbook.length} tin`]);
   if (b.deposits.length) rows.push(['Vốn trong file', `${fmt(sumUsdt(b.deposits))} USDT (${b.deposits.length} lần)`]);
   b.pairs.forEach(p => rows.push([p.coin + ' trong file', count(p)], [p.coin + ' hiện tại', count(Store.load(p.coin))]));
   ask('Khôi phục dữ liệu?', rows, 'Dữ liệu của các cặp có trong file sẽ bị thay thế. Cặp khác giữ nguyên.' + (b.deposits.length && deposits.length ? ' Lịch sử nhập vốn cũng được thay bằng bản trong file.' : ''), 'Khôi phục', 'danger', () => {
@@ -5735,6 +6093,7 @@ function askRestore(text) {
     if (b.deposits.length) setDeposits(b.deposits);
     if (b.usdtbook) usSave(b.usdtbook);
     if (b.exbook) exSave(b.exbook);
+    if (b.newsbook) nwSave(b.newsbook);
     openPair(coin);
     toast(Store.blocked ? 'Đã khôi phục tạm: khung này không cho lưu vào máy' : '✓ Đã khôi phục dữ liệu');
   });
