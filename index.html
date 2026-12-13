@@ -1042,7 +1042,7 @@ x-coin{display:inline}
 #howto .dlg-actions{grid-template-columns:1fr}
 /* ---- Ảnh tổng kết ---- */
 .pngrow{display:flex;align-items:center;gap:10px;margin:-4px 0 12px}
-.pngrow .pngbtn{margin-left:auto;flex:none}
+.pngrow .pngbtn{margin-left:auto;flex:none;padding:0 15px}
 .ledgers[hidden]{display:none}
 .ledgers{margin:0 0 14px;padding:12px 14px 14px;border-radius:22px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--blue) 38%,transparent);box-shadow:0 8px 22px color-mix(in srgb,var(--blue) 14%,transparent)}
 .lrow{margin:0}
@@ -1085,6 +1085,17 @@ x-coin{display:inline}
 .sizebox dd{margin:0;font-weight:800;white-space:nowrap}
 .sizebox .sub dt{padding-left:10px}
 .sizebox .tot{border-top:1px dashed color-mix(in srgb,var(--blue) 30%,transparent);margin-top:4px;padding-top:6px}
+.usebar{flex:1;min-width:0;max-width:260px;height:46px;padding:5px 9px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between}
+.usehead{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:11.5px;line-height:1.1}
+.usehead b{white-space:nowrap;font-weight:800}
+.usehead span{white-space:nowrap;color:var(--muted);font-weight:700;font-size:11px}
+.usetrack{display:flex;gap:2px;height:8px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,#34C98B 42%,transparent)}
+.usetrack i{display:block;height:100%;min-width:0;transition:width .5s var(--ease)}
+.uselegend{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;line-height:1;color:var(--muted);font-weight:700}
+.uselegend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.uselegend b{font-weight:800;color:var(--ink)}
+.usebar i.img{background:#EA4D4D}.usebar i.txt{background:#F0923F}.uselegend i.free{background:#34C98B}
+.uselegend i{width:7px;height:7px;border-radius:50%;flex:none}
 .ustabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;margin:12px 0 10px;border-radius:16px;background:var(--blue-soft)}
 .ustabs button{border:0;border-radius:12px;padding:10px 6px;font:700 15px inherit;font-family:inherit;color:var(--blue-deep);background:transparent;cursor:pointer;transition:background-color .25s,color .25s,box-shadow .25s}
 .ustabs button[aria-selected="true"]{background:var(--blue);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 45%,transparent)}
@@ -1425,7 +1436,7 @@ x-coin{display:inline}
             <button class="btn" type="button" id="installGo">Cài đặt</button>
           </div>
         </aside>
-        <div class="pngrow"><button type="button" class="pngbtn" id="pngBtn" aria-label="Ảnh PNG tổng kết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/></svg>PNG</button></div>
+        <div class="pngrow"><div class="usebar" id="bkUsage" role="group" aria-label="Dung lượng app"></div><button type="button" class="pngbtn" id="pngBtn" aria-label="Ảnh PNG tổng kết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/></svg>PNG</button></div>
         <section class="ledgers bookgroup" id="bookGroup" data-tab="new" aria-label="Sổ giao dịch">
           <div class="whead lrow oldbar" id="bgBar"><h3 id="bgTitle"><span class="bgico" aria-hidden="true"></span><span class="bgtx">SỔ GIAO DỊCH<small><b style="background:#3B82F6"></b>Mới<b style="background:#F59E0B"></b>Cũ<b style="background:#10B981"></b>USDT<b style="background:#8B5CF6"></b>Sàn</small></span></h3><button type="button" id="bgToggle" aria-expanded="false" aria-controls="bgBody">Mở sổ</button></div>
           <div id="bgBody" hidden>
@@ -1572,7 +1583,6 @@ x-coin{display:inline}
           <h2>Sao lưu &amp; khôi phục</h2>
           <div class="box">
             <p class="meta" id="bkLast"></p>
-            <p class="meta" id="bkUsage"></p>
             <p class="meta">File gồm dữ liệu của tất cả các cặp.</p>
             <button class="btn" type="button" id="bkFileBtn">Tải file sao lưu</button>
             <button class="btn" type="button" id="bkZipBtn">Tải sao lưu .zip (kèm ảnh)</button>
@@ -2052,7 +2062,9 @@ function imgMap(text, f) {
   for (const x of v) if (x && Array.isArray(x.pics)) x.pics = x.pics.map(u => { const r = f(u); if (r !== u) changed = true; return r; });
   return changed ? JSON.stringify(v) : text;
 }
-Storage.prototype.setItem = function (k, v) { if (this === localStorage && IMG_KEYS.has(k) && typeof v === 'string') v = imgMap(v, imgPack); return lsSetRaw.call(this, k, v); };
+Storage.prototype.setItem = function (k, v) { if (this === localStorage && IMG_KEYS.has(k) && typeof v === 'string') v = imgMap(v, imgPack); const r = lsSetRaw.call(this, k, v); if (this === localStorage && IMG_KEYS.has(k)) setTimeout(imgUsage, 50); return r; };
+const lsRemoveRaw = Storage.prototype.removeItem;
+Storage.prototype.removeItem = function (k) { const r = lsRemoveRaw.call(this, k); if (this === localStorage && IMG_KEYS.has(k)) setTimeout(imgUsage, 50); return r; };
 Storage.prototype.getItem = function (k) { const v = lsGetRaw.call(this, k); return this === localStorage && IMG_KEYS.has(k) && v ? imgMap(v, imgUnpack) : v; };
 function imgDone() {
   IMG.ready = true;
@@ -2083,12 +2095,20 @@ function imgGc() {
 function imgUsage() {
   const box = document.getElementById('bkUsage');
   if (!box) return;
-  let ls = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); ls += (k.length + (lsGetRaw.call(localStorage, k) || '').length) * 2; } } catch (e) {}
-  let img = 0; for (const u of IMG.cache.values()) img += u.length;
-  const mb = n => (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
-  const base = `Ảnh đã lưu: ${IMG.cache.size} (${mb(img)}). Dữ liệu sổ: ${mb(ls)} / khoảng 5 MB.`;
-  box.textContent = IMG.db ? base : 'Trình duyệt không hỗ trợ kho ảnh lớn: ảnh đang lưu chung ở dữ liệu sổ (giới hạn khoảng 5 MB).';
-  if (navigator.storage?.estimate) navigator.storage.estimate().then(e => { if (e.quota && IMG.db) box.textContent = base + ` Dung lượng trình duyệt: ${mb(e.usage || 0)} / ${mb(e.quota)}.`; }).catch(() => {});
+  const CAP = 100 * 1048576;
+  let txt = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); txt += k.length + (lsGetRaw.call(localStorage, k) || '').length; } } catch (e) {}
+  let img = 0; for (const u of IMG.cache.values()) img += picBytes(u);
+  const mb = n => n < 1048576 ? (n / 1024).toFixed(1).replace('.', ',') + ' KB' : (n / 1048576).toFixed(n < 1048576 * 10 ? 2 : 1).replace('.', ',') + ' MB';
+  const used = img + txt, total = Math.max(CAP, used), pct = n => n ? Math.max(n / total * 100, 1.2) : 0;
+  const seg = (cls, n) => { const i = el('i', cls); i.style.width = pct(n) + '%'; return i; };
+  const head = el('div', 'usehead'), track = el('div', 'usetrack'), leg = el('div', 'uselegend');
+  head.append(el('b', '', 'Dung lượng'), el('span', '', `${mb(used).replace(' MB', '')} / 100 MB`));
+  track.append(seg('img', img), seg('txt', txt));
+  const full = `Ảnh ${mb(img)}, chữ và số ${mb(txt)}, còn trống ${mb(Math.max(0, CAP - used))} (tính trên 100 MB)`;
+  box.title = full; track.setAttribute('role', 'img'); track.setAttribute('aria-label', full);
+  const item = (cls, n) => { const sp = el('span'); sp.append(el('i', cls), el('b', '', mb(n))); return sp; };
+  leg.append(item('img', img), item('txt', txt), item('free', Math.max(0, CAP - used)));
+  box.replaceChildren(head, track, leg);
 }
 (function imgInit() {
   let r; try { r = indexedDB.open('linkdca-img', 1); } catch (e) { IMG.ready = true; return; }
