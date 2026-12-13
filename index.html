@@ -1560,6 +1560,7 @@ x-coin{display:inline}
           <h2>Sao lưu &amp; khôi phục</h2>
           <div class="box">
             <p class="meta" id="bkLast"></p>
+            <p class="meta" id="bkUsage"></p>
             <p class="meta">File gồm dữ liệu của tất cả các cặp.</p>
             <button class="btn" type="button" id="bkFileBtn">Tải file sao lưu</button>
             <button class="btn" type="button" id="bkZipBtn">Tải sao lưu .zip (kèm ảnh)</button>
@@ -2016,6 +2017,78 @@ x-coin{display:inline}
 
 <script>
 // Mỗi cặp giao dịch có kho dữ liệu riêng. LINK giữ nguyên tên cũ để không mất dữ liệu đã nhập
+// ---------- Kho ảnh IndexedDB: ảnh nằm ngoài localStorage (5 MB), sổ chỉ giữ mã tham chiếu ----------
+const IMG = { db: null, ready: false, cache: new Map(), rev: new Map() };
+const IMG_KEYS = new Set(['linkdca.v1.capital', 'linkdca.v1.usdtbook', 'linkdca.v1.exbook', 'linkdca.v1.newsbook']);
+const lsGetRaw = Storage.prototype.getItem, lsSetRaw = Storage.prototype.setItem;
+const imgRef = /^idb:([\w-]+)$/;
+function imgPack(u) {
+  if (!IMG.db || typeof u !== 'string' || !u.startsWith('data:')) return u;
+  let id = IMG.rev.get(u);
+  if (!id) {
+    id = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    try { IMG.db.transaction('p', 'readwrite').objectStore('p').put(u, id); } catch (e) { return u; }
+    IMG.cache.set(id, u); IMG.rev.set(u, id);
+  }
+  return 'idb:' + id;
+}
+function imgUnpack(u) { const m = typeof u === 'string' && imgRef.exec(u); return m && IMG.cache.has(m[1]) ? IMG.cache.get(m[1]) : u; }
+function imgMap(text, f) {
+  let v; try { v = JSON.parse(text); } catch (e) { return text; }
+  if (!Array.isArray(v)) return text;
+  let changed = false;
+  for (const x of v) if (x && Array.isArray(x.pics)) x.pics = x.pics.map(u => { const r = f(u); if (r !== u) changed = true; return r; });
+  return changed ? JSON.stringify(v) : text;
+}
+Storage.prototype.setItem = function (k, v) { if (this === localStorage && IMG_KEYS.has(k) && typeof v === 'string') v = imgMap(v, imgPack); return lsSetRaw.call(this, k, v); };
+Storage.prototype.getItem = function (k) { const v = lsGetRaw.call(this, k); return this === localStorage && IMG_KEYS.has(k) && v ? imgMap(v, imgUnpack) : v; };
+function imgDone() {
+  IMG.ready = true;
+  try {
+    deposits = loadDeposits(); capital = sumUsdt(deposits);
+    renderDeposits(); renderCapital(); renderUsdt(); renderEx(); renderNw(); imgUsage();
+  } catch (e) {}
+}
+function imgMigrate() {
+  // đổi ảnh đang nằm trong localStorage sang IndexedDB; chỉ ghi lại sổ sau khi kho ảnh đã lưu xong
+  const todo = [];
+  for (const k of IMG_KEYS) { const raw = lsGetRaw.call(localStorage, k); if (!raw) continue; const nv = imgMap(raw, imgPack); if (nv !== raw) todo.push([k, nv]); }
+  if (!todo.length) return Promise.resolve();
+  return new Promise(res => {
+    const t = IMG.db.transaction('p', 'readwrite');
+    t.oncomplete = () => { for (const [k, v] of todo) try { lsSetRaw.call(localStorage, k, v); } catch (e) {} res(); };
+    t.onerror = t.onabort = () => res();
+    t.objectStore('p').count();
+  });
+}
+function imgGc() {
+  const used = new Set();
+  for (const k of IMG_KEYS) { const raw = lsGetRaw.call(localStorage, k) || ''; for (const m of raw.matchAll(/idb:([\w-]+)/g)) used.add(m[1]); }
+  const dead = [...IMG.cache.keys()].filter(id => !used.has(id));
+  if (!dead.length) return;
+  try { const st = IMG.db.transaction('p', 'readwrite').objectStore('p'); for (const id of dead) { st.delete(id); IMG.rev.delete(IMG.cache.get(id)); IMG.cache.delete(id); } } catch (e) {}
+}
+function imgUsage() {
+  const box = document.getElementById('bkUsage');
+  if (!box) return;
+  let ls = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); ls += (k.length + (lsGetRaw.call(localStorage, k) || '').length) * 2; } } catch (e) {}
+  let img = 0; for (const u of IMG.cache.values()) img += u.length;
+  const mb = n => (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+  const base = `Ảnh đã lưu: ${IMG.cache.size} (${mb(img)}). Dữ liệu sổ: ${mb(ls)} / khoảng 5 MB.`;
+  box.textContent = IMG.db ? base : 'Trình duyệt không hỗ trợ kho ảnh lớn: ảnh đang lưu chung ở dữ liệu sổ (giới hạn khoảng 5 MB).';
+  if (navigator.storage?.estimate) navigator.storage.estimate().then(e => { if (e.quota && IMG.db) box.textContent = base + ` Dung lượng trình duyệt: ${mb(e.usage || 0)} / ${mb(e.quota)}.`; }).catch(() => {});
+}
+(function imgInit() {
+  let r; try { r = indexedDB.open('linkdca-img', 1); } catch (e) { IMG.ready = true; return; }
+  r.onupgradeneeded = () => r.result.createObjectStore('p');
+  r.onerror = r.onblocked = () => { IMG.ready = true; };
+  r.onsuccess = () => {
+    const db = r.result, tx = db.transaction('p', 'readonly'), cur = tx.objectStore('p').openCursor();
+    cur.onsuccess = () => { const c = cur.result; if (c) { IMG.cache.set(c.key, c.value); IMG.rev.set(c.value, c.key); c.continue(); } };
+    tx.oncomplete = () => { IMG.db = db; imgMigrate().then(() => { imgGc(); imgDone(); }); };
+    tx.onerror = tx.onabort = () => { IMG.ready = true; };
+  };
+})();
 const REG = 'linkdca.v1.pairs';
 const keyFor = c => c === 'LINK' ? 'linkdca.v1' : 'linkdca.v1.pair.' + c; // tên riêng vì mọi trang trên cùng tên miền github.io dùng chung bộ nhớ
 const temps = {}; // bản lưu tạm khi trình duyệt chặn bộ nhớ
@@ -2089,7 +2162,7 @@ const MAX_PICS = 10; // ảnh uỷ nhiệm chi tối đa cho mỗi lần nhập
 const oldDeposit = n => ({ id: 'dau', time: '', usdt: n, rate: 0 });
 const depositOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) && typeof x.time === 'string' && (x.time === '' || (/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(x.time) && !isNaN(new Date(x.time))))
   && Number.isFinite(x.usdt) && x.usdt > 0 && Number.isFinite(x.rate) && x.rate >= 0 && (x.vnd === undefined || (Number.isFinite(x.vnd) && x.vnd > 0))
-  && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(u) && u.length < 1500000)));
+  && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^(data:image\/(jpeg|png|webp);base64,|idb:[\w-]+$)/.test(u) && u.length < 1500000)));
 const sumUsdt = list => cents(list.reduce((sum, x) => sum + x.usdt, 0));
 function loadDeposits() {
   try {
@@ -3292,6 +3365,7 @@ function render() {
   renderSell(state, sorted, t);
   fillPrice();
   const saved = reg.lastBackup || Store.load('LINK').lastBackup;
+  imgUsage();
   $('bkLast').textContent = saved ? 'Sao lưu gần nhất: ' + showTime(saved) : 'Bạn chưa sao lưu lần nào.';
   preview();
   if (chartReady) drawChart();
@@ -5192,7 +5266,7 @@ const USBOOK = 'linkdca.v1.usdtbook';
 const usEntryOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) && (x.side === 'buy' || x.side === 'sell' || (x.side === 'coin' && typeof x.coin === 'string' && x.coin.trim().length > 0 && x.coin.length <= 12))
   && typeof x.time === 'string' && Number.isFinite(x.usdt) && x.usdt > 0 && Number.isFinite(x.rate) && x.rate >= 0
   && (x.vnd === undefined || (Number.isFinite(x.vnd) && x.vnd > 0)) && (x.note === undefined || (typeof x.note === 'string' && x.note.length <= 200))
-  && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(u) && u.length < 1500000)));
+  && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^(data:image\/(jpeg|png|webp);base64,|idb:[\w-]+$)/.test(u) && u.length < 1500000)));
 function usdtBook() {
   try { const v = JSON.parse(localStorage.getItem(USBOOK)); return Array.isArray(v) ? v.filter(usEntryOk) : []; } catch (e) { return []; }
 }
@@ -5451,7 +5525,7 @@ const exEntryOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) 
   && (x.link === undefined || (typeof x.link === 'string' && x.link.length <= 500 && /^https?:\/\//i.test(x.link)))
   && (x.note === undefined || (typeof x.note === 'string' && x.note.length <= 200))
   && (x.time === undefined || typeof x.time === 'string')
-  && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(u) && u.length < 1500000)));
+  && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^(data:image\/(jpeg|png|webp);base64,|idb:[\w-]+$)/.test(u) && u.length < 1500000)));
 function exBook() {
   try { const v = JSON.parse(localStorage.getItem(EXBOOK)); return Array.isArray(v) ? v.filter(exEntryOk) : []; } catch (e) { return []; }
 }
@@ -5775,7 +5849,7 @@ const NWBOOK = 'linkdca.v1.newsbook';
 const nwEntryOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) && typeof x.title === 'string' && x.title.trim().length > 0 && x.title.length <= 120
   && (x.date === undefined || (typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date)))
   && (x.note === undefined || (typeof x.note === 'string' && x.note.length <= 1000))
-  && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(u) && u.length < 1500000)));
+  && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^(data:image\/(jpeg|png|webp);base64,|idb:[\w-]+$)/.test(u) && u.length < 1500000)));
 function nwBook() {
   try { const v = JSON.parse(localStorage.getItem(NWBOOK)); return Array.isArray(v) ? v.filter(nwEntryOk) : []; } catch (e) { return []; }
 }
@@ -5931,7 +6005,9 @@ function backupText() {
     return { coin: p.coin, step: p.step, lots: d.lots, sales: d.sales, lastUsdt: d.lastUsdt, ...(Array.isArray(d.old) && d.old.length ? { old: d.old } : {}) };
   });
   const book = usdtBook(), exb = exBook(), nwb = nwBook();
-  return JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), ...(deposits.length ? { deposits } : {}), ...(book.length ? { usdtbook: book } : {}), ...(exb.length ? { exbook: exb } : {}), ...(nwb.length ? { newsbook: nwb } : {}), pairs });
+  const out = JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), ...(deposits.length ? { deposits } : {}), ...(book.length ? { usdtbook: book } : {}), ...(exb.length ? { exbook: exb } : {}), ...(nwb.length ? { newsbook: nwb } : {}), pairs });
+  if (out.includes('"idb:')) throw new Error('Ảnh đang tải, thử lại sau vài giây.');
+  return out;
 }
 function markBackup() {
   reg = loadReg();
@@ -5943,8 +6019,9 @@ function markBackup() {
 // khung xem trước (iframe) không cho tải file, nên chỉ hiện nút tải khi mở trực tiếp
 $('bkFileBtn').hidden = window.self !== window.top;
 $('bkFileBtn').onclick = () => {
+  let text; try { text = backupText(); } catch (e) { $('bkError').textContent = e.message; return; }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([backupText()], { type: 'application/json' }));
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   a.download = `linkdca-saoluu-${localTime().replace('T', '-').replace(':', '')}.json`;
   document.body.append(a);
   a.click();
