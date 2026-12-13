@@ -1074,9 +1074,11 @@ x-coin{display:inline}
 @media (max-width:359px){#repSeg button{font-size:13px;white-space:nowrap}#repSeg.five button{font-size:11px}}
 #report .dlg-actions{margin-top:10px;grid-template-columns:1fr 1.7fr}
 
-.ustabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:12px 0 10px;border-radius:16px;background:var(--blue-soft)}
+.ustabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;margin:12px 0 10px;border-radius:16px;background:var(--blue-soft)}
 .ustabs button{border:0;border-radius:12px;padding:10px 6px;font:700 15px inherit;font-family:inherit;color:var(--blue-deep);background:transparent;cursor:pointer;transition:background-color .25s,color .25s,box-shadow .25s}
 .ustabs button[aria-selected="true"]{background:var(--blue);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 45%,transparent)}
+#usTabCoin[aria-selected="true"]{background:#7C3AED;box-shadow:0 4px 12px rgba(124,58,237,.4)}
+@media (max-width:359px){.ustabs button{font-size:13.5px;padding:10px 2px}}
 #usTabSell[aria-selected="true"]{background:#C2410C;box-shadow:0 4px 12px rgba(194,65,12,.4)}
 :root[data-theme="dark"] .ustabs button[aria-selected="true"]{color:var(--on,#fff)}
 .usfind{width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px}
@@ -1472,6 +1474,7 @@ x-coin{display:inline}
             <div class="ustabs" role="tablist" aria-label="Mua hoặc bán USDT">
               <button type="button" role="tab" id="usTabBuy" aria-selected="true">Mua USDT</button>
               <button type="button" role="tab" id="usTabSell" aria-selected="false">Bán USDT</button>
+              <button type="button" role="tab" id="usTabCoin" aria-selected="false">Bán coin</button>
             </div>
             <input class="usfind" id="usFind" type="search" placeholder="Tìm theo ghi chú, số tiền, ngày…" autocomplete="off" enterkeyhint="search">
             <p class="wnote" id="usNote"></p>
@@ -1911,7 +1914,8 @@ x-coin{display:inline}
   <dialog id="usForm" aria-labelledby="usFormTitle">
     <h3 id="usFormTitle">Thêm lệnh mua USDT</h3>
     <div class="field"><label for="usTime">Ngày giờ</label><input id="usTime" type="datetime-local"></div>
-    <div class="field"><label for="usRate">Tỷ giá (VNĐ cho 1 USDT)</label><input id="usRate" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 26.500"></div>
+    <div class="field" id="usCoinF" hidden><label for="usCoin">Tên coin</label><input id="usCoin" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="Ví dụ: LINK"></div>
+    <div class="field"><label for="usRate" id="usRateLabel">Tỷ giá (VNĐ cho 1 USDT)</label><input id="usRate" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 26.500"></div>
     <div class="field"><label for="usMoney" id="usMoneyLabel">Số tiền VNĐ</label><input id="usMoney" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 100.000.000"></div>
     <div class="field"><label for="usUsdt" id="usUsdtLabel">Số USDT</label><input id="usUsdt" inputmode="decimal" autocomplete="off" placeholder="Tự tính"></div>
     <div class="field"><label for="usNoteIn">Ghi chú</label><input id="usNoteIn" maxlength="200" autocomplete="off" placeholder="Ví dụ: mua hộ anh A"></div>
@@ -5185,7 +5189,7 @@ offerInstall();
 
 // ---------- Sổ USDT: lưu lệnh mua / bán USDT để tra cứu, không tính vào vốn ----------
 const USBOOK = 'linkdca.v1.usdtbook';
-const usEntryOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) && (x.side === 'buy' || x.side === 'sell')
+const usEntryOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) && (x.side === 'buy' || x.side === 'sell' || (x.side === 'coin' && typeof x.coin === 'string' && x.coin.trim().length > 0 && x.coin.length <= 12))
   && typeof x.time === 'string' && Number.isFinite(x.usdt) && x.usdt > 0 && Number.isFinite(x.rate) && x.rate >= 0
   && (x.vnd === undefined || (Number.isFinite(x.vnd) && x.vnd > 0)) && (x.note === undefined || (typeof x.note === 'string' && x.note.length <= 200))
   && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(u) && u.length < 1500000)));
@@ -5201,12 +5205,14 @@ function usSave(list) {
 const usVnd = x => x.vnd || Math.round(x.usdt * x.rate);
 const TAX_RATE = 0.001;
 const usTax = x => (x.rate > 0 || x.vnd > 0) ? Math.round(usVnd(x) * TAX_RATE) : 0;
+const usU = x => x.side === 'coin' ? x.coin : 'USDT';
+const usQ = x => x.side === 'coin' ? fmt(x.usdt, 8) : fmt(x.usdt);
 const usTime = t => t ? new Date(t).getTime() || 0 : 0;
 function usRows() {
   const own = usdtBook().filter(x => x.side === usTab).map(x => ({ ...x, own: true }));
   const fromCap = usTab === 'buy' ? deposits.map(x => ({ ...x, side: 'buy', own: false })) : [];
   const q = usQuery.trim().toLowerCase();
-  const text = x => [x.note || '', fmt(x.usdt), String(x.usdt), x.rate ? fmt(x.rate) : '', x.rate ? fmt(usVnd(x), 0) : '', x.time ? showTime(x.time) : '', x.time ? x.time.slice(0, 10) : '', x.own ? '' : 'nhập vốn'].join(' ').toLowerCase();
+  const text = x => [x.note || '', fmt(x.usdt), String(x.usdt), x.coin || '', x.rate ? fmt(x.rate) : '', x.rate ? fmt(usVnd(x), 0) : '', x.time ? showTime(x.time) : '', x.time ? x.time.slice(0, 10) : '', x.own ? '' : 'nhập vốn'].join(' ').toLowerCase();
   return [...own, ...fromCap].filter(x => !q || text(x).includes(q)).sort((a, b) => usTime(b.time) - usTime(a.time));
 }
 function renderUsdt() {
@@ -5216,28 +5222,30 @@ function renderUsdt() {
   $('usBody').hidden = !usOpen;
   $('usTabBuy').setAttribute('aria-selected', usTab === 'buy');
   $('usTabSell').setAttribute('aria-selected', usTab === 'sell');
+  $('usTabCoin').setAttribute('aria-selected', usTab === 'coin');
   if (!usOpen) return;
-  const rows = usRows(), sell = usTab === 'sell';
+  const rows = usRows(), sell = usTab !== 'buy', coinTab = usTab === 'coin';
   $('usNote').textContent = rows.length ? ''
-    : usQuery.trim() ? 'Không có lệnh nào khớp.' : sell ? 'Chưa có lệnh bán USDT. Bấm + Thêm lệnh.' : 'Chưa có lệnh mua USDT. Bấm + Thêm lệnh.';
+    : usQuery.trim() ? 'Không có lệnh nào khớp.' : coinTab ? 'Chưa có lệnh bán coin. Bấm + Thêm lệnh.' : sell ? 'Chưa có lệnh bán USDT. Bấm + Thêm lệnh.' : 'Chưa có lệnh mua USDT. Bấm + Thêm lệnh.';
   $('usList').replaceChildren(...rows.map((x, n) => {
     const c = el('div', 'usitem usmini'), b = el('button'), d = x.time ? new Date(x.time) : null, ok = d && !isNaN(d);
     b.type = 'button'; c.style.animationDelay = Math.min(n, 8) * 35 + 'ms';
     const md = el('span', 'umd', ok ? d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) : '—');
     if (ok) md.append(el('small', '', d.getFullYear() + ''));
-    const am = el('span', 'uma' + (sell ? ' sell' : ''), (sell ? '−' : '+') + fmt(x.usdt));
-    am.append(el('em', '', 'USDT'));
+    const am = el('span', 'uma' + (sell ? ' sell' : ''), (sell ? '−' : '+') + usQ(x));
+    am.append(el('em', '', usU(x)));
     b.append(md, am);
-    if (x.rate) { const r = el('span', 'umr', fmt(x.rate)); r.prepend(el('small', '', 'Tỷ giá')); b.append(r); }
+    if (x.rate) { const r = el('span', 'umr', fmt(x.rate)); r.prepend(el('small', '', coinTab ? 'Giá bán' : 'Tỷ giá')); b.append(r); }
     if (x.pics?.length) b.append(el('span', 'umc', '📷' + x.pics.length));
     b.append(el('span', 'umg', '›'));
-    b.setAttribute('aria-label', `Xem lệnh ${sell ? 'bán' : 'mua'} ${fmt(x.usdt)} USDT`);
+    b.setAttribute('aria-label', `Xem lệnh ${sell ? 'bán' : 'mua'} ${usQ(x)} ${usU(x)}`);
     b.onclick = () => usViewOpen(x, sell);
     c.append(b); return c;
   }));
   const priced = rows.filter(x => x.rate > 0), total = rows.reduce((a, x) => a + x.usdt, 0), tv = priced.reduce((a, x) => a + usVnd(x), 0), tu = priced.reduce((a, x) => a + x.usdt, 0);
   const box = $('usSum'), tile = (k, v, cls, ico) => { const d = el('div', cls || ''), sm = el('small'); sm.append(el('i', '', ico), k); d.append(sm, el('b', '', v)); return d; };
-  const kids = [tile('Số lệnh', String(rows.length), 'k1', '≡'), tile(sell ? 'Đã bán' : 'Đã mua', fmt(total), 'k2' + (sell ? ' sell' : ''), '$'), tile('Tổng VNĐ', priced.length ? fmt(tv, 0) : '—', 'k3', '₫'), tile('Tỷ giá TB', priced.length ? fmt(tv / tu, 0) : '—', 'k4', '⇄')];
+  const kids = coinTab ? [tile('Số lệnh', String(rows.length), 'k1', '≡'), tile('Loại coin', String(new Set(rows.map(x => x.coin)).size), 'k2 sell', '$'), tile('Tổng VNĐ nhận', priced.length ? fmt(tv, 0) : '—', 'k3 wide', '₫')]
+    : [tile('Số lệnh', String(rows.length), 'k1', '≡'), tile(sell ? 'Đã bán' : 'Đã mua', fmt(total), 'k2' + (sell ? ' sell' : ''), '$'), tile('Tổng VNĐ', priced.length ? fmt(tv, 0) : '—', 'k3', '₫'), tile('Tỷ giá TB', priced.length ? fmt(tv / tu, 0) : '—', 'k4', '⇄')];
   if (sell) {
     const taxTotal = priced.reduce((a, x) => a + usTax(x), 0), tt = tile('Thuế TNCN 0,1%', priced.length ? fmt(taxTotal, 0) + ' VNĐ' : '—', 'k5 wide exclick', '%');
     tt.setAttribute('role', 'button'); tt.tabIndex = 0; tt.append(el('em', 'exgo', 'xem từng giao dịch ›'));
@@ -5259,7 +5267,7 @@ function usTaxOpen(rows) {
   }
   const money = list.reduce((a, x) => a + usVnd(x), 0), tax = list.reduce((a, x) => a + usTax(x), 0), usd = list.reduce((a, x) => a + x.usdt, 0);
   const c = el('div', 'excpop taxpop'), hd = el('div', 'poph'), t = el('div'), xb = el('button', 'popx', '✕');
-  t.append(el('h3', '', 'Thuế TNCN 0,1%'), el('small', '', `${list.length} giao dịch bán USDT`)); xb.type = 'button'; xb.setAttribute('aria-label', 'Đóng'); xb.onclick = () => usViewClose();
+  t.append(el('h3', '', 'Thuế TNCN 0,1%'), el('small', '', `${list.length} giao dịch bán ${rows[0]?.side === 'coin' ? 'coin' : 'USDT'}`)); xb.type = 'button'; xb.setAttribute('aria-label', 'Đóng'); xb.onclick = () => usViewClose();
   hd.append(t, xb);
   const big = el('div', 'ctot', fmt(tax, 0)); big.append(el('em', '', 'VNĐ')); big.style.color = 'var(--c-tax)';
   c.append(hd, big);
@@ -5267,13 +5275,13 @@ function usTaxOpen(rows) {
     const row = el('button', 'crow taxrow'), top = el('div', 'top'), nm = el('span', 'nm'), d = x.time ? new Date(x.time) : null;
     row.type = 'button';
     nm.append(el('b', '', d && !isNaN(d) ? d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Chưa ghi ngày'),
-      el('small', '', `Bán ${fmt(x.usdt)} USDT · nhận ${fmt(usVnd(x), 0)} VNĐ`));
+      el('small', '', `Bán ${usQ(x)} ${usU(x)} · nhận ${fmt(usVnd(x), 0)} VNĐ`));
     const q = el('span', 'q', '−' + fmt(usTax(x), 0)); q.style.color = 'var(--c-tax)';
     top.append(nm, q); row.append(top);
     row.onclick = () => usViewClose(() => usViewOpen(x, true)); c.append(row);
   });
   const sum = el('dl', 'usinfo taxsum'), line = (k, v, cls) => { const r = el('div', cls); r.append(el('dt', '', k), el('dd', '', v)); sum.append(r); };
-  line('Tổng USDT đã bán', fmt(usd) + ' USDT', 'rt'); line('Tổng tiền nhận', fmt(money, 0) + ' VNĐ', 'vn'); line('Tổng thuế TNCN', fmt(tax, 0) + ' VNĐ', 'tx'); line('Còn lại sau thuế', fmt(money - tax, 0) + ' VNĐ', 'vn');
+  if (list[0].side !== 'coin') line('Tổng USDT đã bán', fmt(usd) + ' USDT', 'rt'); line('Tổng tiền nhận', fmt(money, 0) + ' VNĐ', 'vn'); line('Tổng thuế TNCN', fmt(tax, 0) + ' VNĐ', 'tx'); line('Còn lại sau thuế', fmt(money - tax, 0) + ' VNĐ', 'vn');
   c.append(sum);
   if (none) c.append(el('p', 'taxnote', `${none} lệnh chưa có tỷ giá nên chưa tính thuế.`));
   const close = el('button', 'btn usclose', 'Đóng'); close.type = 'button'; close.onclick = () => usViewClose();
@@ -5299,14 +5307,14 @@ function usViewOpen(x, sell) {
     document.body.append(box);
   }
   const c = el('div', 'usitem usfull'), head = el('div', 'ushead');
-  head.append(el('span', 'usbadge ' + (sell ? 'sell' : x.own ? '' : 'cap'), sell ? 'Lệnh bán USDT' : x.own ? 'Lệnh mua · ghi thêm' : 'Lệnh mua · từ nhập vốn'));
+  head.append(el('span', 'usbadge ' + (sell ? 'sell' : x.own ? '' : 'cap'), x.side === 'coin' ? 'Bán ' + x.coin + ' ra VNĐ' : sell ? 'Lệnh bán USDT' : x.own ? 'Lệnh mua · ghi thêm' : 'Lệnh mua · từ nhập vốn'));
   c.append(head);
-  const big = el('div', 'usbig' + (sell ? ' sell' : ''), (sell ? '−' : '+') + fmt(x.usdt));
-  big.append(el('em', '', 'USDT')); c.append(big);
+  const big = el('div', 'usbig' + (sell ? ' sell' : ''), (sell ? '−' : '+') + usQ(x));
+  big.append(el('em', '', usU(x))); c.append(big);
   const info = el('dl', 'usinfo'), line = (k, v, t) => { const r = el('div', t); r.append(el('dt', '', k), el('dd', '', v)); info.append(r); };
   line('Thời gian', x.time ? showTime(x.time) : 'Chưa ghi ngày', 'tm');
-  if (x.rate) { line('Tỷ giá', fmt(x.rate) + ' VNĐ / USDT', 'rt'); line(sell ? 'Tiền nhận được' : 'Tiền đã trả', fmt(usVnd(x), 0) + ' VNĐ', 'vn'); if (sell) { line('Thuế TNCN (0,1%)', fmt(usTax(x), 0) + ' VNĐ', 'tx'); line('Còn lại sau thuế', fmt(usVnd(x) - usTax(x), 0) + ' VNĐ', 'vn'); } }
-  line('Tính vào vốn', x.own ? 'Không' : 'Có', 'cp');
+  if (x.rate) { line(x.side === 'coin' ? 'Giá bán' : 'Tỷ giá', fmt(x.rate) + ' VNĐ / ' + usU(x), 'rt'); line(sell ? 'Tiền nhận được' : 'Tiền đã trả', fmt(usVnd(x), 0) + ' VNĐ', 'vn'); if (sell) { line('Thuế TNCN (0,1%)', fmt(usTax(x), 0) + ' VNĐ', 'tx'); line('Còn lại sau thuế', fmt(usVnd(x) - usTax(x), 0) + ' VNĐ', 'vn'); } }
+  if (x.side !== 'coin') line('Tính vào vốn', x.own ? 'Không' : 'Có', 'cp');
   c.append(info);
   if (x.note) { const n = el('div', 'usnote'); n.append(el('small', '', 'Ghi chú'), x.note); c.append(n); }
   if (x.pics?.length) {
@@ -5337,14 +5345,15 @@ $('usToggle').onclick = () => {
 $('usBar').addEventListener('click', e => { if (e.target.closest('button')) return; $('usToggle').click(); });
 $('usTabBuy').onclick = () => { usTab = 'buy'; renderUsdt(); };
 $('usTabSell').onclick = () => { usTab = 'sell'; renderUsdt(); };
+$('usTabCoin').onclick = () => { usTab = 'coin'; renderUsdt(); };
 $('usFind').addEventListener('input', () => { usQuery = $('usFind').value; renderUsdt(); });
 $('usAdd').onclick = () => { if (!usOpen) { usOpen = true; } usOpenForm(); };
 
 let usId = null, usFrom = 'vnd', usPics = [], usBusy = 0, usClosing = null;
-const usVal = id => cents(parseNum($(id).value, true));
+const usVal = id => $('usForm').dataset.coin && id === 'usUsdt' ? Math.round(parseNum($(id).value, true) * 1e8) / 1e8 : cents(parseNum($(id).value, true));
 function usPreview() {
   const rate = usVal('usRate'), typed = usVal(usFrom === 'vnd' ? 'usMoney' : 'usUsdt'), other = $(usFrom === 'vnd' ? 'usUsdt' : 'usMoney');
-  other.value = rate > 0 && typed > 0 ? (usFrom === 'vnd' ? fmt(cents(typed / rate)) : fmt(Math.round(typed * rate), 0)) : '';
+  other.value = rate > 0 && typed > 0 ? (usFrom === 'vnd' ? (usTab === 'coin' || $('usForm').dataset.coin ? fmt(Math.round(typed / rate * 1e8) / 1e8, 8) : fmt(cents(typed / rate))) : fmt(Math.round(typed * rate), 0)) : '';
 }
 $('usMoney').addEventListener('input', () => { usFrom = 'vnd'; usPreview(); });
 $('usUsdt').addEventListener('input', () => { usFrom = 'usdt'; usPreview(); });
@@ -5375,20 +5384,23 @@ $('usFiles').addEventListener('change', async () => {
   $('usError').textContent = msgs.join(' ');
 });
 function usOpenForm(id) {
-  const x = id ? usdtBook().find(b => b.id === id) : null, sell = (x ? x.side : usTab) === 'sell', text = n => n ? fmt(n) : '';
+  const x = id ? usdtBook().find(b => b.id === id) : null, side = x ? x.side : usTab, sell = side !== 'buy', coin = side === 'coin', text = n => n ? fmt(n, coin ? 8 : 2) : '';
+  $('usForm').dataset.coin = coin ? '1' : '';
+  $('usCoinF').hidden = !coin; $('usCoin').value = x?.coin || '';
+  $('usRateLabel').textContent = coin ? 'Giá bán (VNĐ cho 1 coin)' : 'Tỷ giá (VNĐ cho 1 USDT)';
   usId = x ? x.id : null; usFrom = x && !x.vnd ? 'usdt' : 'vnd';
-  $('usFormTitle').textContent = (x ? 'Sửa lệnh ' : 'Thêm lệnh ') + (sell ? 'bán USDT' : 'mua USDT');
+  $('usFormTitle').textContent = (x ? 'Sửa lệnh ' : 'Thêm lệnh ') + (coin ? 'bán coin ra VNĐ' : sell ? 'bán USDT' : 'mua USDT');
   $('usFormTitle').dataset.side = sell ? 'sell' : 'buy';
   $('usTime').value = x?.time ? x.time.slice(0, 16) : localTime();
   $('usRate').value = text(x?.rate);
   $('usMoney').value = x && x.rate ? fmt(usVnd(x), 0) : (x?.vnd ? fmt(x.vnd, 0) : '');
   $('usUsdt').value = text(x?.usdt);
   $('usMoneyLabel').textContent = sell ? 'Số tiền VNĐ nhận được' : 'Số tiền VNĐ đã trả';
-  $('usUsdtLabel').textContent = sell ? 'Số USDT đã bán' : 'Số USDT đã mua';
+  $('usUsdtLabel').textContent = coin ? 'Số coin đã bán' : sell ? 'Số USDT đã bán' : 'Số USDT đã mua';
   $('usNoteIn').value = x?.note || '';
   $('usNoteIn').placeholder = sell ? 'Ví dụ: bán cho anh B' : 'Ví dụ: mua hộ anh A';
   $('usPicLabel').firstChild.textContent = sell ? 'Ảnh chứng từ bán ' : 'Ảnh chứng từ mua ';
-  $('usHelp').textContent = sell ? 'Lệnh bán chỉ để lưu tra cứu, không đổi vốn hay lời/lỗ.' : 'Lệnh ghi ở đây không tính vào vốn (có thể là mua hộ người khác). Muốn tính vào vốn thì dùng mục Nhập vốn.';
+  $('usHelp').textContent = coin ? 'Lệnh bán coin ra VNĐ chỉ để lưu tra cứu và tính thuế TNCN 0,1%, không đổi vốn hay lời/lỗ.' : sell ? 'Lệnh bán chỉ để lưu tra cứu, không đổi vốn hay lời/lỗ.' : 'Lệnh ghi ở đây không tính vào vốn (có thể là mua hộ người khác). Muốn tính vào vốn thì dùng mục Nhập vốn.';
   $('usError').textContent = '';
   usPics = x?.pics ? [...x.pics] : []; renderUsPics();
   const box = $('usForm'), look = getComputedStyle(panels[current]);
@@ -5408,11 +5420,11 @@ $('usNo').onclick = usCloseForm;
 $('usForm').addEventListener('cancel', e => { e.preventDefault(); usCloseForm(); });
 $('usYes').onclick = () => {
   if (usClosing || usBusy) return;
-  const sell = $('usForm').dataset.sell === '1', rate = usVal('usRate'), usdt = usVal('usUsdt'), money = usVal('usMoney');
-  const error = !(usdt > 0) ? 'Nhập số USDT lớn hơn 0 (hoặc nhập tỷ giá và số tiền VNĐ).' : rate < 0 ? 'Tỷ giá không hợp lệ.' : '';
+  const sell = $('usForm').dataset.sell === '1', isCoin = !!$('usForm').dataset.coin, coinName = $('usCoin').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12), rate = usVal('usRate'), usdt = usVal('usUsdt'), money = usVal('usMoney');
+  const error = isCoin && !coinName ? 'Nhập tên coin.' : !(usdt > 0) ? (isCoin ? 'Nhập số coin lớn hơn 0 (hoặc nhập giá bán và số tiền VNĐ).' : 'Nhập số USDT lớn hơn 0 (hoặc nhập tỷ giá và số tiền VNĐ).') : rate < 0 ? 'Tỷ giá không hợp lệ.' : '';
   if (error) { $('usError').textContent = error; return; }
   const time = $('usTime').value, note = $('usNoteIn').value.trim().slice(0, 200);
-  const entry = { id: usId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), side: sell ? 'sell' : 'buy', time: time || '', usdt, rate: rate > 0 ? rate : 0,
+  const entry = { id: usId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), side: isCoin ? 'coin' : sell ? 'sell' : 'buy', ...(isCoin ? { coin: coinName } : {}), time: time || '', usdt, rate: rate > 0 ? rate : 0,
     ...(money > 0 && rate > 0 && usFrom === 'vnd' ? { vnd: Math.round(money) } : {}), ...(note ? { note } : {}), ...(usPics.length ? { pics: usPics } : {}) };
   const list = usdtBook(), next = usId ? list.map(b => b.id === usId ? entry : b) : [...list, entry];
   if (!usSave(next)) { $('usError').textContent = 'Không lưu được. Có thể ảnh quá nặng hoặc bộ nhớ đầy: thử bớt ảnh.'; return; }
@@ -5423,7 +5435,7 @@ $('usYes').onclick = () => {
 function usAsk(id) {
   const x = usdtBook().find(b => b.id === id);
   if (!x) return;
-  ask('Xoá lệnh này?', [[x.side === 'sell' ? 'Bán USDT' : 'Mua USDT', fmt(x.usdt) + ' USDT'], ['Thời gian', x.time ? showTime(x.time) : 'Chưa ghi'], ['Số ảnh', String(x.pics?.length || 0)]],
+  ask('Xoá lệnh này?', [[x.side === 'coin' ? 'Bán ' + x.coin : x.side === 'sell' ? 'Bán USDT' : 'Mua USDT', usQ(x) + ' ' + usU(x)], ['Thời gian', x.time ? showTime(x.time) : 'Chưa ghi'], ['Số ảnh', String(x.pics?.length || 0)]],
     'Xoá rồi không khôi phục được.', 'Xoá', 'danger', () => { usSave(usdtBook().filter(b => b.id !== id)); toast('Đã xoá lệnh'); });
 }
 renderUsdt();
