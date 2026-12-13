@@ -1074,9 +1074,21 @@ x-coin{display:inline}
 @media (max-width:359px){#repSeg button{font-size:13px;white-space:nowrap}#repSeg.five button{font-size:11px}}
 #report .dlg-actions{margin-top:10px;grid-template-columns:1fr 1.7fr}
 
+.sizewrap{margin:10px 0 2px}
+.sizebtn{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);font:700 12.5px inherit;font-family:inherit;padding:4px 2px;cursor:pointer}
+.sizebtn i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 Georgia,serif;font-style:italic;background:var(--blue-soft);color:var(--blue-deep);border:1px solid color-mix(in srgb,var(--blue) 35%,transparent)}
+.sizebtn[aria-expanded="true"] i{background:var(--blue);color:#fff}
+.sizebox{margin:6px 0 0;padding:8px 12px;border-radius:12px;background:var(--blue-soft);animation:rise .25s var(--ease)}
+.sizebox[hidden]{display:none}
+.sizebox div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:13px}
+.sizebox dt{color:var(--muted);font-weight:600}
+.sizebox dd{margin:0;font-weight:800;white-space:nowrap}
+.sizebox .sub dt{padding-left:10px}
+.sizebox .tot{border-top:1px dashed color-mix(in srgb,var(--blue) 30%,transparent);margin-top:4px;padding-top:6px}
 .ustabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;margin:12px 0 10px;border-radius:16px;background:var(--blue-soft)}
 .ustabs button{border:0;border-radius:12px;padding:10px 6px;font:700 15px inherit;font-family:inherit;color:var(--blue-deep);background:transparent;cursor:pointer;transition:background-color .25s,color .25s,box-shadow .25s}
 .ustabs button[aria-selected="true"]{background:var(--blue);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 45%,transparent)}
+#usRateLabel[data-auto]::after{content:" · tự tính";font-weight:600;font-size:12px;color:var(--muted)}
 #usTabCoin[aria-selected="true"]{background:#7C3AED;box-shadow:0 4px 12px rgba(124,58,237,.4)}
 @media (max-width:359px){.ustabs button{font-size:13.5px;padding:10px 2px}}
 #usTabSell[aria-selected="true"]{background:#C2410C;box-shadow:0 4px 12px rgba(194,65,12,.4)}
@@ -5261,6 +5273,23 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instal
 window.addEventListener('appinstalled', () => { installEvent = null; try { localStorage.setItem(DONE, '1'); } catch (e) {} $('install').hidden = $('installBox').hidden = true; clearTimeout(installTimer); toast('✓ Đã cài ứng dụng'); });
 offerInstall();
 
+// ---------- Dung lượng của từng mục (chấm "i" trong popup chi tiết) ----------
+const fmtBytes = n => n < 1024 ? Math.round(n) + ' B' : n < 1048576 ? (n / 1024).toFixed(1).replace('.', ',') + ' KB' : (n / 1048576).toFixed(2).replace('.', ',') + ' MB';
+const picBytes = u => { const i = typeof u === 'string' ? u.indexOf(',') : -1; return i < 0 ? 0 : Math.round((u.length - i - 1) * 0.75); };
+function sizeInfo(x) {
+  const { pics = [], ...rest } = x; delete rest.own;
+  const data = new Blob([JSON.stringify(rest)]).size, sizes = pics.map(picBytes), img = sizes.reduce((a, b) => a + b, 0);
+  const wrap = el('div', 'sizewrap'), btn = el('button', 'sizebtn'), box = el('dl', 'sizebox');
+  btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
+  btn.append(el('i', '', 'i'), 'Dung lượng');
+  box.hidden = true;
+  const line = (k, v, cls) => { const r = el('div', cls || ''); r.append(el('dt', '', k), el('dd', '', v)); box.append(r); };
+  line('Dữ liệu chữ và số', fmtBytes(data));
+  if (pics.length) { sizes.forEach((b, i) => line('Ảnh ' + (i + 1), fmtBytes(b), 'sub')); line(`Ảnh (${pics.length})`, fmtBytes(img)); }
+  line('Tổng cộng', fmtBytes(data + img), 'tot');
+  btn.onclick = () => { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', !box.hidden); };
+  wrap.append(btn, box); return wrap;
+}
 // ---------- Sổ USDT: lưu lệnh mua / bán USDT để tra cứu, không tính vào vốn ----------
 const USBOOK = 'linkdca.v1.usdtbook';
 const usEntryOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) && (x.side === 'buy' || x.side === 'sell' || (x.side === 'coin' && typeof x.coin === 'string' && x.coin.trim().length > 0 && x.coin.length <= 12))
@@ -5399,6 +5428,7 @@ function usViewOpen(x, sell) {
     });
     c.append(lab, t);
   }
+  c.append(sizeInfo(x));
   const acts = el('div', 'usacts'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
   edit.type = del.type = 'button';
   if (x.own) { edit.onclick = () => usViewClose(() => usOpenForm(x.id)); del.onclick = () => usViewClose(() => usAsk(x.id)); acts.append(edit, del); }
@@ -5429,9 +5459,19 @@ function usPreview() {
   const rate = usVal('usRate'), typed = usVal(usFrom === 'vnd' ? 'usMoney' : 'usUsdt'), other = $(usFrom === 'vnd' ? 'usUsdt' : 'usMoney');
   other.value = rate > 0 && typed > 0 ? (usFrom === 'vnd' ? (usTab === 'coin' || $('usForm').dataset.coin ? fmt(Math.round(typed / rate * 1e8) / 1e8, 8) : fmt(cents(typed / rate))) : fmt(Math.round(typed * rate), 0)) : '';
 }
-$('usMoney').addEventListener('input', () => { usFrom = 'vnd'; usPreview(); });
-$('usUsdt').addEventListener('input', () => { usFrom = 'usdt'; usPreview(); });
-$('usRate').addEventListener('input', usPreview);
+// có VNĐ và số USDT (coin) thì tự tính tỷ giá; gõ tỷ giá tay thì tính ngược như cũ
+let usRateAuto = true;
+function usSync() {
+  if (usRateAuto || !(usVal('usRate') > 0)) {
+    const m = parseNum($('usMoney').value, true), u = parseNum($('usUsdt').value, true);
+    if (m > 0 && u > 0) { const r = m / u; $('usRate').value = fmt(Math.round(r * 100) / 100, 2); usRateAuto = true; $('usRateLabel').dataset.auto = '1'; return; }
+    if (usRateAuto) { $('usRate').value = ''; return; }
+  }
+  usPreview();
+}
+$('usMoney').addEventListener('input', () => { usFrom = 'vnd'; usSync(); });
+$('usUsdt').addEventListener('input', () => { usFrom = 'usdt'; usSync(); });
+$('usRate').addEventListener('input', () => { usRateAuto = false; delete $('usRateLabel').dataset.auto; usPreview(); });
 function renderUsPics() {
   $('usPics').replaceChildren(...usPics.map((u, n) => {
     const box = el('div', 'pic'), im = el('img'), x = el('button', '', '×');
@@ -5466,7 +5506,7 @@ function usOpenForm(id) {
   $('usFormTitle').textContent = (x ? 'Sửa lệnh ' : 'Thêm lệnh ') + (coin ? 'bán coin ra VNĐ' : sell ? 'bán USDT' : 'mua USDT');
   $('usFormTitle').dataset.side = sell ? 'sell' : 'buy';
   $('usTime').value = x?.time ? x.time.slice(0, 16) : localTime();
-  $('usRate').value = text(x?.rate);
+  $('usRate').value = text(x?.rate); usRateAuto = !x?.rate; delete $('usRateLabel').dataset.auto;
   $('usMoney').value = x && x.rate ? fmt(usVnd(x), 0) : (x?.vnd ? fmt(x.vnd, 0) : '');
   $('usUsdt').value = text(x?.usdt);
   $('usMoneyLabel').textContent = sell ? 'Số tiền VNĐ nhận được' : 'Số tiền VNĐ đã trả';
@@ -5499,7 +5539,7 @@ $('usYes').onclick = () => {
   if (error) { $('usError').textContent = error; return; }
   const time = $('usTime').value, note = $('usNoteIn').value.trim().slice(0, 200);
   const entry = { id: usId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), side: isCoin ? 'coin' : sell ? 'sell' : 'buy', ...(isCoin ? { coin: coinName } : {}), time: time || '', usdt, rate: rate > 0 ? rate : 0,
-    ...(money > 0 && rate > 0 && usFrom === 'vnd' ? { vnd: Math.round(money) } : {}), ...(note ? { note } : {}), ...(usPics.length ? { pics: usPics } : {}) };
+    ...(money > 0 && rate > 0 ? { vnd: Math.round(money) } : {}), ...(note ? { note } : {}), ...(usPics.length ? { pics: usPics } : {}) };
   const list = usdtBook(), next = usId ? list.map(b => b.id === usId ? entry : b) : [...list, entry];
   if (!usSave(next)) { $('usError').textContent = 'Không lưu được. Có thể ảnh quá nặng hoặc bộ nhớ đầy: thử bớt ảnh.'; return; }
   usTab = entry.side; usOpen = true; renderUsdt();
@@ -5715,6 +5755,7 @@ function exViewOpen(x) {
     });
     c.append(lab, th);
   }
+  c.append(sizeInfo(x));
   const acts = el('div', 'usacts'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
   edit.type = del.type = 'button';
   edit.onclick = () => exViewClose(() => exOpenForm(x.id)); del.onclick = () => exViewClose(() => exAsk(x.id));
@@ -5915,6 +5956,7 @@ function nwViewOpen(x) {
     x.pics.forEach((u, i) => { const b = el('button'), im = el('img'); b.type = 'button'; im.src = u; im.alt = 'Ảnh ' + (i + 1); b.append(im); b.onclick = () => openViewer(x.pics, i); g.append(b); });
     c.append(g);
   }
+  c.append(sizeInfo(x));
   const acts = el('div', 'usacts'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
   edit.type = del.type = 'button';
   edit.onclick = () => nwViewClose(() => nwOpenForm(x.id)); del.onclick = () => nwViewClose(() => nwAsk(x.id));
