@@ -1097,6 +1097,11 @@ x-coin{display:inline}
 .usebar i.img{background:#EA4D4D}.usebar i.txt{background:#F0923F}.uselegend i.free{background:#34C98B}
 .uselegend i{width:7px;height:7px;border-radius:50%;flex:none}
 .bgsize{margin:10px 0 12px;padding:9px 12px 8px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.bgsize [data-bk]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bgsize .usetrack{height:12px}
+.bgsize .usetrack i{transition:filter .15s}
+.bgsize .usetrack i:active,.bgsize .uselegend span:active{filter:brightness(1.2);transform:scale(.97)}
+.bgsize .uselegend span{padding:4px 0}
 .bgsize .usehead{font-size:12px}
 .bgsize .usetrack{background:color-mix(in srgb,var(--ink) 14%,transparent)}
 .bgsize .uselegend{justify-content:flex-start;gap:6px 16px;font-size:12px}
@@ -1104,6 +1109,17 @@ x-coin{display:inline}
 .bgsize .uselegend i{width:9px;height:9px}
 .bgsize .uselegend i{width:7px;height:7px}
 .bgsize .uselegend span{gap:3px}
+.preview.pvbox{--pv:#0EA5E9;margin-bottom:10px;background:color-mix(in srgb,var(--pv) 13%,transparent);border:1.5px solid color-mix(in srgb,var(--pv) 50%,transparent)}
+.preview.pvbox span{color:color-mix(in srgb,var(--pv) 78%,var(--ink))}
+.preview.pvbox div+div{border-top-color:color-mix(in srgb,var(--pv) 28%,transparent)}
+.preview.pvbox b:not([class]){color:var(--ink)}
+.preview.pvbox span{white-space:nowrap}
+@media (max-width:350px){.preview.pvbox div{font-size:14px}.preview.pvbox b{font-size:14px}}
+.pv-sell{--pv:#0EA5E9!important}.pv-rest{--pv:#10B981!important}.pv-hold{--pv:#8B5CF6!important}
+:root[data-theme="dark"] .preview.pvbox{background:color-mix(in srgb,var(--pv) 18%,transparent)}
+:root[data-theme="dark"] .preview.pvbox span{color:color-mix(in srgb,var(--pv) 62%,#fff)}
+:root[data-theme="dark"] .preview.pvbox b:not([class]){color:#fff}
+:root[data-theme="dark"] .preview.pvbox div+div{border-top-color:color-mix(in srgb,var(--pv) 35%,transparent)}
 .ustabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;margin:12px 0 10px;border-radius:16px;background:var(--blue-soft)}
 .ustabs button{border:0;border-radius:12px;padding:10px 6px;font:700 15px inherit;font-family:inherit;color:var(--blue-deep);background:transparent;cursor:pointer;transition:background-color .25s,color .25s,box-shadow .25s}
 .ustabs button[aria-selected="true"]{background:var(--blue);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 45%,transparent)}
@@ -1662,13 +1678,20 @@ x-coin{display:inline}
             <input id="sellQty" inputmode="decimal" placeholder="Ví dụ 50">
           </div>
           <p class="meta field" id="modeAll" hidden></p>
-          <div class="preview" aria-live="polite">
+          <div class="preview pvbox pv-sell" aria-live="polite">
             <div><span>Số <x-coin>LINK</x-coin> bán</span><b id="sQty">—</b></div>
             <div><span>Giá mua trung bình</span><b id="sAvg">—</b></div>
             <div><span>Giá bán</span><b id="sPrice">—</b></div>
             <div><span>Tiền thu về</span><b id="sRev">—</b></div>
             <div><span>Lời / lỗ</span><b id="sPnl">—</b></div>
+          </div>
+          <div class="preview pvbox pv-rest" aria-live="polite">
             <div><span>Còn lại</span><b id="sRest">—</b></div>
+            <div><span>Giá TB còn lại</span><b id="sRestAvg">—</b></div>
+          </div>
+          <div class="preview pvbox pv-hold" aria-live="polite">
+            <div><span>Tổng giữ</span><b id="sHold">—</b></div>
+            <div><span>Giá TB tất cả lệnh</span><b id="sHoldAvg">—</b></div>
           </div>
           <p class="error" id="sellError" role="alert"></p>
           <button class="btn amber" id="sellBtn" type="button">Bán</button>
@@ -2110,16 +2133,21 @@ function bookBar() {
   const box = document.getElementById('bgSize');
   if (!box) return;
   let old = []; try { for (const p of reg.list) old.push(...(Store.load(p.coin).old || [])); } catch (e) {}
-  const rows = [['Mới', '#3B82F6', bookBytes(deposits)], ['Cũ', '#F59E0B', bookBytes(old)], ['USDT', '#10B981', bookBytes(usdtBook())], ['Sàn', '#8B5CF6', bookBytes(exBook())]];
+  const rows = [['Mới', '#3B82F6', bookBytes(deposits), 'new'], ['Cũ', '#F59E0B', bookBytes(old), 'old'], ['USDT', '#10B981', bookBytes(usdtBook()), 'usdt'], ['Sàn', '#8B5CF6', bookBytes(exBook()), 'ex']];
   const total = rows.reduce((a, r) => a + r[2], 0), mb = n => n < 1048576 ? (n / 1024).toFixed(1).replace('.', ',') + ' KB' : (n / 1048576).toFixed(2).replace('.', ',') + ' MB';
   const head = el('div', 'usehead'), track = el('div', 'usetrack'), leg = el('div', 'uselegend');
   
-  for (const [name, color, n] of rows) {
-    if (n) { const i = el('i'); i.style.width = Math.max(n / total * 100, 2) + '%'; i.style.background = color; track.append(i); }
-    const sp = el('span'), dot = el('i'); dot.style.background = color; sp.append(dot, name); leg.append(sp);
+  for (const [name, color, n, key] of rows) {
+    if (n) { const i = el('i'); i.dataset.bk = key; i.setAttribute('role', 'button'); i.setAttribute('aria-label', 'Mở sổ ' + name); i.style.width = Math.max(n / total * 100, 2) + '%'; i.style.background = color; track.append(i); }
+    const sp = el('span'), dot = el('i'); dot.style.background = color; sp.dataset.bk = key; sp.setAttribute('role', 'button'); sp.tabIndex = 0; sp.setAttribute('aria-label', 'Mở sổ ' + name); sp.append(dot, name); leg.append(sp);
   }
   box.title = rows.map(r => r[0] + ' ' + mb(r[2])).join(' · ');
   box.replaceChildren(track, leg);
+  if (!box.dataset.bound) {
+    box.dataset.bound = '1';
+    box.addEventListener('click', e => { const t = e.target.closest('[data-bk]'); if (t && window.openBook) window.openBook(t.dataset.bk); });
+    box.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const t = e.target.closest('[data-bk]'); if (t && window.openBook) { e.preventDefault(); window.openBook(t.dataset.bk); } });
+  }
 }
 function imgUsage() {
   try { bookBar(); } catch (e) {}
@@ -3780,6 +3808,12 @@ function sellPreview() {
   $('sPnl').textContent = priced ? signed(pnl) + pct(pnl, cost) : '—';
   $('sPnl').className = priced ? tone(pnl) : '';
   $('sRest').textContent = has ? fmtQty(p.rest) + ' ' + coin : '—';
+  // tất cả lệnh đang giữ + phần còn lại sau khi bán (tính lại theo các lệnh đã chọn)
+  const open = openLots(replay(data).lots), hold = totals(open);
+  const restAvg = !has || p.rest <= qtyEps(hold.qty) ? null : p.mode === 'select' ? totals(open.filter(l => !picked.has(l.id))).avg : hold.avg;
+  $('sRestAvg').textContent = restAvg ? fmtPrice(restAvg) : '—';
+  $('sHold').textContent = hold.qty > 0 ? fmtQty(hold.qty) + ' ' + coin : '—';
+  $('sHoldAvg').textContent = hold.qty > 0 && hold.avg ? fmtPrice(hold.avg) : '—';
 }
 
 // ---------- Lời / Lỗ ----------
@@ -5932,6 +5966,11 @@ renderEx();
     }
   };
   $('bgBar').addEventListener('click', e => { if (e.target.closest('button')) return; $('bgToggle').click(); });
+  window.openBook = t => {
+    if (!info[t]) return;
+    if (shown) pick(t); else { tab = t; paint(); try { localStorage.setItem(KEY, t); } catch (e) {} $('bgToggle').click(); }
+    setTimeout(() => group.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }), 60);
+  };
   paint();
 })();
 
