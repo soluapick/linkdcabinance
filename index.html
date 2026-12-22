@@ -4454,7 +4454,7 @@ const sgn = n => n > 0.005 ? 'up' : n < -0.005 ? 'dn' : '';
 let oldMerge = false;
 try { oldMerge = localStorage.getItem('linkdca.v1.oldMerge') === '1'; } catch (e) {}
 // các lệnh còn giữ của SỔ MỚI (tab Mua/Bán) tính chung vào sổ cũ khi ô tích được bật
-const newHeld = (d = data, c = coin) => openLots(replay(d, c).lots).map(l => ({ id: l.id, qty: l.qty, price: l.price, cost: l.cost, src: 'new' }));
+const newHeld = (d = data, c = coin) => openLots(replay(d, c).lots).map(l => ({ id: l.id, qty: l.qty, price: l.price, cost: l.cost, time: l.time, note: l.note, fromSale: l.fromSale, fromProfit: l.fromProfit, src: 'new' }));
 function oldMix(d = data, c = coin, merged = oldMerge) {
   const olds = (Array.isArray(d.old) ? d.old : []).filter(x => x && typeof x.id === 'string' && x.qty > 0 && x.price > 0).map(x => ({ ...x, cost: x.qty * x.price, src: 'old' }));
   const news = merged ? newHeld(d, c) : [];
@@ -4480,10 +4480,9 @@ function renderOld() {
     row.dataset.id = x.id;
     if (x.src === 'new') first.append(el('small', 'tag', 'SỔ MỚI'));
     row.append(first, el('td', '', fmtPrice(x.price)), el('td', '', fmt(x.cost)), el('td', now ? sgn(g) : '', now ? signed(g).replace(' USDT', '') : '—'));
-    if (x.src === 'new') return row;
     row.className = 'dpr'; row.tabIndex = 0; row.setAttribute('role', 'button');
-    row.setAttribute('aria-label', `Xem lệnh cũ ${fmtQty(x.qty)} ${coin}`);
-    if (x.time || x.note) first.append(el('small', 'dpc', x.time ? new Date(x.time).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '📝'));
+    row.setAttribute('aria-label', `Xem lệnh ${x.src === 'new' ? 'sổ mới' : 'cũ'} ${fmtQty(x.qty)} ${coin}`);
+    if (x.time || x.note || x.src === 'new') first.append(el('small', 'dpc', x.time ? new Date(x.time).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' }) : x.note ? '📝' : 'ⓘ'));
     row.onclick = () => oldViewOpen(x);
     row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); oldViewOpen(x); } };
     return row;
@@ -4538,14 +4537,14 @@ function oldViewClose(after) {
 function oldViewOpen(x) {
   let box = $('oldView');
   if (!box) {
-    box = el('dialog'); box.id = 'oldView'; box.setAttribute('aria-label', 'Chi tiết lệnh cũ');
+    box = el('dialog'); box.id = 'oldView'; box.setAttribute('aria-label', 'Chi tiết lệnh');
     box.addEventListener('cancel', e => { e.preventDefault(); oldViewClose(); });
     box.addEventListener('click', e => { if (e.target === box) oldViewClose(); });
     document.body.append(box);
   }
   const now = livePrice || 0, g = x.qty * now - x.cost, pct = x.cost ? g / x.cost * 100 : 0;
   const c = el('div', 'usitem usfull'), head = el('div', 'ushead');
-  head.append(el('span', 'usbadge', 'Lệnh sổ cũ · ' + coin)); c.append(head);
+  head.append(el('span', 'usbadge', (x.src === 'new' ? (x.fromProfit ? 'Lệnh sổ mới · từ lời · ' : x.fromSale ? 'Lệnh sổ mới · gộp · ' : 'Lệnh sổ mới · ') : 'Lệnh sổ cũ · ') + coin)); c.append(head);
   const big = el('div', 'usbig', fmtQty(x.qty)); big.append(el('em', '', coin)); c.append(big);
   const info = el('dl', 'usinfo'), line = (k, v, t, cls) => { const r = el('div', t), dd = el('dd', cls || '', v); r.append(el('dt', '', k), dd); info.append(r); };
   if (x.time) line('Thời gian', showTime(x.time), 'tm');
@@ -4560,7 +4559,7 @@ function oldViewOpen(x) {
   del.onclick = () => oldViewClose(() => askOld(x.id));
   acts.append(edit, del);
   const close = el('button', 'btn usclose', 'Đóng'); close.type = 'button'; close.onclick = () => oldViewClose();
-  c.append(acts); box.replaceChildren(c, close);
+  if (x.src === 'new') { const hint = el('div', 'usnote'); hint.append(el('small', '', 'Sửa / xoá'), 'Vào tab Mua / Bán để sửa lệnh này.'); c.append(hint); } else c.append(acts); box.replaceChildren(c, close);
   const look = getComputedStyle(panels[current]);
   ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
   clearTimeout(oldViewClosing); oldViewClosing = null; box.classList.remove('closing');
@@ -6582,9 +6581,11 @@ function askRestore(text) {
     }
     saveReg();
     if (b.deposits.length) setDeposits(b.deposits);
-    if (b.usdtbook) usSave(b.usdtbook);
-    if (b.exbook) exSave(b.exbook);
-    if (b.newsbook) nwSave(b.newsbook);
+    const fails = [];
+    if (b.usdtbook) { if (usSave(b.usdtbook) === false) fails.push('Sổ USDT'); else usOpen = true; renderUsdt(); }
+    if (b.exbook) { if (exSave(b.exbook) === false) fails.push('Sổ sàn'); else exOpen = true; renderEx(); }
+    if (b.newsbook) { if (nwSave(b.newsbook) === false) fails.push('Tin'); else if (typeof nwOpen !== 'undefined') nwOpen = true; try { renderNw(); } catch (e) {} }
+    if (b.exbook && exBook().length < b.exbook.length && !fails.includes('Sổ sàn')) fails.push('Sổ sàn (thiếu ' + (b.exbook.length - exBook().length) + ')');
     if (b.extra) {
       for (const [k, v] of Object.entries(b.extra)) { try { localStorage.setItem(k, v); } catch (e) {} }
       alerts = loadAlerts();
@@ -6592,7 +6593,7 @@ function askRestore(text) {
       try { listAlerts(); } catch (e) {}
     }
     openPair(coin);
-    toast(Store.blocked ? 'Đã khôi phục tạm: khung này không cho lưu vào máy' : '✓ Đã khôi phục dữ liệu');
+    toast(fails.length ? 'Không lưu được: ' + fails.join(', ') + '. Thử bớt ảnh hoặc giải phóng bộ nhớ' : Store.blocked ? 'Đã khôi phục tạm: khung này không cho lưu vào máy' : '✓ Đã khôi phục dữ liệu');
   });
 }
 $('rsFileBtn').onclick = () => $('rsFile').click();
