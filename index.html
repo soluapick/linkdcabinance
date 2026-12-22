@@ -317,6 +317,7 @@ dialog.closing::backdrop{animation:fade .22s ease-in reverse forwards}
 .dlg-warn:empty{display:none}
 @keyframes sheetUp{from{transform:translateY(100%)}}
 @keyframes sheetDown{to{transform:translateY(100%)}}
+@keyframes popOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(16px) scale(.96)}}
 @keyframes fade{from{opacity:0}}
 
 /* ---- Dấu tích khi lưu ---- */
@@ -628,7 +629,6 @@ x-coin{display:inline}
 #usForm{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:18px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #usForm::before{display:none}
 #usForm[open]{animation:rise .3s var(--ease)}
-#usForm.closing{animation:sheetDown .22s ease-in forwards}
 #usForm h3{font-size:21px}
 #usError:empty{display:none}
 #oldForm[open]{animation:rise .3s var(--ease)}
@@ -641,7 +641,6 @@ x-coin{display:inline}
 #buyDlg{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:18px;max-height:calc(100dvh - 24px);overflow-y:auto}
 #buyDlg::before{display:none}
 #buyDlg[open]{animation:rise .3s var(--ease)}
-#buyDlg.closing{animation:sheetDown .22s ease-in forwards}
 #buyDlg h3{font-size:21px;margin-bottom:10px}
 #buyDlg #cancel{display:none}
 #buyDlg #form{border:0;padding:0;background:none;box-shadow:none;margin:0}
@@ -1000,6 +999,20 @@ x-coin{display:inline}
 .book td small{display:block;font-size:.88em;font-weight:600;color:var(--muted)}
 .book tr.acts td{padding-top:2px;padding-bottom:9px;border-bottom:1px solid var(--line)}
 .book tbody tr:last-child td{border-bottom:0}
+#depRows tr.dpr{cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#depRows tr.dpr:focus,#depRows tr.dpr:focus-visible{outline:0;box-shadow:none}
+#depRows tr.dpr td{padding-top:12px;padding-bottom:12px;border-bottom:0;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--line) 85%,transparent);transition:background-color .22s var(--ease)}
+#depRows tr.dpr:active td{background:var(--blue-soft);box-shadow:none;transition-duration:.06s}
+#depRows tr.dpr:last-child td{box-shadow:none}
+#depRows tr.dpr td small.dpc{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;background:var(--blue-soft);color:var(--blue);letter-spacing:.01em}
+#depRows tr.dpr td small.dpc+small{display:none}
+#oldRows tr.dpr{cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#oldRows tr.dpr:focus,#oldRows tr.dpr:focus-visible{outline:0;box-shadow:none}
+#oldRows tr.dpr td{padding-top:12px;padding-bottom:12px;border-bottom:0;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--line) 85%,transparent);transition:background-color .22s var(--ease)}
+#oldRows tr.dpr:active td{background:var(--blue-soft);box-shadow:none;transition-duration:.06s}
+#oldRows tr.dpr:last-child td{box-shadow:none}
+#oldRows tr.dpr td small.dpc{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;background:var(--blue-soft);color:var(--blue);letter-spacing:.01em}
+#oldRows tr.dpr td small.dpc+small{display:none}
 .book tr.acts button{min-width:64px;height:36px;margin-left:8px;border:0;border-radius:10px;background:var(--blue-soft);color:var(--blue);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .book tr.acts button.del{background:#FDECEA;color:#B3261E}
 :root[data-theme="dark"] .book tr.acts button.del{background:#3A1D22;color:#FF9A92}
@@ -1075,8 +1088,9 @@ x-coin{display:inline}
 #report .dlg-actions{margin-top:10px;grid-template-columns:1fr 1.7fr}
 
 .sizewrap{margin:10px 0 2px}
-.sizebtn{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);font:700 12.5px inherit;font-family:inherit;padding:4px 2px;cursor:pointer}
-.sizebtn i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 Georgia,serif;font-style:italic;background:var(--blue-soft);color:var(--blue-deep);border:1px solid color-mix(in srgb,var(--blue) 35%,transparent)}
+.sizebtn{outline:0;box-shadow:none;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);font:700 12.5px inherit;font-family:inherit;padding:4px 2px;cursor:pointer}
+.sizebtn:focus,.sizebtn:focus-visible,.sizebtn:active{outline:0;box-shadow:none;background:transparent}
+.sizebtn i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 Georgia,serif;font-style:italic;background:var(--blue-soft);color:var(--blue-deep);border:0}
 .sizebtn[aria-expanded="true"] i{background:var(--blue);color:#fff}
 .sizebox{margin:6px 0 0;padding:8px 12px;border-radius:12px;background:var(--blue-soft);animation:rise .25s var(--ease)}
 .sizebox[hidden]{display:none}
@@ -1187,13 +1201,12 @@ x-coin{display:inline}
 .usmini .umr{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
 .usmini .umc{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--blue-deep);background:var(--blue-soft);border-radius:99px;padding:2px 7px}
 .usmini .umg{flex:0 0 auto;color:var(--muted);font-size:18px;line-height:1}
-#usView,#exView{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
-#usView::before,#exView::before{display:none}
-#usView[open],#exView[open]{animation:rise .3s var(--ease)}
-#usView.closing,#exView.closing{animation:sheetDown .22s ease-in forwards}
-#usView .usitem,#exView .usitem{margin:0;border:0;padding:0;animation:none;background:transparent}
-#usView .usthumbs button,#exView .usthumbs button{width:72px;height:72px}
-#usView .usclose,#exView .usclose{width:100%;margin-top:12px}
+#usView,#exView,#depView,#oldView{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+#usView::before,#exView::before,#depView::before,#oldView::before{display:none}
+#usView[open],#exView[open],#depView[open],#oldView[open]{animation:rise .3s var(--ease)}
+#usView .usitem,#exView .usitem,#depView .usitem,#oldView .usitem{margin:0;border:0;padding:0;animation:none;background:transparent}
+#usView .usthumbs button,#exView .usthumbs button,#depView .usthumbs button,#oldView .usthumbs button{width:72px;height:72px}
+#usView .usclose,#exView .usclose,#depView .usclose,#oldView .usclose{width:100%;margin-top:12px}
 
 .ussum div{position:relative;overflow:hidden}
 .ussum div small{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.01em}
@@ -1231,15 +1244,18 @@ x-coin{display:inline}
 .usmini .umd small{color:var(--c-date)}
 .usmini .uma:not(.sell){color:var(--c-usd)}
 .usmini .uma:not(.sell) em{color:var(--c-usd);opacity:.8}
-.usmini .umr{color:var(--c-vnd)}
-.usmini .umr small{color:var(--c-vnd);opacity:.8}
+.usmini .umr{color:var(--c-pic)}
+.usmini .umr small{color:var(--c-pic);opacity:.85}
 .usmini .umc{color:var(--c-pic);background:color-mix(in srgb,var(--c-pic) 16%,transparent)}
 .usfull .usbig:not(.sell){color:var(--c-usd)}
 .usfull .usbig:not(.sell) em{color:var(--c-usd);opacity:.8}
 .usinfo .tm dt::before,.usinfo .rt dt::before,.usinfo .vn dt::before,.usinfo .cp dt::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--c-date)}
 .usinfo .tm dd{color:var(--c-date)}
-.usinfo .rt dt::before,.usinfo .vn dt::before{background:var(--c-vnd)}
-.usinfo .rt dd,.usinfo .vn dd{color:var(--c-vnd)}
+.usinfo .vn dt::before{background:var(--c-vnd)}
+.usinfo .rt dt::before{background:var(--c-pic)}
+.usinfo .vn dd{color:var(--c-vnd)}
+.usinfo .rt dd{color:var(--c-pic)}
+.ussum div.k4 b{color:var(--c-pic)}
 .usinfo .cp dt::before{background:var(--muted)}
 .usfull .uslab{color:var(--c-pic)}
 .usfull .uslab::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--c-pic)}
@@ -1302,6 +1318,43 @@ x-coin{display:inline}
 .excgrid .exadd,.excgrid .exall{display:flex;align-items:center;gap:10px;border-radius:14px;padding:9px 12px;min-width:0}
 .excgrid .exadd{border:1.5px solid color-mix(in srgb,#10B981 45%,transparent);background:color-mix(in srgb,#10B981 11%,transparent)}
 .excgrid .exall{grid-column:1/-1;border:1.5px solid color-mix(in srgb,#8B5CF6 50%,transparent);background:color-mix(in srgb,#8B5CF6 13%,transparent)}
+.excgrid .exval{grid-column:1/-1;position:relative;overflow:hidden;border-radius:18px;padding:12px 14px 13px;border:1.5px solid color-mix(in srgb,#F59E0B 45%,transparent);background:linear-gradient(135deg,color-mix(in srgb,#F59E0B 17%,transparent),color-mix(in srgb,#F59E0B 6%,transparent));transition:box-shadow .3s var(--ease),border-color .3s var(--ease)}
+.excgrid .exval::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%)}
+.excgrid .exval.flash::after{animation:exshine .9s var(--ease)}
+@keyframes exshine{to{transform:translateX(120%)}}
+.excgrid .exval:focus-within{border-color:#F59E0B;box-shadow:0 0 0 4px color-mix(in srgb,#F59E0B 22%,transparent),0 8px 22px color-mix(in srgb,#F59E0B 20%,transparent)}
+.excgrid .exval .vt{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.excgrid .exval .vb{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#FBBF24,#D97706);box-shadow:0 4px 10px color-mix(in srgb,#D97706 40%,transparent)}
+.excgrid .exval .vt b{display:block;font-size:15px;font-weight:800;color:var(--ink)}
+.excgrid .exval .vt small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px}
+.excgrid .exval .vf{display:flex;align-items:center;gap:8px;height:50px;padding:0 10px 0 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);transition:border-color .25s var(--ease),transform .25s var(--ease)}
+.excgrid .exval .vf:focus-within{border-color:#F59E0B;transform:translateY(-1px)}
+.excgrid .exval .vf>span{flex:none;font-size:20px;font-weight:800;color:#D97706}
+.excgrid .exval .vf input{flex:1;min-width:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;color:var(--ink);font:800 22px inherit;font-family:inherit;font-variant-numeric:tabular-nums;outline:0;box-shadow:none;-webkit-appearance:none;appearance:none}
+.excgrid .exval .vf input::placeholder{color:var(--muted);font-weight:700;font-size:16px;opacity:.7}
+.excgrid .exval .vf em{flex:none;font-style:normal;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.excgrid .exval .vf button{flex:none;width:26px;height:26px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--muted);background:var(--blue-soft);cursor:pointer;transform:scale(0);opacity:0;transition:transform .2s var(--ease),opacity .2s var(--ease)}
+.excgrid .exval .vf.has button{transform:scale(1);opacity:1}
+.excgrid .exval .vf button:active{transform:scale(.88)}
+.excgrid .exval .vr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:12px;padding-top:11px;border-top:1px dashed color-mix(in srgb,#F59E0B 40%,transparent)}
+.excgrid .exval .vr label{display:block;font-size:12.5px;font-weight:700;color:var(--muted)}
+.excgrid .exval .vr label small{display:block;margin-top:2px;font-size:11.5px;font-weight:600;opacity:.85;white-space:nowrap}
+.excgrid .exval .vv{font-size:25px;font-weight:800;line-height:1.1;color:#D97706;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-block;transform-origin:right center}
+.excgrid .exval .vv.bump{animation:exbump .4s var(--ease)}
+@keyframes exbump{40%{transform:scale(1.08)}}
+.excgrid .exval .vv small{font-size:12px;font-weight:800;color:var(--muted)}
+:root[data-theme="dark"] .excgrid .exval .vv,:root[data-theme="dark"] .excgrid .exval .vf>span{color:#FBBF24}
+:root[data-theme="dark"] .excgrid .exval::after{background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.12) 50%,transparent 65%)}
+@media (max-width:350px){.excgrid .exval .vr{flex-direction:column;align-items:stretch;gap:4px}.excgrid .exval .vv{font-size:24px;text-align:right}.excgrid .exval .vf input{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.excgrid .exval::after,.excgrid .exval .vv.bump{animation:none}}
+.excgrid .exadd{cursor:pointer;transition:transform .15s var(--ease)}
+.excgrid .exadd:active{transform:scale(.97)}
+.excpop .crow.addrow{cursor:default}
+.excpop .crow.addrow:active{transform:none}
+.excpop .crow.addrow .q{color:var(--c-usd)}
+.excpop .crow.addrow .bar{background:color-mix(in srgb,var(--c-usd) 16%,transparent)}
+.excpop .crow.addrow .bar i{background:var(--c-usd)}
+.excpop .crow.addrow .nm small{white-space:normal}
 .excgrid .exadd span{color:#10B981}
 .excgrid .exall span{color:#8B5CF6;font-size:19px}
 :root[data-theme="dark"] .excgrid .exadd span{color:#34D399}
@@ -1426,7 +1479,6 @@ x-coin{display:inline}
 #nwForm{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:18px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #nwForm::before{display:none}
 #nwForm[open]{animation:rise .3s var(--ease)}
-#nwForm.closing{animation:sheetDown .22s ease-in forwards}
 /* tab Thông tin / Tin đã lưu */
 .mktabs{margin:0 0 12px}
 .bgtabs button[data-bk="mk"] i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19V9M10 19V5M16 19v-7M22 19H2'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(145deg,#60A5FA,#2563EB)}
@@ -1454,7 +1506,6 @@ x-coin{display:inline}
 #nwView{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #nwView::before{display:none}
 #nwView[open]{animation:rise .3s var(--ease)}
-#nwView.closing{animation:sheetDown .22s ease-in forwards}
 #nwView .usitem{margin:0;border:0;padding:0;animation:none;background:transparent}
 #nwView .usclose{width:100%;margin-top:12px}
 #nwView .poph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -1470,6 +1521,9 @@ x-coin{display:inline}
 .ussum b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
 .ussum .wide{grid-column:1/-1}
 .ussum p{grid-column:1/-1;margin:0;font-size:13px;color:var(--muted);font-weight:600}
+/* thoát mượt cho các hộp thoại nổi (đặt cuối để thắng [open]) */
+#usForm.closing,#buyDlg.closing,#depView.closing,#oldView.closing,#usView.closing,#exView.closing,#nwForm.closing,#nwView.closing,#p2pView.closing{animation:popOut .24s cubic-bezier(.4,0,.8,.6) forwards;will-change:transform,opacity}
+#usForm.closing::backdrop,#buyDlg.closing::backdrop,#depView.closing::backdrop,#oldView.closing::backdrop,#usView.closing::backdrop,#exView.closing::backdrop,#nwForm.closing::backdrop,#nwView.closing::backdrop,#p2pView.closing::backdrop{animation:fade .24s ease-out reverse forwards}
 </style>
 </head>
 <body>
@@ -1642,7 +1696,7 @@ x-coin{display:inline}
           <h2>Sao lưu &amp; khôi phục</h2>
           <div class="box">
             <p class="meta" id="bkLast"></p>
-            <p class="meta">File gồm dữ liệu của tất cả các cặp.</p>
+            <p class="meta">Gồm tất cả các cặp coin, Sổ mới, Sổ cũ, Sổ USDT (kể cả bán coin), Sổ sàn, vốn, tin đã lưu, thông báo giá, kế hoạch DCA và giá thực. Bản <b>.zip</b> kèm toàn bộ ảnh; bản .json chỉ có chữ và số.</p>
             <button class="btn" type="button" id="bkFileBtn">Tải file sao lưu</button>
             <button class="btn" type="button" id="bkZipBtn">Tải sao lưu .zip (kèm ảnh)</button>
             <h3>Khôi phục</h3>
@@ -2630,7 +2684,7 @@ function closeHeld() {
   const box = $('held');
   if (!box.open || heldClosing) return;
   box.classList.add('closing');
-  heldClosing = setTimeout(() => { heldClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  heldClosing = setTimeout(() => { heldClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 $('ovCount').onclick = openHeld;
 // SỔ MỚI: bê form Mua coin vào popup, dùng chung toàn bộ xử lý
@@ -2652,7 +2706,7 @@ function closeBuy() {
     buyClosing = null; box.close(); box.classList.remove('closing');
     $('seg').before($('form'));
     resetForm();
-  }, calm() ? 0 : 220);
+  }, calm() ? 0 : 260);
 }
 
 // ---------- Kế hoạch DCA theo khoảng giá ----------
@@ -2999,7 +3053,7 @@ function mktClose() {
   const box = $('mktDlg');
   if (!box.open || mktClosing) return;
   box.classList.add('closing');
-  mktClosing = setTimeout(() => { mktClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  mktClosing = setTimeout(() => { mktClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 $('mktOpen').onclick = () => mktOpen(false);
 $('mktReload').onclick = () => mktOpen(true);
@@ -3090,7 +3144,7 @@ function newsClose() {
   const box = $('newsDlg');
   if (!box.open || newsClosing) return;
   box.classList.add('closing');
-  newsClosing = setTimeout(() => { newsClosing = null; box.close(); box.classList.remove('closing'); $('newsBody').replaceChildren(); }, calm() ? 0 : 220);
+  newsClosing = setTimeout(() => { newsClosing = null; box.close(); box.classList.remove('closing'); $('newsBody').replaceChildren(); }, calm() ? 0 : 260);
 }
 $('newsOpen').onclick = () => newsOpen(false);
 $('newsReload').onclick = () => newsOpen(true);
@@ -3323,7 +3377,7 @@ function simClose() {
   const box = $('simDlg');
   if (!box.open || simClosing) return;
   box.classList.add('closing');
-  simClosing = setTimeout(() => { simClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  simClosing = setTimeout(() => { simClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 $('simOpen').onclick = simOpen;
 $('simX').onclick = simClose;
@@ -3359,7 +3413,7 @@ function sigChartClose() {
     const back = scPrevTf && scPrevTf !== chart.tf ? $('tfs').querySelector(`[data-tf="${scPrevTf}"]`) : null;
     if (back) back.click(); else drawChart();
     requestAnimationFrame(() => drawChart());
-  }, calm() ? 0 : 220);
+  }, calm() ? 0 : 260);
 }
 function sigRender(res) {
   const ok = res.filter(r => !r.none);
@@ -3417,7 +3471,7 @@ function sigClose() {
   const box = $('sigDlg');
   if (!box.open || sigClosing) return;
   box.classList.add('closing');
-  sigClosing = setTimeout(() => { sigClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  sigClosing = setTimeout(() => { sigClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 function openDca() {
   const box = $('dcaDlg'), look = getComputedStyle(panels[current]);
@@ -3438,7 +3492,7 @@ function closeDca() {
   const box = $('dcaDlg');
   if (!box.open || dcaClosing) return;
   box.classList.add('closing');
-  dcaClosing = setTimeout(() => { dcaClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  dcaClosing = setTimeout(() => { dcaClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 $('dcaOpen').onclick = openDca;
 $('dcaClose').onclick = closeDca;
@@ -3461,7 +3515,7 @@ function refreshRecent() {
   if (ovShown === livePrice) return;
   const st = replay(data);
   ovShown = livePrice;
-  $('ovList').replaceChildren(...openLots([...st.lots].reverse().sort((a, b) => b.time.localeCompare(a.time))).slice(0, 5).map(l => card(l, false)));
+  $('ovList').replaceChildren(...openLots([...st.lots].reverse().sort((a, b) => b.time.localeCompare(a.time))).map(l => card(l, false)));
 }
 function render() {
   const state = replay(data);
@@ -3484,7 +3538,7 @@ function render() {
   $('ovEmpty').hidden = sorted.length > 0;
   $('buyEmpty').hidden = shown.length > 0;
   $('buyEmpty').textContent = showHistory ? 'Chưa có giao dịch nào.' : 'Không có lệnh đang giữ.';
-  ovShown = livePrice; $('ovList').replaceChildren(...sorted.slice(0, 5).map(l => card(l, false)));
+  ovShown = livePrice; $('ovList').replaceChildren(...sorted.map(l => card(l, false)));
   $('buyList').replaceChildren(...shown.map(l => card(l, true)));
   renderSell(state, sorted, t);
   fillPrice();
@@ -3684,7 +3738,7 @@ function closeSheet() {
   const box = $('confirm');
   if (!box.open || closing) return;
   box.classList.add('closing');
-  closing = setTimeout(() => { closing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  closing = setTimeout(() => { closing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 $('no').onclick = () => { onYes = null; closeSheet(); };
 // chạm vào vùng tối phía trên thì đóng, giống nút Quay lại
@@ -4252,29 +4306,67 @@ function renderDeposits() {
   $('depToggle').textContent = depOpen ? 'Ẩn sổ' : 'Mở sổ';
   $('depToggle').setAttribute('aria-expanded', depOpen);
   $('depList').hidden = $('depSum').hidden = $('depBody').hidden = !depOpen;
-  $('depRows').replaceChildren(...oldestFirst(deposits).flatMap(x => {
-    const row = el('tr'), acts = el('tr', 'acts'), when = el('td');
-    row.dataset.id = acts.dataset.id = x.id;
+  $('depRows').replaceChildren(...oldestFirst(deposits).map(x => {
+    const row = el('tr', 'dpr'), when = el('td');
+    row.dataset.id = x.id; row.tabIndex = 0; row.setAttribute('role', 'button');
     if (x.time) {
       const d = new Date(x.time);
       when.append(d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' }),
         el('small', '', d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })));
     } else when.textContent = 'Chưa ghi';
     row.append(when, el('td', '', fmt(x.usdt)), el('td', '', x.rate ? fmt(x.rate) : '—'), el('td', '', x.rate ? fmt(depositVnd(x), 0) : '—'));
-    const box = el('td'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
-    box.colSpan = 4;
-    edit.type = del.type = 'button';
-    edit.onclick = () => openCapital(x.id);
-    del.onclick = () => askDeposit(x.id);
-    if (x.pics?.length) {
-      const pic = el('button', 'picbtn', `Ảnh (${x.pics.length})`);
-      pic.type = 'button'; pic.onclick = () => openViewer(x.pics, 0);
-      box.append(pic);
-    }
-    box.append(edit, del);
-    acts.append(box);
-    return [row, acts];
+    if (x.pics?.length) when.append(el('small', 'dpc', '📷 ' + x.pics.length));
+    row.setAttribute('aria-label', `Xem lệnh nhập vốn ${fmt(x.usdt)} USDT`);
+    row.onclick = () => depViewOpen(x);
+    row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); depViewOpen(x); } };
+    return row;
   }));
+}
+let depViewClosing = null;
+function depViewClose(after) {
+  const box = $('depView');
+  if (!box || !box.open || depViewClosing) return;
+  try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+  box.classList.add('closing');
+  depViewClosing = setTimeout(() => { depViewClosing = null; box.close(); box.classList.remove('closing'); try { document.activeElement && document.activeElement.blur(); } catch (e) {} if (after) after(); }, calm() ? 0 : 260);
+}
+function depViewOpen(x) {
+  let box = $('depView');
+  if (!box) {
+    box = el('dialog'); box.id = 'depView'; box.setAttribute('aria-label', 'Chi tiết lệnh nhập vốn');
+    box.addEventListener('cancel', e => { e.preventDefault(); depViewClose(); });
+    box.addEventListener('click', e => { if (e.target === box) depViewClose(); });
+    document.body.append(box);
+  }
+  const c = el('div', 'usitem usfull'), head = el('div', 'ushead');
+  head.append(el('span', 'usbadge cap', 'Lệnh nhập vốn')); c.append(head);
+  const big = el('div', 'usbig', '+' + fmt(x.usdt)); big.append(el('em', '', 'USDT')); c.append(big);
+  const info = el('dl', 'usinfo'), line = (k, v, t) => { const r = el('div', t); r.append(el('dt', '', k), el('dd', '', v)); info.append(r); };
+  line('Thời gian', x.time ? showTime(x.time) : 'Chưa ghi ngày', 'tm');
+  if (x.rate) { line('Tỷ giá', fmt(x.rate) + ' VNĐ / USDT', 'rt'); line('Tiền đã trả', fmt(depositVnd(x), 0) + ' VNĐ', 'vn'); }
+  else line('Tỷ giá', 'Chưa có', 'rt');
+  c.append(info);
+  if (x.note) { const n = el('div', 'usnote'); n.append(el('small', '', 'Ghi chú'), x.note); c.append(n); }
+  if (x.pics?.length) {
+    const lab = el('div', 'uslab', `Ảnh (${x.pics.length})`), t = el('div', 'usthumbs');
+    x.pics.forEach((u, i) => {
+      const b = el('button'), im = el('img'); b.type = 'button'; im.src = u; im.alt = 'Ảnh ' + (i + 1); b.append(im);
+      b.onclick = () => openViewer(x.pics, i); t.append(b);
+    });
+    c.append(lab, t);
+  }
+  c.append(sizeInfo(x));
+  const acts = el('div', 'usacts'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
+  edit.type = del.type = 'button';
+  edit.onclick = () => depViewClose(() => openCapital(x.id));
+  del.onclick = () => depViewClose(() => askDeposit(x.id));
+  acts.append(edit, del);
+  const close = el('button', 'btn usclose', 'Đóng'); close.type = 'button'; close.onclick = () => depViewClose();
+  c.append(acts); box.replaceChildren(c, close);
+  const look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(depViewClosing); depViewClosing = null; box.classList.remove('closing');
+  if (!box.open) box.showModal();
 }
 // mở sổ thì bung chiều cao ra, đóng sổ thì xếp lại rồi mới ẩn
 // bấm bất kỳ chỗ nào trên thanh sổ đều mở/đóng, trừ nút Thêm lệnh
@@ -4352,7 +4444,7 @@ function closeCapital() {
   document.activeElement.blur();
   if (!box.open || capClosing) return;
   box.classList.add('closing');
-  capClosing = setTimeout(() => { capClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  capClosing = setTimeout(() => { capClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 // ---------- Sổ vốn cũ: các lệnh mua trước đây của cặp đang xem ----------
 let oldOpen = false, oldId = null, oldClosing = null, oldShown = null;
@@ -4383,19 +4475,18 @@ function renderOld() {
   $('oldEmpty').textContent = mix.olds.length ? '' : `Chưa có lệnh cũ nào của ${coin}/USDT. Bấm "+ Thêm lệnh" để nhập số lượng và giá mua.`;
   $('oldList').hidden = !list.length;
   $('oldSum').hidden = !mix.olds.length;
-  $('oldRows').replaceChildren(...list.flatMap(x => {
+  $('oldRows').replaceChildren(...list.map(x => {
     const row = el('tr'), g = x.qty * now - x.cost, first = el('td', '', fmtQty(x.qty));
     row.dataset.id = x.id;
     if (x.src === 'new') first.append(el('small', 'tag', 'SỔ MỚI'));
     row.append(first, el('td', '', fmtPrice(x.price)), el('td', '', fmt(x.cost)), el('td', now ? sgn(g) : '', now ? signed(g).replace(' USDT', '') : '—'));
-    if (x.src === 'new') return [row];
-    const info = x.time || x.note ? el('tr', 'info') : null;
-    if (info) { const c = el('td'); c.colSpan = 4; c.append(el('small', 'when', [x.time ? showTime(x.time) : '', x.note || ''].filter(Boolean).join(' · '))); info.append(c); }
-    const acts = el('tr', 'acts'), box = el('td'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
-    acts.dataset.id = x.id; box.colSpan = 4; edit.type = del.type = 'button';
-    edit.onclick = () => openOld(x.id); del.onclick = () => askOld(x.id);
-    box.append(edit, del); acts.append(box);
-    return info ? [row, info, acts] : [row, acts];
+    if (x.src === 'new') return row;
+    row.className = 'dpr'; row.tabIndex = 0; row.setAttribute('role', 'button');
+    row.setAttribute('aria-label', `Xem lệnh cũ ${fmtQty(x.qty)} ${coin}`);
+    if (x.time || x.note) first.append(el('small', 'dpc', x.time ? new Date(x.time).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '📝'));
+    row.onclick = () => oldViewOpen(x);
+    row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); oldViewOpen(x); } };
+    return row;
   }));
   if (!mix.olds.length) return;
   const v = mix.qty * now, g = v - mix.cost, pct = mix.cost ? g / mix.cost * 100 : 0;
@@ -4436,6 +4527,45 @@ function oldPreview() {
   const q = oldNum('oldQtyIn'), p = oldNum('oldPriceIn');
   $('oldPreview').textContent = q > 0 && p > 0 ? `Vốn: ${fmt(q * p)} USDT` + (livePrice ? ` · so với giá hiện tại ${fmtPrice(livePrice)}: ${signed(q * (livePrice - p))}` : '') : 'Nhập số lượng và giá mua. Có thể thêm nhiều lệnh liên tiếp.';
 }
+let oldViewClosing = null;
+function oldViewClose(after) {
+  const box = $('oldView');
+  if (!box || !box.open || oldViewClosing) return;
+  try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+  box.classList.add('closing');
+  oldViewClosing = setTimeout(() => { oldViewClosing = null; box.close(); box.classList.remove('closing'); try { document.activeElement && document.activeElement.blur(); } catch (e) {} if (after) after(); }, calm() ? 0 : 260);
+}
+function oldViewOpen(x) {
+  let box = $('oldView');
+  if (!box) {
+    box = el('dialog'); box.id = 'oldView'; box.setAttribute('aria-label', 'Chi tiết lệnh cũ');
+    box.addEventListener('cancel', e => { e.preventDefault(); oldViewClose(); });
+    box.addEventListener('click', e => { if (e.target === box) oldViewClose(); });
+    document.body.append(box);
+  }
+  const now = livePrice || 0, g = x.qty * now - x.cost, pct = x.cost ? g / x.cost * 100 : 0;
+  const c = el('div', 'usitem usfull'), head = el('div', 'ushead');
+  head.append(el('span', 'usbadge', 'Lệnh sổ cũ · ' + coin)); c.append(head);
+  const big = el('div', 'usbig', fmtQty(x.qty)); big.append(el('em', '', coin)); c.append(big);
+  const info = el('dl', 'usinfo'), line = (k, v, t, cls) => { const r = el('div', t), dd = el('dd', cls || '', v); r.append(el('dt', '', k), dd); info.append(r); };
+  if (x.time) line('Thời gian', showTime(x.time), 'tm');
+  line('Giá mua', fmtPrice(x.price) + ' USDT', 'rt');
+  line('Vốn bỏ ra', fmt(x.cost) + ' USDT', 'vn');
+  if (now) { line('Giá trị hiện tại', fmt(x.qty * now) + ' USDT', 'cp'); line('Lời / lỗ tạm tính', signed(g) + ` (${pct > 0 ? '+' : ''}${fmt(pct)}%)`, 'cp', sgn(g)); }
+  c.append(info);
+  if (x.note) { const n = el('div', 'usnote'); n.append(el('small', '', 'Ghi chú'), x.note); c.append(n); }
+  const acts = el('div', 'usacts'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
+  edit.type = del.type = 'button';
+  edit.onclick = () => oldViewClose(() => openOld(x.id));
+  del.onclick = () => oldViewClose(() => askOld(x.id));
+  acts.append(edit, del);
+  const close = el('button', 'btn usclose', 'Đóng'); close.type = 'button'; close.onclick = () => oldViewClose();
+  c.append(acts); box.replaceChildren(c, close);
+  const look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(oldViewClosing); oldViewClosing = null; box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
 function openOld(id) {
   const x = oldItems().find(o => o.id === id);
   oldId = x ? x.id : null;
@@ -4454,7 +4584,7 @@ function closeOld() {
   document.activeElement.blur();
   if (!box.open || oldClosing) return;
   box.classList.add('closing');
-  oldClosing = setTimeout(() => { oldClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  oldClosing = setTimeout(() => { oldClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 function saveOld(more) {
   if (oldClosing) return;
@@ -4834,7 +4964,7 @@ function closePlan() {
   document.activeElement.blur();
   if (!box.open || planClosing) return;
   box.classList.add('closing');
-  planClosing = setTimeout(() => { planClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  planClosing = setTimeout(() => { planClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 function savePlan() {
   if (planClosing || planFor !== coin) return closePlan();
@@ -5291,7 +5421,7 @@ function closeReport() {
   const box = $('report');
   if (!box.open || reportClosing) return;
   box.classList.add('closing');
-  reportClosing = setTimeout(() => { reportClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  reportClosing = setTimeout(() => { reportClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 $('pngBtn').onclick = openReport;
 $('repClose').onclick = closeReport;
@@ -5370,7 +5500,7 @@ function closeHow() {
   const box = $('howto');
   if (!box.open || howClosing) return;
   box.classList.add('closing');
-  howClosing = setTimeout(() => { howClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  howClosing = setTimeout(() => { howClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 async function startInstall() {
   const event = installEvent;
@@ -5517,8 +5647,9 @@ let usViewClosing = null;
 function usViewClose(after) {
   const box = $('usView');
   if (!box || !box.open || usViewClosing) return;
+  try { document.activeElement && document.activeElement.blur(); } catch (e) {}
   box.classList.add('closing');
-  usViewClosing = setTimeout(() => { usViewClosing = null; box.close(); box.classList.remove('closing'); if (after) after(); }, calm() ? 0 : 220);
+  usViewClosing = setTimeout(() => { usViewClosing = null; box.close(); box.classList.remove('closing'); if (after) after(); }, calm() ? 0 : 260);
 }
 function usViewOpen(x, sell) {
   let box = $('usView');
@@ -5647,7 +5778,7 @@ function usCloseForm() {
   document.activeElement.blur();
   if (!box.open || usClosing) return;
   box.classList.add('closing');
-  usClosing = setTimeout(() => { usClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  usClosing = setTimeout(() => { usClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 $('usNo').onclick = usCloseForm;
 $('usForm').addEventListener('cancel', e => { e.preventDefault(); usCloseForm(); });
@@ -5794,15 +5925,49 @@ function renderExCoins(rows) {
       // có lệnh mua trong app: thêm nhãn "mua thêm" và nhãn tổng
       const add = el('div', 'exadd'), at = el('div', 'ct');
       const ab = el('i', 'cb', '+'); ab.style.background = '#10B981';
-      at.append(el('b', '', 'Mua thêm'), el('span', '', fmtQty(h.qty)), el('em', '', h.n + ' lệnh mua'));
+      at.append(el('b', '', 'Mua thêm'), el('span', '', fmtQty(h.qty)), el('em', '', h.n + ' lệnh mua · xem ›'));
       add.append(ab, at);
       const sum = el('div', 'exall'), st = el('div', 'ct'), sb = el('i', 'cb', 'Σ');
       sb.style.background = '#8B5CF6';
       st.append(el('b', '', 'Tổng ' + e.sym), el('span', '', fmtQty(Math.round((e.total + h.qty) * 1e8) / 1e8)), el('em', '', 'ở sàn + mua thêm'));
       sum.append(sb, st);
-      add.setAttribute('aria-label', `${e.sym} mua thêm: ${fmtQty(h.qty)}`); sum.setAttribute('aria-label', `Tổng ${e.sym}: ${fmtQty(e.total + h.qty)}`);
+      add.tabIndex = 0; add.setAttribute('role', 'button'); add.onclick = () => exAddOpen(e.sym); add.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); exAddOpen(e.sym); } };
+      add.setAttribute('aria-label', `${e.sym} mua thêm: ${fmtQty(h.qty)}, bấm để xem các lệnh mua`); sum.setAttribute('aria-label', `Tổng ${e.sym}: ${fmtQty(e.total + h.qty)}`);
       out.push(add, sum);
     }
+    // giá thực ở sàn (tự nhập, sửa được) → giá trị hiện tại = tổng số lượng × giá
+    const qty = Math.round((e.total + (h ? h.qty : 0)) * 1e8) / 1e8, key = 'linkdca.v1.exprice.' + e.sym;
+    const val = el('div', 'exval'), vt = el('div', 'vt'), vb = el('i', 'vb', '$'), vtx = el('div');
+    vtx.append(el('b', '', 'Giá thực ' + e.sym), el('small', '', 'Nhập giá hiện tại ở sàn'));
+    vt.append(vb, vtx);
+    const vf = el('div', 'vf'), inp = el('input'), clr = el('button', '', '✕');
+    inp.id = 'exPrice' + e.sym; inp.inputMode = 'decimal'; inp.autocomplete = 'off'; inp.placeholder = 'Nhập giá…'; inp.setAttribute('aria-label', 'Giá thực ' + e.sym + ' (USDT)');
+    clr.type = 'button'; clr.setAttribute('aria-label', 'Xoá giá');
+    let saved = ''; try { saved = localStorage.getItem(key) || ''; } catch (err) {}
+    inp.value = saved;
+    vf.append(el('span', '', '$'), inp, clr, el('em', '', 'USDT'));
+    const vr = el('div', 'vr'), vl = el('label', '', 'Giá trị hiện tại'), vx = el('small'), res = el('span', 'vv');
+    vl.append(vx); vr.append(vl, res);
+    let shown = 0, raf = 0;
+    const paint = n => { res.textContent = fmt(Math.round(n * 100) / 100); res.append(el('small', '', ' USDT')); };
+    const calc = first => {
+      const p = parseNum(inp.value, true), has = inp.value.trim() !== '';
+      vf.classList.toggle('has', has);
+      cancelAnimationFrame(raf);
+      if (!(p > 0)) { shown = 0; res.textContent = '—'; vx.textContent = 'Nhập giá để tính'; return; }
+      const to = Math.round(qty * p * 100) / 100, from = first ? to : shown;
+      vx.textContent = fmtQty(qty) + ' × ' + fmt(p);
+      if (first || calm() || from === to) { shown = to; paint(to); return; }
+      const t0 = performance.now();
+      const step = t => { const k = Math.min(1, (t - t0) / 380), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); shown = v; paint(v); if (k < 1) raf = requestAnimationFrame(step); else { shown = to; paint(to); } };
+      raf = requestAnimationFrame(step);
+      res.classList.remove('bump'); void res.offsetWidth; res.classList.add('bump');
+      val.classList.remove('flash'); void val.offsetWidth; val.classList.add('flash');
+    };
+    inp.oninput = () => { try { inp.value.trim() ? localStorage.setItem(key, inp.value.trim()) : localStorage.removeItem(key); } catch (err) {} calc(false); };
+    clr.onclick = () => { inp.value = ''; inp.oninput(); inp.focus(); };
+    calc(true);
+    val.append(vt, vf, vr); out.push(val);
   });
   $('exCoinsGrid').replaceChildren(...out);
 }
@@ -5824,6 +5989,32 @@ function exBalOpen() {
     const bar = el('div', 'bar'), fill = el('i'); fill.style.width = Math.max(pct, 2) + '%'; fill.style.background = 'var(--c-usd)'; bar.style.background = 'color-mix(in srgb,var(--c-usd) 16%,transparent)'; bar.append(fill);
     row.append(top, bar, el('div', 'pc', (pct >= 10 ? Math.round(pct) : Math.round(pct * 10) / 10).toString().replace('.', ',') + '% tổng số dư'));
     row.onclick = () => exViewClose(() => exViewOpen(r)); c.append(row);
+  });
+  const close = el('button', 'btn usclose', 'Đóng'); close.type = 'button'; close.onclick = () => exViewClose();
+  box.replaceChildren(c, close);
+  const look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(exViewClosing); exViewClosing = null; box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+function exAddOpen(sym) {
+  let lots = [];
+  try { const pd = pairData().find(p => p.coin === sym); if (pd) lots = openLots(pd.state.lots).slice().sort((a, b) => (b.time || '').localeCompare(a.time || '')); } catch (err) {}
+  if (!lots.length) { toast('Chưa có lệnh mua nào'); return; }
+  const box = $('exView') || exBox(), total = Math.round(lots.reduce((a, l) => a + l.qty, 0) * 1e8) / 1e8;
+  const c = el('div', 'excpop'), hd = el('div', 'poph'), t = el('div'), x = el('button', 'popx', '✕');
+  t.append(el('h3', '', 'Mua thêm ' + sym), el('small', '', `${lots.length} lệnh mua đang giữ · mới nhất ở trên`)); x.type = 'button'; x.setAttribute('aria-label', 'Đóng'); x.onclick = () => exViewClose();
+  hd.append(t, x);
+  const big = el('div', 'ctot', fmtQty(total)); big.append(el('em', '', sym)); big.style.color = 'var(--c-usd)';
+  c.append(hd, big);
+  lots.forEach(l => {
+    const row = el('div', 'crow addrow'), top = el('div', 'top'), nm = el('span', 'nm'), pct = total ? l.qty / total * 100 : 0;
+    nm.append(el('b', '', l.time ? showTime(l.time) : 'Chưa ghi ngày'), el('small', '', `Giá mua ${fmtPrice(l.price)} · ${fmt(l.cost)} USDT`));
+    top.append(nm, el('span', 'q', fmtQty(l.qty)));
+    const bar = el('div', 'bar'), fill = el('i'); fill.style.width = Math.max(pct, 2) + '%'; bar.append(fill);
+    row.append(top, bar);
+    if (l.note) row.append(el('div', 'pc', l.note));
+    c.append(row);
   });
   const close = el('button', 'btn usclose', 'Đóng'); close.type = 'button'; close.onclick = () => exViewClose();
   box.replaceChildren(c, close);
@@ -5872,8 +6063,9 @@ function exBox() {
 function exViewClose(after) {
   const box = $('exView');
   if (!box || !box.open || exViewClosing) return;
+  try { document.activeElement && document.activeElement.blur(); } catch (e) {}
   box.classList.add('closing');
-  exViewClosing = setTimeout(() => { exViewClosing = null; box.close(); box.classList.remove('closing'); if (after) after(); }, calm() ? 0 : 220);
+  exViewClosing = setTimeout(() => { exViewClosing = null; box.close(); box.classList.remove('closing'); if (after) after(); }, calm() ? 0 : 260);
 }
 function exViewOpen(x) {
   const box = exBox();
@@ -5957,7 +6149,7 @@ function exCloseForm() {
   document.activeElement.blur();
   if (!box.open || exClosing) return;
   box.classList.add('closing');
-  exClosing = setTimeout(() => { exClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  exClosing = setTimeout(() => { exClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 $('exNo').onclick = exCloseForm;
 $('exForm').addEventListener('cancel', e => { e.preventDefault(); exCloseForm(); });
@@ -6081,7 +6273,7 @@ function nwViewClose(after) {
   const box = $('nwView');
   if (!box || !box.open || nwViewClosing) return;
   box.classList.add('closing');
-  nwViewClosing = setTimeout(() => { nwViewClosing = null; box.close(); box.classList.remove('closing'); if (after) after(); }, calm() ? 0 : 220);
+  nwViewClosing = setTimeout(() => { nwViewClosing = null; box.close(); box.classList.remove('closing'); if (after) after(); }, calm() ? 0 : 260);
 }
 function nwViewOpen(x) {
   let box = $('nwView');
@@ -6157,7 +6349,7 @@ function nwCloseForm() {
   document.activeElement.blur();
   if (!box.open || nwClosing) return;
   box.classList.add('closing');
-  nwClosing = setTimeout(() => { nwClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 220);
+  nwClosing = setTimeout(() => { nwClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
 }
 $('nwNo').onclick = nwCloseForm;
 $('nwForm').addEventListener('cancel', e => { e.preventDefault(); nwCloseForm(); });
@@ -6186,6 +6378,20 @@ $('nwAdd').onclick = () => nwOpenForm();
 renderNw();
 
 // ---------- Sao lưu & khôi phục ----------
+// dữ liệu phụ cũng phải sao lưu: lệnh thu hồi bằng lời, kế hoạch DCA, giả lập, thông báo giá, giá thực ở sàn...
+const EXTRA_KEY = /^linkdca\.v1\.(?:(?:balance|dca|sim|exprice)\.[\w.-]{1,40}|alerts|oldMerge)$/;
+function extraData() {
+  const out = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!EXTRA_KEY.test(k)) continue;
+      const v = localStorage.getItem(k);
+      if (typeof v === 'string' && v.length && v.length <= 300000) out[k] = v;
+    }
+  } catch (e) {}
+  return out;
+}
 function backupText() {
   reg = loadReg();
   const pairs = reg.list.map(p => {
@@ -6193,7 +6399,8 @@ function backupText() {
     return { coin: p.coin, step: p.step, lots: d.lots, sales: d.sales, lastUsdt: d.lastUsdt, ...(Array.isArray(d.old) && d.old.length ? { old: d.old } : {}) };
   });
   const book = usdtBook(), exb = exBook(), nwb = nwBook();
-  const out = JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), ...(deposits.length ? { deposits } : {}), ...(book.length ? { usdtbook: book } : {}), ...(exb.length ? { exbook: exb } : {}), ...(nwb.length ? { newsbook: nwb } : {}), pairs });
+  const ext = extraData();
+  const out = JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), ...(deposits.length ? { deposits } : {}), ...(book.length ? { usdtbook: book } : {}), ...(exb.length ? { exbook: exb } : {}), ...(nwb.length ? { newsbook: nwb } : {}), ...(Object.keys(ext).length ? { extra: ext } : {}), pairs });
   if (out.includes('"idb:')) throw new Error('Ảnh đang tải, thử lại sau vài giây.');
   return out;
 }
@@ -6343,7 +6550,13 @@ function readBackup(text) {
   if (b.usdtbook !== undefined && (!Array.isArray(b.usdtbook) || !b.usdtbook.every(usEntryOk) || !unique(b.usdtbook))) throw new Error('usdtbook');
   if (b.exbook !== undefined && (!Array.isArray(b.exbook) || !b.exbook.every(exEntryOk) || !unique(b.exbook))) throw new Error('exbook');
   if (b.newsbook !== undefined && (!Array.isArray(b.newsbook) || !b.newsbook.every(nwEntryOk) || !unique(b.newsbook))) throw new Error('newsbook');
-  return { time: time(b.time) ? b.time : null, deposits: funds, pairs, ...(b.usdtbook ? { usdtbook: b.usdtbook } : {}), ...(b.exbook ? { exbook: b.exbook } : {}), ...(b.newsbook ? { newsbook: b.newsbook } : {}) };
+  let extra;
+  if (b.extra !== undefined) {
+    if (!b.extra || typeof b.extra !== 'object' || Array.isArray(b.extra)) throw new Error('extra');
+    extra = {};
+    for (const [k, v] of Object.entries(b.extra)) if (EXTRA_KEY.test(k) && typeof v === 'string' && v.length <= 300000) extra[k] = v;
+  }
+  return { time: time(b.time) ? b.time : null, deposits: funds, pairs, ...(extra && Object.keys(extra).length ? { extra } : {}), ...(b.usdtbook ? { usdtbook: b.usdtbook } : {}), ...(b.exbook ? { exbook: b.exbook } : {}), ...(b.newsbook ? { newsbook: b.newsbook } : {}) };
 }
 
 function askRestore(text) {
@@ -6356,6 +6569,7 @@ function askRestore(text) {
   if (b.usdtbook?.length) rows.push(['Sổ USDT trong file', `${b.usdtbook.length} lệnh`]);
   if (b.exbook?.length) rows.push(['Sổ sàn trong file', `${b.exbook.length} sàn`]);
   if (b.newsbook?.length) rows.push(['Tin đã lưu trong file', `${b.newsbook.length} tin`]);
+  if (b.extra) rows.push(['Dữ liệu phụ (thu hồi, DCA, thông báo giá…)', `${Object.keys(b.extra).length} mục`]);
   if (b.deposits.length) rows.push(['Vốn trong file', `${fmt(sumUsdt(b.deposits))} USDT (${b.deposits.length} lần)`]);
   b.pairs.forEach(p => rows.push([p.coin + ' trong file', count(p)], [p.coin + ' hiện tại', count(Store.load(p.coin))]));
   ask('Khôi phục dữ liệu?', rows, 'Dữ liệu của các cặp có trong file sẽ bị thay thế. Cặp khác giữ nguyên.' + (b.deposits.length && deposits.length ? ' Lịch sử nhập vốn cũng được thay bằng bản trong file.' : ''), 'Khôi phục', 'danger', () => {
@@ -6371,6 +6585,12 @@ function askRestore(text) {
     if (b.usdtbook) usSave(b.usdtbook);
     if (b.exbook) exSave(b.exbook);
     if (b.newsbook) nwSave(b.newsbook);
+    if (b.extra) {
+      for (const [k, v] of Object.entries(b.extra)) { try { localStorage.setItem(k, v); } catch (e) {} }
+      alerts = loadAlerts();
+      try { oldMerge = localStorage.getItem('linkdca.v1.oldMerge') === '1'; } catch (e) {}
+      try { listAlerts(); } catch (e) {}
+    }
     openPair(coin);
     toast(Store.blocked ? 'Đã khôi phục tạm: khung này không cho lưu vào máy' : '✓ Đã khôi phục dữ liệu');
   });
