@@ -4921,6 +4921,19 @@ function checkLoss(c, price) {
     }
     if (was !== next) { lossNote[key] = next; changed = true; }
   });
+  // tổng các lệnh đang giữ của cặp này (từ 2 lệnh trở lên)
+  const held = lots.filter(l => l.qty > 0 && l.cost > 0);
+  if (held.length >= 2) {
+    const key = c + ':ALL', qty = held.reduce((a, l) => a + l.qty, 0), cost = held.reduce((a, l) => a + l.cost, 0);
+    const loss = cost - qty * price, was = lossNote[key], now = loss <= 0 ? 'zero' : loss <= LOSS_NEAR ? 'near' : 'far';
+    const info = () => [`${held.length} lệnh · ${fmtQty(qty)} ${c} · tổng vốn ${fmt(cost)} USDT`, `Giá vốn trung bình ${priceOf(cost / qty, c)}`, `Giá hiện tại ${priceOf(price, c)} · báo lúc ${new Date().toLocaleTimeString('vi-VN')}`];
+    let next = now; seen.add(key);
+    if (now === 'near') {
+      if (was === 'zero') next = 'zero';
+      else if (was !== 'near') { ringShow('loss', 'Lệnh sắp hoà vốn', `${c}/USDT · TỔNG lệnh đang giữ sắp hoà vốn · còn lỗ ${fmt(loss)} USDT`, info()); ring = true; }
+    } else if (now === 'zero' && (was === 'near' || was === 'far')) { ringShow('loss', 'Lệnh sắp hoà vốn', `${c}/USDT · TỔNG lệnh đang giữ đã về hoà vốn`, info()); ring = true; }
+    if (was !== next) { lossNote[key] = next; changed = true; }
+  }
   for (const k of Object.keys(lossNote)) if (k.startsWith(c + ':') && !seen.has(k)) { delete lossNote[k]; changed = true; }
   if (changed) { try { localStorage.setItem(LOSS_KEY, JSON.stringify(lossNote)); } catch (e) {} }
   if (ring) chime();
