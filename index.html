@@ -1331,6 +1331,17 @@ x-coin{display:inline}
 .excgrid .exval .vt b{display:block;font-size:15px;font-weight:800;color:var(--ink)}
 .excgrid .exval .vt small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px}
 .excgrid .exval .vf{display:flex;align-items:center;gap:8px;height:50px;padding:0 10px 0 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);transition:border-color .25s var(--ease),transform .25s var(--ease)}
+.excgrid .exval .vrl{margin:12px 2px 7px}
+.excgrid .exval .vrl b{display:block;font-size:13px;font-weight:800;color:var(--ink)}
+.excgrid .exval .vrl small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.excgrid .exval .vf.vfr:focus-within{border-color:var(--c-vnd)}
+.excgrid .exval .vf.vfr>span{color:var(--c-vnd)}
+.excgrid .exval .vf.vfr input{font-size:20px}
+.excgrid .exval .vr2 .vv,:root[data-theme="dark"] .excgrid .exval .vr2 .vv{color:var(--c-vnd);font-size:clamp(21px,7vw,26px);text-align:right}
+.excgrid .exval .vr2{margin-top:10px;flex-direction:column;align-items:stretch;gap:4px}
+.excgrid .exval .vr2 .vv{align-self:flex-end}
+.excgrid .exval .vr2 label{text-align:left;align-self:flex-start}
+:root[data-theme="dark"] .excgrid .exval .vf.vfr>span{color:var(--c-vnd)}
 .excgrid .exval .vf:focus-within{border-color:#F59E0B;transform:translateY(-1px)}
 .excgrid .exval .vf>span{flex:none;font-size:20px;font-weight:800;color:#D97706}
 .excgrid .exval .vf input{flex:1;min-width:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;color:var(--ink);font:800 22px inherit;font-family:inherit;font-variant-numeric:tabular-nums;outline:0;box-shadow:none;-webkit-appearance:none;appearance:none}
@@ -5947,18 +5958,45 @@ function renderExCoins(rows) {
     let saved = ''; try { saved = localStorage.getItem(key) || ''; } catch (err) {}
     inp.value = saved;
     vf.append(el('span', '', '$'), inp, clr, el('em', '', 'USDT'));
+    // tỷ giá USDT → VNĐ (dùng chung cho mọi coin) để đổi giá trị ra tiền Việt
+    const RK = 'linkdca.v1.exrate', rf = el('div', 'vf vfr'), rin = el('input'), rclr = el('button', '', '✕');
+    rin.id = 'exRate' + e.sym; rin.inputMode = 'decimal'; rin.autocomplete = 'off'; rin.placeholder = 'Nhập tỷ giá…'; rin.setAttribute('aria-label', 'Tỷ giá USDT sang VNĐ');
+    rclr.type = 'button'; rclr.setAttribute('aria-label', 'Xoá tỷ giá');
+    try { rin.value = localStorage.getItem(RK) || ''; } catch (err) {}
+    rf.append(el('span', '', '₫'), rin, rclr, el('em', '', 'VNĐ / USDT'));
+    const rl = el('div', 'vrl'); rl.append(el('b', '', 'Tỷ giá'), el('small', '', 'Giá 1 USDT bằng bao nhiêu VNĐ'));
     const vr = el('div', 'vr'), vl = el('label', '', 'Giá trị hiện tại'), vx = el('small'), res = el('span', 'vv');
     vl.append(vx); vr.append(vl, res);
+    const vr2 = el('div', 'vr vr2'), vl2 = el('label', '', 'Quy ra VNĐ'), vx2 = el('small'), res2 = el('span', 'vv vnd');
+    vl2.append(vx2); vr2.append(vl2, res2);
+    let shown2 = 0, raf2 = 0;
+    const paint2 = n => { res2.textContent = Math.round(n).toLocaleString('vi-VN'); res2.append(el('small', '', ' VNĐ')); };
+    const calc2 = () => {
+      const p = parseNum(inp.value, true), r = parseNum(rin.value, true), has = rin.value.trim() !== '';
+      rf.classList.toggle('has', has);
+      cancelAnimationFrame(raf2);
+      if (!(p > 0) || !(r > 0)) { shown2 = 0; res2.textContent = '—'; vx2.textContent = !(r > 0) ? 'Nhập tỷ giá để tính' : 'Nhập giá coin trước'; return; }
+      const to = Math.round(Math.round(qty * p * 100) / 100 * r), from = shown2;
+      vx2.textContent = fmt(Math.round(qty * p * 100) / 100) + ' × ' + fmt(r);
+      if (calm() || from === to || !from) { shown2 = to; paint2(to); if (from !== to) { res2.classList.remove('bump'); void res2.offsetWidth; res2.classList.add('bump'); } return; }
+      const t0 = performance.now();
+      const step = t => { const k = Math.min(1, (t - t0) / 380), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); shown2 = v; paint2(v); if (k < 1) raf2 = requestAnimationFrame(step); else { shown2 = to; paint2(to); } };
+      raf2 = requestAnimationFrame(step);
+      res2.classList.remove('bump'); void res2.offsetWidth; res2.classList.add('bump');
+    };
+    rin.oninput = () => { try { rin.value.trim() ? localStorage.setItem(RK, rin.value.trim()) : localStorage.removeItem(RK); } catch (err) {} calc2(); };
+    rclr.onclick = () => { rin.value = ''; rin.oninput(); rin.focus(); };
     let shown = 0, raf = 0;
     const paint = n => { res.textContent = fmt(Math.round(n * 100) / 100); res.append(el('small', '', ' USDT')); };
     const calc = first => {
       const p = parseNum(inp.value, true), has = inp.value.trim() !== '';
       vf.classList.toggle('has', has);
       cancelAnimationFrame(raf);
-      if (!(p > 0)) { shown = 0; res.textContent = '—'; vx.textContent = 'Nhập giá để tính'; return; }
+      if (!(p > 0)) { shown = 0; res.textContent = '—'; vx.textContent = 'Nhập giá để tính'; calc2(); return; }
       const to = Math.round(qty * p * 100) / 100, from = first ? to : shown;
       vx.textContent = fmtQty(qty) + ' × ' + fmt(p);
-      if (first || calm() || from === to) { shown = to; paint(to); return; }
+      if (first || calm() || from === to) { shown = to; paint(to); calc2(); return; }
+      calc2();
       const t0 = performance.now();
       const step = t => { const k = Math.min(1, (t - t0) / 380), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); shown = v; paint(v); if (k < 1) raf = requestAnimationFrame(step); else { shown = to; paint(to); } };
       raf = requestAnimationFrame(step);
@@ -5968,7 +6006,8 @@ function renderExCoins(rows) {
     inp.oninput = () => { try { inp.value.trim() ? localStorage.setItem(key, inp.value.trim()) : localStorage.removeItem(key); } catch (err) {} calc(false); };
     clr.onclick = () => { inp.value = ''; inp.oninput(); inp.focus(); };
     calc(true);
-    val.append(vt, vf, vr); out.push(val);
+    calc2();
+    val.append(vt, vf, rl, rf, vr, vr2); out.push(val);
   });
   $('exCoinsGrid').replaceChildren(...out);
 }
@@ -6204,7 +6243,7 @@ renderEx();
     try { localStorage.setItem(KEY, t); } catch (e) {}
     if (shown) ensureOpen();
   }
-  document.querySelectorAll('#bgTabs button').forEach(b => b.onclick = () => pick(b.dataset.bk));
+  document.querySelectorAll('#bgTabs button').forEach(b => b.onclick = () => { if (shown && b.dataset.bk === tab) { document.activeElement.blur(); $('bgToggle').click(); } else pick(b.dataset.bk); });
   $('bgToggle').onclick = () => {
     shown = !shown;
     body.hidden = !shown;
@@ -6380,7 +6419,7 @@ renderNw();
 
 // ---------- Sao lưu & khôi phục ----------
 // dữ liệu phụ cũng phải sao lưu: lệnh thu hồi bằng lời, kế hoạch DCA, giả lập, thông báo giá, giá thực ở sàn...
-const EXTRA_KEY = /^linkdca\.v1\.(?:(?:balance|dca|sim|exprice)\.[\w.-]{1,40}|alerts|oldMerge)$/;
+const EXTRA_KEY = /^linkdca\.v1\.(?:(?:balance|dca|sim|exprice)\.[\w.-]{1,40}|alerts|oldMerge|exrate)$/;
 function extraData() {
   const out = {};
   try {
