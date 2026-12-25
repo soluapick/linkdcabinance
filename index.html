@@ -2609,6 +2609,8 @@ function balToggle(id, on) {
   if ($('held').open) { renderHeld(); $('heldList').scrollTop = sc; }
 }
 
+// số thứ tự lệnh mua = vị trí trong sổ của cặp (lệnh gộp sau khi bán không có số)
+const lotNo = (lot, d = data) => { if (lot.fromSale) return 0; const i = d.lots.findIndex(l => l.id === lot.id); return i < 0 ? 0 : i + 1; };
 function card(lot, withActions, tickable) {
   const c = el('article', isSold(lot) ? 'order sold' : 'order');
   c.dataset.id = lot.id;
@@ -2617,7 +2619,8 @@ function card(lot, withActions, tickable) {
   else if ((withActions && showHistory) || lot.fromSale) c.append(el('span', 'badge', badge));
   const top = el('div', 'row'), mid = el('div', 'row meta');
   top.append(el('strong', '', 'Giá ' + fmtPrice(lot.price)), el('strong', '', (lot.fromProfit ? 'Vốn ' : '') + fmt(lot.cost) + ' USDT'));
-  mid.append(el('span', '', fmtQty(lot.qty) + ' ' + coin), el('span', '', showTime(lot.time)));
+  const no = lotNo(lot);
+  mid.append(el('span', '', (no ? `#${no} · ` : '') + fmtQty(lot.qty) + ' ' + coin), el('span', '', showTime(lot.time)));
   c.append(top, mid);
   if (!withActions && !isSold(lot) && livePrice) {
     const g = lot.qty * livePrice - lot.cost, bal = balCalc(), rec = bal.map.get(lot.id), pl = el('div', 'row meta pl');
@@ -4880,7 +4883,50 @@ function chime() {
 }
 const priceOf = (n, c) => c === 'LINK' || n >= 1 ? fmt(n, 4) : n.toLocaleString('vi-VN', { maximumSignificantDigits: 6 });
 
+// ---------- Báo lệnh sắp hoà vốn: lệnh đang lỗ còn ≤ 10 USDT thì báo, về tới 0 thì báo tiếp ----------
+const LOSS_NEAR = 10, LOSS_KEY = 'linkdca.v1.lossnote';
+let lossNote = {};
+try { const v = JSON.parse(localStorage.getItem(LOSS_KEY)); if (v && typeof v === 'object' && !Array.isArray(v)) lossNote = v; } catch (e) {}
+function ringShow(kind, title, text, sub) {
+  const row = el('div', 'dlg-info');
+  row.append(el('b', '', text), ...[].concat(sub).map(t => el('div', '', t)));
+  $('ringList').prepend(row);
+  const box = $('ring'), t = $('ringTitle');
+  t.textContent = box.open && t.dataset.kind && t.dataset.kind !== kind ? 'Thông báo' : title;
+  t.dataset.kind = box.open && t.dataset.kind && t.dataset.kind !== kind ? 'mix' : kind;
+  try { if (window.Notification?.permission === 'granted') new Notification('Sổ Lệnh Coin', { body: text + ' · ' + sub }); } catch (e) {}
+  if (!box.open) box.showModal();
+}
+function checkLoss(c, price) {
+  if (!(price > 0)) return;
+  let d; try { d = c === coin ? data : Store.load(c); } catch (e) { return; }
+  if (!d || !Array.isArray(d.lots)) return;
+  let lots; try { lots = openLots(replay(d, c).lots); } catch (e) { return; }
+  const seen = new Set(); let changed = false, ring = false;
+  lots.forEach(l => {
+    if (!(l.qty > 0) || !(l.cost > 0)) return;
+    const key = c + ':' + l.id; seen.add(key);
+    const loss = l.cost - l.qty * price, was = lossNote[key], no = lotNo(l, d);
+    const label = `${c}/USDT · ${no ? 'Lệnh #' + no : 'Lệnh gộp'}`;
+    const info = () => [`Giá mua ${priceOf(l.price, c)} · ${fmtQty(l.qty)} ${c} · vốn ${fmt(l.cost)} USDT`, `Mua lúc ${showTime(l.time)}`, `Giá hiện tại ${priceOf(price, c)} · báo lúc ${new Date().toLocaleTimeString('vi-VN')}`];
+    const now = loss <= 0 ? 'zero' : loss <= LOSS_NEAR ? 'near' : 'far';
+    let next = now;
+    if (now === 'near') {
+      if (was === 'zero') next = 'zero'; // vừa hoà vốn rồi dao động lại: không báo lặp
+      else if (was !== 'near') { ringShow('loss', 'Lệnh sắp hoà vốn', `${label} sắp hoà vốn · còn lỗ ${fmt(loss)} USDT`, info()); ring = true; }
+    } else if (now === 'zero' && was === 'near') {
+      ringShow('loss', 'Lệnh sắp hoà vốn', `${label} đã về hoà vốn`, info()); ring = true;
+    } else if (now === 'zero' && was === 'far') {
+      ringShow('loss', 'Lệnh sắp hoà vốn', `${label} đã về hoà vốn`, info()); ring = true;
+    }
+    if (was !== next) { lossNote[key] = next; changed = true; }
+  });
+  for (const k of Object.keys(lossNote)) if (k.startsWith(c + ':') && !seen.has(k)) { delete lossNote[k]; changed = true; }
+  if (changed) { try { localStorage.setItem(LOSS_KEY, JSON.stringify(lossNote)); } catch (e) {} }
+  if (ring) chime();
+}
 function checkAlerts(c, price) {
+  try { checkLoss(c, price); } catch (e) {}
   if (!(price > 0) || !alerts.some(a => a.coin === c)) return;
   alerts = loadAlerts(); // tab khác có thể đã báo hoặc xoá rồi
   const hit = alerts.filter(a => a.coin === c && (a.up ? price >= a.price : price <= a.price));
@@ -4892,6 +4938,7 @@ function checkAlerts(c, price) {
     const row = el('div', 'dlg-info');
     row.append(el('b', '', text), el('div', '', `Giá lúc báo: ${priceOf(price, c)} · ${new Date().toLocaleTimeString('vi-VN')}`));
     $('ringList').prepend(row);
+    { const t = $('ringTitle'); if (t.dataset.kind === 'loss' || t.dataset.kind === 'mix') { t.textContent = 'Thông báo'; t.dataset.kind = 'mix'; } else t.dataset.kind = 'price'; }
     try { if (window.Notification?.permission === 'granted') new Notification('Sổ Lệnh Coin', { body: `${text} (giá ${priceOf(price, c)})` }); } catch (e) {}
   });
   const box = $('ring');
@@ -4901,7 +4948,7 @@ function checkAlerts(c, price) {
   if (chartReady) drawChart();
 }
 $('ringOk').onclick = () => $('ring').close();
-$('ring').addEventListener('close', () => $('ringList').replaceChildren());
+$('ring').addEventListener('close', () => { $('ringList').replaceChildren(); $('ringTitle').textContent = 'Giá đã chạm mốc'; delete $('ringTitle').dataset.kind; });
 
 const distance = a => {
   if (!livePrice) return 'Đang chờ giá…';
@@ -7189,10 +7236,11 @@ function drawChart(problem) {
 
   // vạch ngang có nhãn giá ở trục phải; nằm ngoài khung thì ghim ở mép
   g.textBaseline = 'middle';
-  const line = (price, color, dash, at) => {
+  // đường luôn nằm đúng mức giá (at); nhãn có thể dời lên/xuống (tagAt) để không đè nhau
+  const line = (price, color, dash, at, tagAt = at) => {
     g.strokeStyle = color; g.setLineDash(dash); g.beginPath(); g.moveTo(0, at + .5); g.lineTo(plot, at + .5); g.stroke(); g.setLineDash([]);
-    g.fillStyle = color; g.fillRect(plot + 1, at - 9, axis - 1, 18);
-    g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(tag(price), plot + 6, at + .5);
+    g.fillStyle = color; g.fillRect(plot + 1, tagAt - 9, axis - 1, 18);
+    g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(tag(price), plot + 6, tagAt + .5);
   };
   const floor = bottom - volume;
   const lastY = Math.round(clamp(y(last.c), top + 4, floor));
@@ -7200,8 +7248,11 @@ function drawChart(problem) {
   if (avg > 0) {
     const outside = avg > high ? 1 : avg < low ? -1 : 0;
     let at = Math.round(outside === 1 ? top + 4 : outside === -1 ? floor : y(avg));
-    if (Math.abs(at - lastY) < 19) at = lastY + (avg > last.c ? -19 : 19); // hai nhãn không đè nhau
-    line(avg, ink.avg, [6, 4], at);
+    let tagAt = at; // nhãn giá vốn xếp trên hoặc dưới nhãn giá hiện tại, đường vẫn đứng yên theo nến
+    if (Math.abs(at - lastY) < 19) tagAt = lastY + (avg > last.c ? -19 : 19);
+    tagAt = clamp(tagAt, top + 9, floor - 9);
+    if (Math.abs(tagAt - lastY) < 19) tagAt = lastY + (lastY - 19 - 9 >= top ? -19 : 19);
+    line(avg, ink.avg, [6, 4], at, tagAt);
     g.fillStyle = ink.avgText; g.textAlign = 'left';
     g.fillText('Giá vốn' + (outside === 1 ? ' ↑' : outside === -1 ? ' ↓' : ''), 4, at + (at < 20 ? 10 : -9));
   }
