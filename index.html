@@ -612,18 +612,26 @@ x-coin{display:inline}
 .cashline{margin:-4px 0 14px;font-size:14.5px;font-weight:700;color:var(--muted)}
 .cashline:empty{display:none}
 #cap{margin:max(5vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:18px}
+#fxc{margin:max(5vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:18px}
 #cap::before{display:none}
+#fxc::before{display:none}
 #cap[open]{animation:rise .3s var(--ease)}
+#fxc[open]{animation:rise .3s var(--ease)}
 #cap.closing{animation:sheetDown .22s ease-in forwards}
+#fxc.closing{animation:sheetDown .22s ease-in forwards}
 #cap h3{font-size:21px}
+#fxc h3{font-size:21px}
 #cap{max-height:calc(100dvh - 24px);overflow-y:auto}
+#fxc{max-height:calc(100dvh - 24px);overflow-y:auto}
 #cap .pics label small{font-weight:600;color:var(--muted)}
+#fxc .pics label small{font-weight:600;color:var(--muted)}
 .picgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin:6px 0 8px}
 .picgrid:empty{display:none}
 .picgrid .pic{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--blue-soft)}
 .picgrid img{width:100%;height:100%;object-fit:cover;display:block}
 .picgrid .pic button{position:absolute;top:3px;right:3px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(10,15,25,.72);color:#fff;font-size:15px;line-height:1;cursor:pointer;padding:0}
 #capPick{width:100%}
+#fxcPick{width:100%}
 #oldForm{margin:max(5vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:18px;max-height:calc(100dvh - 24px);overflow-y:auto}
 #oldForm::before{display:none}
 #usForm{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:18px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
@@ -645,7 +653,9 @@ x-coin{display:inline}
 #buyDlg #cancel{display:none}
 #buyDlg #form{border:0;padding:0;background:none;box-shadow:none;margin:0}
 #depBar,#oldBar{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#fxdBar{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #depBar:active,#oldBar:active{opacity:.82}
+#fxdBar:active{opacity:.82}
 #pickSum{position:sticky;top:6px;z-index:5;display:grid;grid-template-rows:0fr;margin-bottom:0;opacity:0;transform:translateY(-10px) scale(.97);pointer-events:none;transition:grid-template-rows .38s var(--ease),opacity .28s ease,transform .38s var(--ease),margin .38s var(--ease)}
 #pickSum.on{grid-template-rows:1fr;opacity:1;transform:none;margin-bottom:10px;pointer-events:auto}
 #pickSum .ps-in{overflow:hidden;min-height:0;display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:0 14px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#1b2a6b,#3a3aa8);box-shadow:0 10px 24px -8px rgba(20,30,80,.45),inset 0 1px 0 rgba(255,255,255,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:padding .38s var(--ease)}
@@ -986,7 +996,9 @@ x-coin{display:inline}
 #vClose{pointer-events:auto;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:0}
 .picgrid img{cursor:zoom-in}
 #cap [hidden]{display:none}
+#fxc [hidden]{display:none}
 #capError:empty{display:none}
+#fxcError:empty{display:none}
 .deps{margin-bottom:14px}
 .deps[hidden]{display:none}
 .book{overflow-x:auto;border:1.5px solid color-mix(in srgb,var(--blue) 35%,transparent);border-radius:18px;background:var(--card)}
@@ -1000,12 +1012,19 @@ x-coin{display:inline}
 .book tr.acts td{padding-top:2px;padding-bottom:9px;border-bottom:1px solid var(--line)}
 .book tbody tr:last-child td{border-bottom:0}
 #depRows tr.dpr{cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#fxdRows tr.dpr{cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #depRows tr.dpr:focus,#depRows tr.dpr:focus-visible{outline:0;box-shadow:none}
+#fxdRows tr.dpr:focus,#fxdRows tr.dpr:focus-visible{outline:0;box-shadow:none}
 #depRows tr.dpr td{padding-top:12px;padding-bottom:12px;border-bottom:0;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--line) 85%,transparent);transition:background-color .22s var(--ease)}
+#fxdRows tr.dpr td{padding-top:12px;padding-bottom:12px;border-bottom:0;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--line) 85%,transparent);transition:background-color .22s var(--ease)}
 #depRows tr.dpr:active td{background:var(--blue-soft);box-shadow:none;transition-duration:.06s}
+#fxdRows tr.dpr:active td{background:var(--blue-soft);box-shadow:none;transition-duration:.06s}
 #depRows tr.dpr:last-child td{box-shadow:none}
+#fxdRows tr.dpr:last-child td{box-shadow:none}
 #depRows tr.dpr td small.dpc{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;background:var(--blue-soft);color:var(--blue);letter-spacing:.01em}
+#fxdRows tr.dpr td small.dpc{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;background:var(--blue-soft);color:var(--blue);letter-spacing:.01em}
 #depRows tr.dpr td small.dpc+small{display:none}
+#fxdRows tr.dpr td small.dpc+small{display:none}
 #oldRows tr.dpr{cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #oldRows tr.dpr:focus,#oldRows tr.dpr:focus-visible{outline:0;box-shadow:none}
 #oldRows tr.dpr td{padding-top:12px;padding-bottom:12px;border-bottom:0;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--line) 85%,transparent);transition:background-color .22s var(--ease)}
@@ -1205,11 +1224,17 @@ x-coin{display:inline}
 .usmini .umc{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--blue-deep);background:var(--blue-soft);border-radius:99px;padding:2px 7px}
 .usmini .umg{flex:0 0 auto;color:var(--muted);font-size:18px;line-height:1}
 #usView,#exView,#depView,#oldView{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+#fxdView{margin:max(4vh,env(safe-area-inset-top)) auto auto;width:calc(100% - 24px);max-width:440px;border-radius:24px;padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 #usView::before,#exView::before,#depView::before,#oldView::before{display:none}
+#fxdView::before{display:none}
 #usView[open],#exView[open],#depView[open],#oldView[open]{animation:rise .3s var(--ease)}
+#fxdView[open]{animation:rise .3s var(--ease)}
 #usView .usitem,#exView .usitem,#depView .usitem,#oldView .usitem{margin:0;border:0;padding:0;animation:none;background:transparent}
+#fxdView .usitem{margin:0;border:0;padding:0;animation:none;background:transparent}
 #usView .usthumbs button,#exView .usthumbs button,#depView .usthumbs button,#oldView .usthumbs button{width:72px;height:72px}
+#fxdView .usthumbs button{width:72px;height:72px}
 #usView .usclose,#exView .usclose,#depView .usclose,#oldView .usclose{width:100%;margin-top:12px}
+#fxdView .usclose{width:100%;margin-top:12px}
 
 .ussum div{position:relative;overflow:hidden}
 .ussum div small{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.01em}
@@ -1434,6 +1459,7 @@ x-coin{display:inline}
 .bgtabs button[data-bk="usdt"] i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M14.6 9.3c-.5-.8-1.4-1.3-2.6-1.3-1.4 0-2.5.7-2.5 1.8s1 1.6 2.5 2 2.5.9 2.5 2-1.1 1.8-2.5 1.8c-1.2 0-2.1-.5-2.6-1.3M12 6.5V8M12 16v1.5'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(145deg,#34D399,#059669)}
 .bgtabs button[data-bk="ex"] i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10l9-6 9 6'/%3E%3Cpath d='M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5M3 20h18'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(145deg,#A78BFA,#7C3AED)}
 #depTitle::before{content:"";flex:0 0 auto;width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px color-mix(in srgb,#1D4ED8 40%,transparent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z'/%3E%3Cpath d='M12 9v6M9 12h6'/%3E%3C/svg%3E") center/22px no-repeat,linear-gradient(145deg,#3B82F6,#1D4ED8)}
+#fxdTitle::before{content:"";flex:0 0 auto;width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px color-mix(in srgb,#1D4ED8 40%,transparent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z'/%3E%3Cpath d='M12 9v6M9 12h6'/%3E%3C/svg%3E") center/22px no-repeat,linear-gradient(145deg,#3B82F6,#1D4ED8)}
 #oldTitle::before{content:"";flex:0 0 auto;width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px color-mix(in srgb,#D97706 40%,transparent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z'/%3E%3Cpath d='M9 8.5h6M9 12.5h4'/%3E%3C/svg%3E") center/22px no-repeat,linear-gradient(145deg,#FBBF24,#D97706)}
 #usTitle::before{content:"";flex:0 0 auto;width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px color-mix(in srgb,#059669 40%,transparent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M14.6 9.3c-.5-.8-1.4-1.3-2.6-1.3-1.4 0-2.5.7-2.5 1.8s1 1.6 2.5 2 2.5.9 2.5 2-1.1 1.8-2.5 1.8c-1.2 0-2.1-.5-2.6-1.3M12 6.5V8M12 16v1.5'/%3E%3C/svg%3E") center/22px no-repeat,linear-gradient(145deg,#34D399,#059669)}
 #exTitle::before{content:"";flex:0 0 auto;width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px color-mix(in srgb,#7C3AED 40%,transparent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10l9-6 9 6'/%3E%3Cpath d='M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5M3 20h18'/%3E%3C/svg%3E") center/22px no-repeat,linear-gradient(145deg,#A78BFA,#7C3AED)}
@@ -1537,7 +1563,15 @@ x-coin{display:inline}
 .ussum p{grid-column:1/-1;margin:0;font-size:13px;color:var(--muted);font-weight:600}
 /* thoát mượt cho các hộp thoại nổi (đặt cuối để thắng [open]) */
 #usForm.closing,#buyDlg.closing,#depView.closing,#oldView.closing,#usView.closing,#exView.closing,#nwForm.closing,#nwView.closing,#p2pView.closing{animation:popOut .24s cubic-bezier(.4,0,.8,.6) forwards;will-change:transform,opacity}
+#fxdView.closing{animation:popOut .24s cubic-bezier(.4,0,.8,.6) forwards;will-change:transform,opacity}
 #usForm.closing::backdrop,#buyDlg.closing::backdrop,#depView.closing::backdrop,#oldView.closing::backdrop,#usView.closing::backdrop,#exView.closing::backdrop,#nwForm.closing::backdrop,#nwView.closing::backdrop,#p2pView.closing::backdrop{animation:fade .24s ease-out reverse forwards}
+#fxdView.closing::backdrop{animation:fade .24s ease-out reverse forwards}
+
+/* Sổ forex */
+.bgtabs button[data-bk="fx"]{grid-column:1/-1}
+.bgtabs button[data-bk="fx"] i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h13l-3-3M20 16H7l3 3'/%3E%3Ccircle cx='12' cy='12' r='0.1'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(145deg,#F472B6,#DB2777)}
+#bookGroup[data-tab="fx"] #bgBody>[data-bk="fx"]:not([hidden]){display:block}
+#fxdTitle::before{content:"";flex:0 0 auto;width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px color-mix(in srgb,#DB2777 40%,transparent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h13l-3-3M20 16H7l3 3'/%3E%3C/svg%3E") center/22px no-repeat,linear-gradient(145deg,#F472B6,#DB2777)}
 </style>
 </head>
 <body>
@@ -1572,6 +1606,7 @@ x-coin{display:inline}
               <button type="button" role="tab" data-bk="old"><i></i><span>Sổ cũ</span></button>
               <button type="button" role="tab" data-bk="usdt"><i></i><span>Sổ USDT</span></button>
               <button type="button" role="tab" data-bk="ex"><i></i><span>Sổ sàn</span></button>
+              <button type="button" role="tab" data-bk="fx"><i></i><span>Sổ forex</span></button>
             </div>
         <section class="ledgers" id="ledgerNew" data-bk="new" aria-label="Sổ mới">
           <div class="whead lrow depbar" id="depBar"><h3 id="depTitle">SỔ MỚI</h3><button type="button" id="depToggle" aria-expanded="false" aria-controls="depBody"></button><button type="button" class="addbtn" id="newAdd"><span>+ Thêm</span><span class="long"> lệnh</span></button></div>
@@ -1643,8 +1678,30 @@ x-coin{display:inline}
             <div class="ussum" id="exSum" role="group" aria-label="Tổng hợp sổ sàn"></div>
           </div>
         </section>
+
+        <section class="ledgers" id="ledgerFx" data-bk="fx" aria-label="Sổ forex">
+          <div class="whead lrow depbar" id="fxdBar"><h3 id="fxdTitle">SỔ FOREX</h3><button type="button" id="fxdToggle" aria-expanded="false" aria-controls="fxdBody">Mở sổ</button><button type="button" class="addbtn" id="fxAdd"><span>+ Thêm</span><span class="long"> lệnh</span></button></div>
+        <section class="deps" id="fxdBox" data-bk="fx" aria-labelledby="fxdTitle" hidden>
+          <div id="fxdBody"><div class="book" id="fxdList">
+            <table>
+              <caption class="sr">Các lần mua USD bằng VNĐ, cũ nhất ở trên</caption>
+              <thead><tr><th scope="col">Ngày giờ</th><th scope="col">USD</th><th scope="col">Tỷ giá</th><th scope="col">VNĐ</th></tr></thead>
+              <tbody id="fxdRows"></tbody>
+            </table>
+          </div>
+          <div class="sum" id="fxdSum" role="group" aria-label="Tổng cộng sổ forex">
+            <p id="fxdCount"></p>
+            <div><span>Tổng USD</span><b id="fxdUsdt"></b></div>
+            <div><span>Tổng VNĐ</span><b id="fxdVnd"></b></div>
+            <div id="fxdAvgRow"><span>Tỷ giá trung bình</span><b id="fxdAvg"></b></div>
+          </div>
+          <p class="wnote" id="fxdNote"></p>
           </div>
         </section>
+        </section>
+          </div>
+        </section>
+
 
         <section class="ledgers tools" id="tools" aria-labelledby="toolsTitle">
           <div class="whead lrow"><h3 id="toolsTitle">TIỆN ÍCH</h3></div>
@@ -2068,6 +2125,26 @@ x-coin{display:inline}
     </div>
   </dialog>
 
+  <dialog id="fxc" aria-labelledby="fxcTitle">
+    <h3 id="fxcTitle">Thêm lệnh mua USD</h3>
+    <div class="field"><label for="fxcTime">Ngày giờ</label><input id="fxcTime" type="datetime-local"></div>
+    <div class="field"><label for="fxcRate">Tỷ giá (VNĐ cho 1 USD)</label><input id="fxcRate" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 26.350"></div>
+    <div class="field"><label for="fxcMoney">Số tiền VNĐ đã trả</label><input id="fxcMoney" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 100.000.000"></div>
+    <div class="field"><label for="fxcInput">Số USD mua được</label><input id="fxcInput" inputmode="decimal" autocomplete="off" placeholder="Tự tính"></div>
+    <div class="field"><label for="fxcNote">Ghi chú</label><input id="fxcNote" maxlength="300" autocomplete="off" placeholder="Nơi mua, ghi chú thêm…"></div>
+    <div class="field pics"><label for="fxcFiles">Ảnh chứng từ <small id="fxcPicCount"></small></label>
+      <input id="fxcFiles" type="file" accept="image/*" multiple hidden>
+      <div class="picgrid" id="fxcPics"></div>
+      <button class="btn ghost" type="button" id="fxcPick">+ Thêm ảnh (nhiều ảnh)</button>
+    </div>
+    <p class="pnote" id="fxcHelp">Nhập tiền VNĐ hoặc số USD, ô còn lại tự tính.</p>
+    <p class="error" id="fxcError" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" id="fxcNo">Quay lại</button>
+      <button class="btn" type="button" id="fxcYes">Lưu</button>
+    </div>
+  </dialog>
+
   <dialog id="usForm" aria-labelledby="usFormTitle">
     <h3 id="usFormTitle">Thêm lệnh mua USDT</h3>
     <div class="field"><label for="usTime">Ngày giờ</label><input id="usTime" type="datetime-local"></div>
@@ -2175,7 +2252,7 @@ x-coin{display:inline}
 // Mỗi cặp giao dịch có kho dữ liệu riêng. LINK giữ nguyên tên cũ để không mất dữ liệu đã nhập
 // ---------- Kho ảnh IndexedDB: ảnh nằm ngoài localStorage (5 MB), sổ chỉ giữ mã tham chiếu ----------
 const IMG = { db: null, ready: false, cache: new Map(), rev: new Map() };
-const IMG_KEYS = new Set(['linkdca.v1.capital', 'linkdca.v1.usdtbook', 'linkdca.v1.exbook', 'linkdca.v1.newsbook']);
+const IMG_KEYS = new Set(['linkdca.v1.capital', 'linkdca.v1.usdtbook', 'linkdca.v1.exbook', 'linkdca.v1.forexbook', 'linkdca.v1.newsbook']);
 const lsGetRaw = Storage.prototype.getItem, lsSetRaw = Storage.prototype.setItem;
 const imgRef = /^idb:([\w-]+)$/;
 function imgPack(u) {
@@ -2235,7 +2312,7 @@ function bookBar() {
   const box = document.getElementById('bgSize');
   if (!box) return;
   let old = []; try { for (const p of reg.list) old.push(...(Store.load(p.coin).old || [])); } catch (e) {}
-  const rows = [['Mới', '#3B82F6', bookBytes(deposits), 'new'], ['Cũ', '#F59E0B', bookBytes(old), 'old'], ['USDT', '#10B981', bookBytes(usdtBook()), 'usdt'], ['Sàn', '#8B5CF6', bookBytes(exBook()), 'ex']];
+  const rows = [['Mới', '#3B82F6', bookBytes(deposits), 'new'], ['Cũ', '#F59E0B', bookBytes(old), 'old'], ['USDT', '#10B981', bookBytes(usdtBook()), 'usdt'], ['Sàn', '#8B5CF6', bookBytes(exBook()), 'ex'], ['Forex', '#EC4899', bookBytes(fxBook()), 'fx']];
   const total = rows.reduce((a, r) => a + r[2], 0), mb = n => n < 1048576 ? (n / 1024).toFixed(1).replace('.', ',') + ' KB' : (n / 1048576).toFixed(2).replace('.', ',') + ' MB';
   const head = el('div', 'usehead'), track = el('div', 'usetrack'), leg = el('div', 'uselegend');
   
@@ -6282,6 +6359,220 @@ $('exFind').addEventListener('input', () => { exQuery = $('exFind').value; rende
 $('exAdd').onclick = () => { if (!exOpen) exOpen = true; exOpenForm(); };
 renderEx();
 
+
+// ---------- SỔ FOREX: các lệnh mua USD bằng VNĐ (giống Sổ mới) ----------
+const FXBOOK = 'linkdca.v1.forexbook';
+const fxOk = x => !!x && typeof x.id === 'string' && /^[\w-]+$/.test(x.id) && typeof x.time === 'string' && (x.time === '' || (/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(x.time) && !isNaN(new Date(x.time))))
+  && Number.isFinite(x.usd) && x.usd > 0 && Number.isFinite(x.rate) && x.rate >= 0 && (x.vnd === undefined || (Number.isFinite(x.vnd) && x.vnd > 0))
+  && (x.note === undefined || (typeof x.note === 'string' && x.note.length <= 300))
+  && (x.pics === undefined || (Array.isArray(x.pics) && x.pics.length <= MAX_PICS && x.pics.every(u => typeof u === 'string' && /^(data:image\/(jpeg|png|webp);base64,|idb:[\w-]+$)/.test(u) && u.length < 1500000)));
+function fxBook() {
+  try { const v = JSON.parse(localStorage.getItem(FXBOOK)); return Array.isArray(v) ? v.filter(fxOk) : []; } catch (e) { return []; }
+}
+function fxSave(list) {
+  try { if (list.length) localStorage.setItem(FXBOOK, JSON.stringify(list)); else localStorage.removeItem(FXBOOK); }
+  catch (e) { return false; }
+  renderFx();
+  try { bookBar(); } catch (e) {}
+  return true;
+}
+const fxVnd = x => x.vnd || Math.round(x.usd * x.rate);
+const usdText = n => fmt(n) + ' USD';
+let fxOpen = false;
+function renderFx() {
+  const list = fxBook();
+  $('fxdBox').hidden = !fxOpen;
+  const priced = list.filter(x => x.rate > 0), missing = list.length - priced.length;
+  const total = priced.reduce((a, x) => a + fxVnd(x), 0), usd = cents(list.reduce((a, x) => a + x.usd, 0)), usdPriced = cents(priced.reduce((a, x) => a + x.usd, 0));
+  $('fxdCount').textContent = list.length ? `Tổng cộng ${list.length} lệnh mua USD` : 'Chưa có lệnh mua USD nào. Bấm "+ Thêm lệnh" để lưu.';
+  $('fxdUsdt').textContent = usdText(usd);
+  $('fxdVnd').textContent = priced.length ? vnd(total) : '—';
+  $('fxdAvgRow').hidden = !priced.length;
+  $('fxdAvg').textContent = priced.length ? fmt(total / usdPriced, 0) : '';
+  $('fxdNote').hidden = !fxOpen;
+  $('fxdNote').textContent = missing ? `${missing} lệnh chưa có tỷ giá nên chưa tính vào tổng VNĐ. Bấm Sửa để thêm.` : '';
+  $('fxdToggle').textContent = fxOpen ? 'Ẩn sổ' : 'Mở sổ';
+  $('fxdToggle').setAttribute('aria-expanded', fxOpen);
+  $('fxdList').hidden = !fxOpen || !list.length;
+  $('fxdSum').hidden = !fxOpen || !list.length;
+  $('fxdBody').hidden = !fxOpen;
+  $('fxdRows').replaceChildren(...oldestFirst(list).map(x => {
+    const row = el('tr', 'dpr'), when = el('td');
+    row.dataset.id = x.id; row.tabIndex = 0; row.setAttribute('role', 'button');
+    if (x.time) {
+      const d = new Date(x.time);
+      when.append(d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' }),
+        el('small', '', d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })));
+    } else when.textContent = 'Chưa ghi';
+    row.append(when, el('td', '', fmt(x.usd)), el('td', '', x.rate ? fmt(x.rate) : '—'), el('td', '', x.rate ? fmt(fxVnd(x), 0) : '—'));
+    if (x.pics?.length) when.append(el('small', 'dpc', '📷 ' + x.pics.length));
+    row.setAttribute('aria-label', `Xem lệnh mua ${fmt(x.usd)} USD`);
+    row.onclick = () => fxViewOpen(x);
+    row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fxViewOpen(x); } };
+    return row;
+  }));
+}
+let fxViewClosing = null;
+function fxViewClose(after) {
+  const box = $('fxdView');
+  if (!box || !box.open || fxViewClosing) return;
+  try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+  box.classList.add('closing');
+  fxViewClosing = setTimeout(() => { fxViewClosing = null; box.close(); box.classList.remove('closing'); try { document.activeElement && document.activeElement.blur(); } catch (e) {} if (after) after(); }, calm() ? 0 : 260);
+}
+function fxViewOpen(x) {
+  let box = $('fxdView');
+  if (!box) {
+    box = el('dialog'); box.id = 'fxdView'; box.setAttribute('aria-label', 'Chi tiết lệnh mua USD');
+    box.addEventListener('cancel', e => { e.preventDefault(); fxViewClose(); });
+    box.addEventListener('click', e => { if (e.target === box) fxViewClose(); });
+    document.body.append(box);
+  }
+  const c = el('div', 'usitem usfull'), head = el('div', 'ushead');
+  head.append(el('span', 'usbadge cap', 'Lệnh mua USD')); c.append(head);
+  const big = el('div', 'usbig', '+' + fmt(x.usd)); big.append(el('em', '', 'USD')); c.append(big);
+  const info = el('dl', 'usinfo'), line = (k, v, t) => { const r = el('div', t); r.append(el('dt', '', k), el('dd', '', v)); info.append(r); };
+  line('Thời gian', x.time ? showTime(x.time) : 'Chưa ghi ngày', 'tm');
+  if (x.rate) { line('Tỷ giá', fmt(x.rate) + ' VNĐ / USD', 'rt'); line('Tiền đã trả', fmt(fxVnd(x), 0) + ' VNĐ', 'vn'); }
+  else line('Tỷ giá', 'Chưa có', 'rt');
+  c.append(info);
+  if (x.note) { const n = el('div', 'usnote'); n.append(el('small', '', 'Ghi chú'), x.note); c.append(n); }
+  if (x.pics?.length) {
+    const lab = el('div', 'uslab', `Ảnh (${x.pics.length})`), t = el('div', 'usthumbs');
+    x.pics.forEach((u, i) => {
+      const b = el('button'), im = el('img'); b.type = 'button'; im.src = u; im.alt = 'Ảnh ' + (i + 1); b.append(im);
+      b.onclick = () => openViewer(x.pics, i); t.append(b);
+    });
+    c.append(lab, t);
+  }
+  c.append(sizeInfo(x));
+  const acts = el('div', 'usacts'), edit = el('button', '', 'Sửa'), del = el('button', 'del', 'Xoá');
+  edit.type = del.type = 'button';
+  edit.onclick = () => fxViewClose(() => fxFormOpen(x.id));
+  del.onclick = () => fxViewClose(() => fxAsk(x.id));
+  acts.append(edit, del);
+  const close = el('button', 'btn usclose', 'Đóng'); close.type = 'button'; close.onclick = () => fxViewClose();
+  c.append(acts); box.replaceChildren(c, close);
+  const look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(fxViewClosing); fxViewClosing = null; box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+$('fxdBar').addEventListener('click', e => { if (e.target.closest('button')) return; $('fxdToggle').click(); });
+$('fxdToggle').onclick = () => {
+  fxOpen = !fxOpen;
+  const body = $('fxdBody');
+  if (calm() || !body.animate) { renderFx(); return; }
+  body.getAnimations().forEach(a => a.cancel());
+  body.style.overflow = 'hidden';
+  if (fxOpen) {
+    renderFx();
+    const h = body.offsetHeight;
+    body.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.85,.25,1)' }).onfinish = () => { body.style.overflow = ''; };
+  } else {
+    $('fxdToggle').textContent = 'Mở sổ'; $('fxdToggle').setAttribute('aria-expanded', false);
+    const h = body.offsetHeight;
+    body.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 300, easing: 'ease-in-out' }).onfinish = () => { body.style.overflow = ''; if (!fxOpen) renderFx(); };
+  }
+};
+function fxAsk(id) {
+  const x = fxBook().find(d => d.id === id);
+  if (!x) return;
+  ask('Xoá lệnh mua USD này?', [['Số USD', usdText(x.usd)], ['VNĐ đã trả', x.rate ? vnd(fxVnd(x)) : '—'], ['Thời gian', x.time ? showTime(x.time) : 'Chưa ghi']],
+    'Xoá rồi không khôi phục được.', 'Xoá', 'danger',
+    () => { toast(fxSave(fxBook().filter(d => d.id !== id)) ? 'Đã xoá lệnh mua USD' : 'Chỉ xoá tạm: không ghi được vào máy'); });
+}
+let fxClosing = null, fxId = null, fxFrom = 'vnd', fxPics = [], fxBusy = 0;
+const fxValue = id => cents(parseNum($(id).value, true));
+function fxPreview() {
+  const rate = fxValue('fxcRate'), typed = fxValue(fxFrom === 'vnd' ? 'fxcMoney' : 'fxcInput');
+  const other = $(fxFrom === 'vnd' ? 'fxcInput' : 'fxcMoney');
+  other.value = rate > 0 && typed > 0 ? (fxFrom === 'vnd' ? fmt(cents(typed / rate)) : fmt(Math.round(typed * rate), 0)) : '';
+}
+function fxRenderPics() {
+  $('fxcPics').replaceChildren(...fxPics.map((u, n) => {
+    const box = el('div', 'pic'), im = el('img'), x = el('button', '', '×');
+    im.src = u; im.alt = 'Ảnh chứng từ ' + (n + 1); im.onclick = () => openViewer(fxPics, n);
+    x.type = 'button'; x.setAttribute('aria-label', 'Bỏ ảnh ' + (n + 1));
+    x.onclick = () => { fxPics.splice(n, 1); fxRenderPics(); };
+    box.append(im, x); return box;
+  }));
+  $('fxcPicCount').textContent = fxPics.length ? `(${fxPics.length}/${MAX_PICS})` : '';
+  $('fxcPick').disabled = fxPics.length >= MAX_PICS;
+}
+$('fxcPick').onclick = () => $('fxcFiles').click();
+$('fxcFiles').addEventListener('change', async () => {
+  const files = [...$('fxcFiles').files];
+  $('fxcFiles').value = '';
+  if (!files.length) return;
+  $('fxcError').textContent = '';
+  const room = MAX_PICS - fxPics.length, use = files.slice(0, room);
+  fxBusy++; $('fxcYes').disabled = true; $('fxcPick').textContent = 'Đang xử lý ảnh…';
+  let bad = 0;
+  for (const f of use) { try { fxPics.push(await shrinkImage(f)); fxRenderPics(); } catch (e) { bad++; } }
+  fxBusy--; $('fxcPick').textContent = '+ Thêm ảnh (nhiều ảnh)'; if (!fxBusy) $('fxcYes').disabled = false;
+  const msgs = [];
+  if (files.length > room) msgs.push(`Chỉ thêm được tối đa ${MAX_PICS} ảnh cho mỗi lệnh.`);
+  if (bad) msgs.push(`${bad} ảnh không đọc được.`);
+  $('fxcError').textContent = msgs.join(' ');
+});
+function fxFormOpen(id) {
+  const list = fxBook(), x = list.find(d => d.id === id), text = n => n ? fmt(n) : '';
+  fxId = x ? x.id : null;
+  fxFrom = x && !x.vnd ? 'usd' : 'vnd';
+  const last = oldestFirst(list).reverse().find(d => d.rate > 0);
+  $('fxcTitle').textContent = x ? 'Sửa lệnh mua USD' : 'Thêm lệnh mua USD';
+  $('fxcTime').value = x?.time ? x.time.slice(0, 16) : localTime();
+  $('fxcRate').value = text(x?.rate);
+  $('fxcRate').placeholder = last ? 'Lần trước ' + fmt(last.rate) : 'Ví dụ 26.350';
+  $('fxcInput').value = text(x?.usd);
+  $('fxcMoney').value = x && x.rate ? fmt(fxVnd(x), 0) : '';
+  $('fxcNote').value = x?.note || '';
+  $('fxcError').textContent = '';
+  fxPics = x?.pics ? [...x.pics] : []; fxRenderPics();
+  const box = $('fxc'), look = getComputedStyle(panels[current]);
+  ['--blue', '--blue-soft', '--blue-deep'].forEach(v => box.style.setProperty(v, look.getPropertyValue(v)));
+  clearTimeout(fxClosing); fxClosing = null;
+  box.classList.remove('closing');
+  if (!box.open) box.showModal();
+}
+function fxFormClose() {
+  const box = $('fxc');
+  document.activeElement.blur();
+  if (!box.open || fxClosing) return;
+  box.classList.add('closing');
+  fxClosing = setTimeout(() => { fxClosing = null; box.close(); box.classList.remove('closing'); }, calm() ? 0 : 260);
+}
+function fxSaveForm() {
+  if (fxClosing || fxBusy) return;
+  const rate = fxValue('fxcRate'), usd = fxValue('fxcInput'), paid = Math.round(fxValue('fxcMoney')), time = $('fxcTime').value, note = $('fxcNote').value.trim();
+  const error = !time ? 'Chọn ngày giờ.' : !(rate >= 1000) ? 'Nhập tỷ giá VNĐ cho 1 USD, ví dụ 26.350.'
+    : !(usd > 0) ? 'Nhập số tiền VNĐ hoặc số USD lớn hơn 0.' : '';
+  if (error) { $('fxcError').textContent = error; return; }
+  const entry = { id: fxId || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), time, usd, rate, ...(fxFrom === 'vnd' ? { vnd: paid } : {}), ...(note ? { note } : {}), ...(fxPics.length ? { pics: fxPics.slice() } : {}) };
+  const list = fxBook(), had = list.some(d => d.id === entry.id);
+  if (!fxSave(had ? list.map(d => d.id === entry.id ? entry : d) : [...list, entry])) { $('fxcError').textContent = 'Không lưu được. Có thể ảnh quá nặng hoặc bộ nhớ đầy: thử bớt ảnh.'; return; }
+  fxOpen = true; renderFx();
+  fxFormClose();
+  toast(had ? '✓ Đã sửa lệnh mua USD' : '✓ Đã thêm lệnh mua USD');
+}
+$('fxAdd').onclick = () => { if (!fxOpen) fxOpen = true; fxFormOpen(); renderFx(); };
+$('fxcNo').onclick = fxFormClose;
+$('fxcYes').onclick = fxSaveForm;
+['fxcTime', 'fxcRate', 'fxcMoney', 'fxcInput', 'fxcNote'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    $('fxcError').textContent = '';
+    if (id === 'fxcMoney') fxFrom = 'vnd';
+    if (id === 'fxcInput') fxFrom = 'usd';
+    if (id === 'fxcRate' || id === 'fxcMoney' || id === 'fxcInput') fxPreview();
+  });
+  if (id === 'fxcRate' || id === 'fxcMoney') $(id).addEventListener('blur', () => { const n = fxValue(id); if (n > 0) $(id).value = fmt(n); });
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter') fxSaveForm(); });
+});
+$('fxc').addEventListener('cancel', e => { e.preventDefault(); fxFormClose(); });
+window.addEventListener('storage', e => { if (e.key === FXBOOK) renderFx(); });
+renderFx();
+
 // ---------- Gộp 4 sổ vào một thẻ ẩn, mở ra thì chọn sổ bằng tab ----------
 (() => {
   const group = $('bookGroup'), body = $('bgBody'), KEY = 'linkdca.v1.bookTab';
@@ -6289,7 +6580,8 @@ renderEx();
     new: { tg: 'depToggle', open: () => depOpen },
     old: { tg: 'oldToggle', open: () => oldOpen },
     usdt: { tg: 'usToggle', open: () => usOpen },
-    ex: { tg: 'exToggle', open: () => exOpen }
+    ex: { tg: 'exToggle', open: () => exOpen },
+    fx: { tg: 'fxdToggle', open: () => fxOpen }
   };
   let tab = 'new', shown = false;
   try { const t = localStorage.getItem(KEY); if (info[t]) tab = t; } catch (e) {}
@@ -6498,9 +6790,9 @@ function backupText() {
     const d = Store.load(p.coin);
     return { coin: p.coin, step: p.step, lots: d.lots, sales: d.sales, lastUsdt: d.lastUsdt, ...(Array.isArray(d.old) && d.old.length ? { old: d.old } : {}) };
   });
-  const book = usdtBook(), exb = exBook(), nwb = nwBook();
+  const book = usdtBook(), exb = exBook(), nwb = nwBook(), fxb = fxBook();
   const ext = extraData();
-  const out = JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), ...(deposits.length ? { deposits } : {}), ...(book.length ? { usdtbook: book } : {}), ...(exb.length ? { exbook: exb } : {}), ...(nwb.length ? { newsbook: nwb } : {}), ...(Object.keys(ext).length ? { extra: ext } : {}), pairs });
+  const out = JSON.stringify({ app: 'linkdca', version: 2, time: localTime(), ...(deposits.length ? { deposits } : {}), ...(book.length ? { usdtbook: book } : {}), ...(exb.length ? { exbook: exb } : {}), ...(fxb.length ? { forexbook: fxb } : {}), ...(nwb.length ? { newsbook: nwb } : {}), ...(Object.keys(ext).length ? { extra: ext } : {}), pairs });
   if (out.includes('"idb:')) throw new Error('Ảnh đang tải, thử lại sau vài giây.');
   return out;
 }
@@ -6649,6 +6941,7 @@ function readBackup(text) {
   if (!Array.isArray(funds) || !funds.every(depositOk) || !unique(funds)) throw new Error('capital');
   if (b.usdtbook !== undefined && (!Array.isArray(b.usdtbook) || !b.usdtbook.every(usEntryOk) || !unique(b.usdtbook))) throw new Error('usdtbook');
   if (b.exbook !== undefined && (!Array.isArray(b.exbook) || !b.exbook.every(exEntryOk) || !unique(b.exbook))) throw new Error('exbook');
+  if (b.forexbook !== undefined && (!Array.isArray(b.forexbook) || !b.forexbook.every(fxOk) || !unique(b.forexbook))) throw new Error('forexbook');
   if (b.newsbook !== undefined && (!Array.isArray(b.newsbook) || !b.newsbook.every(nwEntryOk) || !unique(b.newsbook))) throw new Error('newsbook');
   let extra;
   if (b.extra !== undefined) {
@@ -6656,7 +6949,7 @@ function readBackup(text) {
     extra = {};
     for (const [k, v] of Object.entries(b.extra)) if (EXTRA_KEY.test(k) && typeof v === 'string' && v.length <= 300000) extra[k] = v;
   }
-  return { time: time(b.time) ? b.time : null, deposits: funds, pairs, ...(extra && Object.keys(extra).length ? { extra } : {}), ...(b.usdtbook ? { usdtbook: b.usdtbook } : {}), ...(b.exbook ? { exbook: b.exbook } : {}), ...(b.newsbook ? { newsbook: b.newsbook } : {}) };
+  return { time: time(b.time) ? b.time : null, deposits: funds, pairs, ...(extra && Object.keys(extra).length ? { extra } : {}), ...(b.usdtbook ? { usdtbook: b.usdtbook } : {}), ...(b.exbook ? { exbook: b.exbook } : {}), ...(b.forexbook ? { forexbook: b.forexbook } : {}), ...(b.newsbook ? { newsbook: b.newsbook } : {}) };
 }
 
 function askRestore(text) {
@@ -6668,6 +6961,7 @@ function askRestore(text) {
   const rows = [['Ngày sao lưu', b.time ? showTime(b.time) : 'Không rõ']];
   if (b.usdtbook?.length) rows.push(['Sổ USDT trong file', `${b.usdtbook.length} lệnh`]);
   if (b.exbook?.length) rows.push(['Sổ sàn trong file', `${b.exbook.length} sàn`]);
+  if (b.forexbook?.length) rows.push(['Sổ forex trong file', `${b.forexbook.length} lệnh`]);
   if (b.newsbook?.length) rows.push(['Tin đã lưu trong file', `${b.newsbook.length} tin`]);
   if (b.extra) rows.push(['Dữ liệu phụ (thu hồi, DCA, thông báo giá…)', `${Object.keys(b.extra).length} mục`]);
   if (b.deposits.length) rows.push(['Vốn trong file', `${fmt(sumUsdt(b.deposits))} USDT (${b.deposits.length} lần)`]);
@@ -6685,6 +6979,7 @@ function askRestore(text) {
     const fails = [];
     if (b.usdtbook) { if (usSave(b.usdtbook) === false) fails.push('Sổ USDT'); else usOpen = true; renderUsdt(); }
     if (b.exbook) { if (exSave(b.exbook) === false) fails.push('Sổ sàn'); else exOpen = true; renderEx(); }
+    if (b.forexbook) { if (fxSave(b.forexbook) === false) fails.push('Sổ forex'); else fxOpen = true; renderFx(); }
     if (b.newsbook) { if (nwSave(b.newsbook) === false) fails.push('Tin'); else if (typeof nwOpen !== 'undefined') nwOpen = true; try { renderNw(); } catch (e) {} }
     if (b.exbook && exBook().length < b.exbook.length && !fails.includes('Sổ sàn')) fails.push('Sổ sàn (thiếu ' + (b.exbook.length - exBook().length) + ')');
     if (b.extra) {
